@@ -81,6 +81,14 @@
 //!   a copy of the network of the earlier lemma number `e`. The last lemma is the network on a
 //!   single point. The points of each network are numbered so that the edge to witness comes
 //!   first, which shortens the enumeration of the extensions in the Lean checker.
+//! * `chunks`: a refutation by lemmas with networks of seven points, for an algebra with
+//!   `"pebbles": 8`. It is found by the game of `game.rs`, which keeps the networks of seven
+//!   points as a list of isomorphism classes, and `pebbles.rs` chooses the cycle of every lemma
+//!   so that the refutation is short. The lemmas are checked in chunks by separate Lean theorems:
+//!   `sizes` are the numbers of lemmas of the chunks. An entry `[e, u, x0, x1, ...]` of `by` is
+//!   the lemma number `e` of the whole list, which is in an earlier chunk, the number `u` of an
+//!   automorphism of the atoms in `automorphisms`, and the points of the extended network that
+//!   form a copy of the image of the network of that lemma under the automorphism.
 //!
 //! The `lean` field of an algebra follows from its certificate, and a certificate that contradicts
 //! the `literature` field is reported.
@@ -93,7 +101,8 @@
 //! `Solution/Theory/TreeTable.lean`, `Solution/Theory/NodeTable.lean`,
 //! `Solution/Theory/LevelTable.lean`, `Solution/Theory/CircleTable.lean`,
 //! `Solution/Theory/WeightedTree.lean`,
-//! `Solution/Theory/Extension.lean` and `Solution/Theory/Refutation.lean`.
+//! `Solution/Theory/Extension.lean`, `Solution/Theory/Refutation.lean` and
+//! `Solution/Theory/Chunks.lean`.
 
 use crate::catalog::{automorphisms, permutations, Algebra, Catalog, Cert, Lemma, Literature, Status};
 use crate::literature::{canonical as canonical_cycles, extensions, subalgebras, Part};
@@ -1741,7 +1750,12 @@ fn lemmas_with(alg: &Algebra, pebbles: usize) -> Option<Vec<Lemma>> {
 fn find_lemmas(alg: &Algebra, most: usize) -> Option<Cert> {
     // `CERTGEN_PEBBLES` raises the number of pebbles for an experiment
     let most = std::env::var("CERTGEN_PEBBLES").ok().and_then(|x| x.parse().ok()).unwrap_or(most);
-    (4..=most).find_map(|pebbles| lemmas_with(alg, pebbles)).map(|lemmas| Cert::Lemmas { lemmas })
+    // with more than 7 pebbles the game of `game.rs` is played, which gives a refutation in chunks
+    (4..=most.min(6))
+        .find_map(|pebbles| lemmas_with(alg, pebbles))
+        .map(|lemmas| Cert::Lemmas { lemmas })
+        .or_else(|| if most == 7 { lemmas_with(alg, 7).map(|lemmas| Cert::Lemmas { lemmas }) } else { None })
+        .or_else(|| if most >= 8 { crate::pebbles::find(alg, most) } else { None })
 }
 
 // -------------------------------------------------------------------------------------------

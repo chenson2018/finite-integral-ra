@@ -256,15 +256,32 @@ cycles, the two agree.
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
   as how far back it is in the list. The points of a network are numbered so that the edge to
   witness comes first, because the Lean checker enumerates the extensions again and this makes
-  the enumeration fail early. The refutation of $40_{83}$, the longest with 608 lemmas, takes
+  the enumeration fail early. The refutation of $40_{83}$, with 608 lemmas, takes
   about half a minute and 7 GiB to check.
+  An algebra with `"pebbles": 8` is searched for a refutation with networks of seven points.
+  These are too many for the tables of the search above, so `src/game.rs` plays the same game
+  with the networks of seven points as a sorted list of isomorphism classes, on `CERTGEN_THREADS`
+  threads, and `src/pebbles.rs` builds the refutation from the classes that it finds dead. The
+  number of lemmas depends very much on the cycle that is chosen for each lemma: with the first
+  cycle that works, the refutation of $1311_{1316}$ has 1.17 million lemmas, and with the cycle
+  that has the fewest extensions, among the first six that work the one that needs the fewest
+  new lemmas, and one lemma for the four images of a network under the automorphisms of the
+  atoms (the exchange of `a` and `b`, and of `r` and its converse), it has 10,013. The game takes
+  about seven minutes on six threads and less than 1 GiB, and the choice of the cycles three
+  minutes. Such a refutation is a certificate `chunks`: the lemmas are cut into chunks of at
+  most 64, by the round of the game and the number of points, and
+  `Solution/Theory/Chunks.lean` checks every chunk in a theorem of its own, which assumes the
+  lemmas of earlier chunks that it uses. The 168 chunks of $1311_{1316}$ are the modules
+  `Solution/Catalog/Atoms5/S2N1/RA1311/Part<c>.lean`, 4.7 MB in all, and take about 27 minutes
+  of processor time to check; the largest takes 16 seconds and 5 GiB. Chunks of the same round
+  and number of points do not depend on each other and are checked in parallel.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
   described in `src/certify.rs`, and the Lean checkers are `Solution/Theory/FiniteRep.lean`,
   `Strategy.lean`, `Refinement.lean`, `Valuation.lean`, `Extension.lean`, `TreeTable.lean`,
-  `NodeTable.lean`, `LevelTable.lean`, `CircleTable.lean`, `WeightedTree.lean` and
-  `Refutation.lean`. In a tree of tables the points are
+  `NodeTable.lean`, `LevelTable.lean`, `CircleTable.lean`, `WeightedTree.lean`,
+  `Refutation.lean` and `Chunks.lean`. In a tree of tables the points are
   the branches of a tree, as sequences of digits with finite support, and a finite table gives
   the atom of two branches from their digits where they part. In a tree of tables on its nodes
   the points are the nodes of a tree with levels in the rational numbers, and the table has one
@@ -301,14 +318,17 @@ that it is up to date.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 | 0 | 0 | 0 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 68 | 0 | 14 | 1 | 0 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1072 | 1 | 0 | 1 | 137 | 105 |
+| ⟨1, 2, 1⟩ | 1316 | 1073 | 0 | 0 | 1 | 137 | 105 |
 | ⟨1, 4, 0⟩ | 3013 | 2636 | 0 | 1 | 0 | 240 | 136 |
-| **All** | **4527** | **3891** | **1** | **15** | **2** | **377** | **241** |
+| **All** | **4527** | **3892** | **0** | **15** | **2** | **377** | **241** |
 <!-- status:end -->
 
-One algebra is settled in the literature and has no proof here: $1311_{1316}$ is not representable
-by a theorem of Alm (arXiv:2501.07332), whose proof bounds the size of a representation by a
-Ramsey number and excludes the remaining sizes with a SAT solver. No small refutation was found.
+Every algebra that the recorded literature settles has a proof here. The last one was
+$1311_{1316}$, which is not representable by a theorem of Alm (arXiv:2501.07332): his proof
+bounds the size of a representation by Ramsey numbers and excludes the remaining sizes, up to 27
+points, with a SAT solver. The proof here is different: a refutation by lemmas with networks of
+at most seven points, so that no step of it looks at more than eight points. No refutation
+with networks of at most six points exists.
 
 Of the 635 five-atom algebras that the recorded literature does not settle, 392 are proved here:
 248 are representable and 144 are not. The other 243 are one algebra of type ⟨1, 0, 2⟩, namely

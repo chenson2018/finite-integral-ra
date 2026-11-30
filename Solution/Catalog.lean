@@ -33,10 +33,10 @@ algebra is representable or not.
 The numbers of algebras of each type that are proved representable, that are proved not
 representable, and that have no proof are: ⟨1, 0, 0⟩: 1, 0 and 0; ⟨1, 1, 0⟩: 2, 0 and 0; ⟨1, 0, 1⟩:
 3, 0 and 0; ⟨1, 2, 0⟩: 7, 0 and 0; ⟨1, 1, 1⟩: 26, 11 and 0; ⟨1, 3, 0⟩: 45, 20 and 0; ⟨1, 0, 2⟩: 50,
-32 and 1; ⟨1, 2, 1⟩: 324, 885 and 107; ⟨1, 4, 0⟩: 529, 2348 and 136.
+32 and 1; ⟨1, 2, 1⟩: 324, 886 and 106; ⟨1, 4, 0⟩: 529, 2348 and 136.
 
-The other algebras that are settled in the literature recorded in `certgen/catalog.json` have a
-proof, and no certificate is known yet for $1311_{1316}$ (non-representable in the literature).
+Every algebra that is settled in the literature recorded in `certgen/catalog.json` has a proof, and
+the others have none.
 
 The listings `cls` of the catalog are bijections onto the isomorphism classes (`cls_bijective`),
 so that every finite integral relation algebra is isomorphic to the algebras of exactly one

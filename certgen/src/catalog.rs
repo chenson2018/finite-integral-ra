@@ -82,6 +82,11 @@ pub enum Cert {
     Model { name: String },
     Refutation { steps: Vec<Vec<usize>> },
     Lemmas { lemmas: Vec<Lemma> },
+    /// A refutation by lemmas in chunks, which are checked by separate theorems: `sizes` are the
+    /// numbers of lemmas of the chunks. A copy of an earlier lemma is given by the position of
+    /// that lemma in the whole list, the position in `automorphisms` of an automorphism of the
+    /// atoms, and the points of the extension that form a copy of the image of its network.
+    Chunks { automorphisms: Vec<Vec<usize>>, sizes: Vec<usize>, lemmas: Vec<Lemma> },
     /// The algebra number `index` of the type with `symm` symmetric atoms and `nsymm` pairs of
     /// nonsymmetric atoms is not representable, and is a subalgebra: `map` sends each atom to
     /// the atom of the subalgebra that it is below.
@@ -166,6 +171,7 @@ pub struct Entry {
     pub reference: Option<String>,
     /// The number of pebbles up to which `certify` searches for a refutation by lemmas of this
     /// algebra, when it is more than the usual 6: a network of a lemma has one point less.
+    /// With 8 pebbles the refutation is one in chunks.
     pub pebbles: Option<usize>,
     pub cert: Option<Cert>,
 }
@@ -174,7 +180,7 @@ impl Entry {
     /// What the certificate proves in the Lean catalog.
     pub fn lean(&self) -> Status {
         match self.cert {
-            Some(Cert::Refutation { .. } | Cert::Lemmas { .. } | Cert::Subalgebra { .. }) => {
+            Some(Cert::Refutation { .. } | Cert::Lemmas { .. } | Cert::Chunks { .. } | Cert::Subalgebra { .. }) => {
                 Status::NonRepresentable
             }
             Some(_) => Status::Representable,
@@ -265,6 +271,7 @@ struct RawEntry {
     extension: Option<RawExtension>,
     refutation: Option<RawRefutation>,
     lemmas: Option<RawLemmas>,
+    chunks: Option<RawChunks>,
 }
 
 #[derive(Deserialize)]
@@ -341,6 +348,14 @@ struct RawLemmas {
     lemmas: Vec<Lemma>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawChunks {
+    automorphisms: Vec<Vec<usize>>,
+    sizes: Vec<usize>,
+    lemmas: Vec<Lemma>,
+}
+
 impl From<RawEntry> for Entry {
     fn from(raw: RawEntry) -> Entry {
         let certs: Vec<Cert> = [
@@ -362,6 +377,7 @@ impl From<RawEntry> for Entry {
             raw.model.map(|c| Cert::Model { name: c.name }),
             raw.refutation.map(|c| Cert::Refutation { steps: c.steps }),
             raw.lemmas.map(|c| Cert::Lemmas { lemmas: c.lemmas }),
+            raw.chunks.map(|c| Cert::Chunks { automorphisms: c.automorphisms, sizes: c.sizes, lemmas: c.lemmas }),
             raw.subalgebra.map(|c| Cert::Subalgebra { symm: c.symm, nsymm: c.nsymm, index: c.index, map: c.map }),
             raw.extension.map(|c| Cert::Extension {
                 first: c.first,
@@ -400,6 +416,17 @@ fn quote(s: &str) -> String {
 /// A list of strings as a JSON array on one line.
 fn quote_list(items: &[String]) -> String {
     format!("[{}]", items.iter().map(|s| quote(s)).collect::<Vec<_>>().join(", "))
+}
+
+/// The numbers as strings.
+fn nums(items: &[usize]) -> Vec<String> {
+    items.iter().map(|x| x.to_string()).collect()
+}
+
+/// A lemma as it is written in the catalog file.
+fn lemma_json(l: &Lemma) -> String {
+    let by: Vec<String> = l.by.iter().map(|r| format!("[{}]", nums(r).join(","))).collect();
+    format!("{{\"net\": {}, \"cycle\": [{}], \"by\": [{}]}}", quote_list(&l.net), nums(&l.cycle).join(","), by.join(","))
 }
 
 /// The catalog file that is used when none is given: `catalog.json` in the `certgen` directory.
@@ -540,23 +567,22 @@ impl Catalog {
                             "map",
                             nums(map),
                         ),
-                        Cert::Lemmas { lemmas } => (
+                        Cert::Lemmas { lemmas } => ("lemmas", vec![], "lemmas", lemmas.iter().map(lemma_json).collect()),
+                        Cert::Chunks { automorphisms, sizes, lemmas } => (
+                            "chunks",
+                            vec![
+                                format!(
+                                    "\"automorphisms\": [{}]",
+                                    automorphisms
+                                        .iter()
+                                        .map(|s| format!("[{}]", nums(s).join(", ")))
+                                        .collect::<Vec<_>>()
+                                        .join(", ")
+                                ),
+                                format!("\"sizes\": [{}]", nums(sizes).join(", ")),
+                            ],
                             "lemmas",
-                            vec![],
-                            "lemmas",
-                            lemmas
-                                .iter()
-                                .map(|l| {
-                                    let by: Vec<String> =
-                                        l.by.iter().map(|r| format!("[{}]", nums(r).join(","))).collect();
-                                    format!(
-                                        "{{\"net\": {}, \"cycle\": [{}], \"by\": [{}]}}",
-                                        quote_list(&l.net),
-                                        nums(&l.cycle).join(","),
-                                        by.join(",")
-                                    )
-                                })
-                                .collect(),
+                            lemmas.iter().map(lemma_json).collect(),
                         ),
                     };
                     let body: Vec<String> =
@@ -833,10 +859,15 @@ fn lean_names(names: &[String]) -> String {
 
 /// Join `items` with commas into lines of at most 100 characters.
 fn wrap(items: &[String], indent: &str) -> String {
+    wrap_within(items, indent, 100)
+}
+
+/// The items separated by commas, in lines of at most `width` characters with the indentation.
+fn wrap_within(items: &[String], indent: &str, width: usize) -> String {
     let mut lines = vec![String::new()];
     for item in items {
         let line = lines.last_mut().unwrap();
-        if !line.is_empty() && indent.len() + line.chars().count() + item.chars().count() + 3 > 100 {
+        if !line.is_empty() && indent.len() + line.chars().count() + item.chars().count() + 3 > width {
             lines.push(item.clone());
         } else if line.is_empty() {
             line.push_str(item);
@@ -908,8 +939,215 @@ fn paragraph(text: &str) -> String {
 }
 
 /// The import and the theorem for the certificate of an algebra, if it has one.
-fn certificate(cert: &Option<Cert>, name: &str, index: usize) -> (String, String) {
+/// The table of labels of a network in base 8, as `CycleCode.codeNet` reads it.
+fn net_code(net: &[String]) -> String {
+    assert!(net.len() <= 8, "a network of a lemma has more than 8 points");
+    let mut code = String::new();
+    for row in net.iter().rev() {
+        for _ in row.len()..8 {
+            code.push('0');
+        }
+        code.extend(row.chars().rev());
+    }
+    let code = code.trim_start_matches('0');
+    format!("0o{}", if code.is_empty() { "0" } else { code })
+}
+
+/// The modules of the chunks of a refutation in chunks of the algebra with the module `module`
+/// in the namespace `namespace`: a module with the code of the algebra and the automorphisms,
+/// and a module for each chunk, which imports the modules of the chunks that it uses.
+fn chunk_files(
+    module: &str,
+    namespace: &str,
+    name: &str,
+    index: usize,
+    automorphisms: &[Vec<usize>],
+    sizes: &[usize],
+    lemmas: &[Lemma],
+) -> Vec<(String, String)> {
+    let list = |items: &[usize]| format!("[{}]", nums(items).join(", "));
+    let mut files = Vec::new();
+    let auts: Vec<String> = automorphisms
+        .iter()
+        .map(|s| {
+            let mut inverse = vec![0; s.len()];
+            for (a, &b) in s.iter().enumerate() {
+                inverse[b] = a;
+            }
+            format!("({}, {})", list(s), list(&inverse))
+        })
+        .collect();
+    files.push((
+        format!("Solution.{module}.Base"),
+        format!(
+            "{HEADER}
+public import {module}
+public import Solution.Theory.Chunks
+
+/-!
+# The refutation of {name}: the code of the algebra and its automorphisms
+-/
+
+@[expose] public section
+
+namespace {namespace}.RA{index}
+
+open Cslib.RelationAlgebra
+
+/-- The code of the cycles of `ra{index}`. -/
+abbrev code : CycleCode := IntegralAtom.codeOf (inferInstance : LawfulAtomStructure ra{index})
+
+/-- The automorphisms of the atoms that the refutation uses, each with its inverse. -/
+def auts : List (List ℕ × List ℕ) :=
+  [{}]
+
+end {namespace}.RA{index}
+",
+            wrap(&auts, "   ")
+        ),
+    ));
+    // the chunk and the position in it of every lemma
+    let mut place = Vec::with_capacity(lemmas.len());
+    for (c, &size) in sizes.iter().enumerate() {
+        place.extend((0..size).map(|t| (c, t)));
+    }
+    assert_eq!(place.len(), lemmas.len(), "the sizes of the chunks do not add up");
+    let mut start = 0;
+    for (c, &size) in sizes.iter().enumerate() {
+        let chunk = &lemmas[start..start + size];
+        // the earlier lemmas that the chunk uses, in the order of their first use
+        let mut imports: Vec<usize> = Vec::new();
+        for l in chunk {
+            for r in &l.by {
+                assert!(place[r[0]].0 < c, "a lemma uses a lemma that is not in an earlier chunk");
+                if !imports.contains(&r[0]) {
+                    imports.push(r[0]);
+                }
+            }
+        }
+        let mut prev: Vec<usize> = imports.iter().map(|&t| place[t].0).collect();
+        prev.sort();
+        prev.dedup();
+        let refs: Vec<String> = imports
+            .iter()
+            .map(|&t| format!("({}, {})", prev.iter().position(|&p| p == place[t].0).unwrap(), place[t].1))
+            .collect();
+        let nets: Vec<String> =
+            imports.iter().map(|&t| format!("({}, {})", lemmas[t].net.len(), net_code(&lemmas[t].net))).collect();
+        let items: Vec<String> = chunk
+            .iter()
+            .map(|l| {
+                let mut items = vec![format!("⟨{}", l.net.len()), net_code(&l.net)];
+                items.extend(l.cycle.iter().map(|x| x.to_string()));
+                // the distinct copies, and for each extension the position of its copy
+                let mut distinct: Vec<&Vec<usize>> = Vec::new();
+                let mut positions: Vec<String> = Vec::new();
+                for r in &l.by {
+                    let at = distinct.iter().position(|d| *d == r).unwrap_or_else(|| {
+                        distinct.push(r);
+                        distinct.len() - 1
+                    });
+                    positions.push(at.to_string());
+                }
+                // a copy in base 8: the position of the lemma, the automorphism, the point that
+                // goes to the witness, and the points of the copy, the last one first, filled
+                // up to eight digits
+                let copies: Vec<String> = distinct
+                    .iter()
+                    .map(|r| {
+                        assert!(r[1] < 8 && r.len() <= 10 && r[2..].iter().all(|&x| x < 8));
+                        let witness: Vec<usize> = (0..r.len() - 2).filter(|&x| r[2 + x] == l.net.len()).collect();
+                        assert_eq!(witness.len(), 1, "a copy that does not contain the witness once");
+                        let points: String = (0..8).rev().map(|x| r.get(2 + x).map_or('0', |&p| (b'0' + p as u8) as char)).collect();
+                        format!("0o{:o}{}{}{points}", imports.iter().position(|&t| t == r[0]).unwrap(), r[1], witness[0])
+                    })
+                    .collect();
+                for list in [copies, positions] {
+                    match list.split_last() {
+                        None => items.push("[]".to_string()),
+                        Some((last, [])) => items.push(format!("[{last}]")),
+                        Some((last, rest)) => {
+                            items.push(format!("[{}", rest[0]));
+                            items.extend(rest[1..].iter().cloned());
+                            items.push(format!("{last}]"));
+                        }
+                    }
+                }
+                let last = items.pop().unwrap();
+                items.push(format!("{last}⟩"));
+                wrap_within(&items, "    ", 98)
+            })
+            .collect();
+        let imported: String = prev.iter().map(|p| format!("public import Solution.{module}.Part{p}\n")).collect();
+        let earlier: String = prev.iter().map(|p| format!("lemmas{p}.map (fun l => (l.n, l.code))")).collect::<Vec<_>>().join(",\n       ");
+        let dead: String = prev.iter().map(|p| format!("CycleCode.dead_cons dead{p} <|\n      ")).collect();
+        files.push((
+            format!("Solution.{module}.Part{c}"),
+            format!(
+                "{HEADER}
+public import Solution.{module}.Base
+{imported}
+/-!
+# The refutation of {name}, part {c}
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace {namespace}.RA{index}
+
+open Cslib.RelationAlgebra
+
+/-- The lemmas of part {c}. -/
+def lemmas{c} : List CycleCode.ChunkLemma :=
+  [{}]
+
+/-- The networks of the lemmas of part {c} occur in no representation. -/
+theorem dead{c} : ∀ p ∈ lemmas{c}.map (fun l => (l.n, l.code)), code.Dead p :=
+  IntegralAtom.dead_of_checkChunk _
+    (auts := auts)
+    (prev :=
+      [{earlier}])
+    (refs :=
+      [{}])
+    (imports :=
+      [{}])
+    ({dead}CycleCode.dead_nil)
+    (by decide +kernel)
+
+end {namespace}.RA{index}
+",
+                items.join(",\n   "),
+                wrap_within(&refs, "       ", 98),
+                wrap_within(&nets, "       ", 98)
+            ),
+        ));
+        start += size;
+    }
+    files
+}
+
+fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str) -> (String, String) {
     let (module, theorem): (&str, String) = match cert {
+        Some(Cert::Chunks { sizes, lemmas, .. }) => {
+            assert!(lemmas.last().is_some_and(|l| l.net.len() == 1), "the last lemma is not the single point");
+            assert_eq!(sizes.last(), Some(&1), "the single point is not a chunk of its own");
+            let last = sizes.len() - 1;
+            return (
+                format!("Solution.{own}.Part{last}"),
+                rewrap_doc(&format!(
+                    "
+/-- The algebra {name} is not representable: the {} lemmas of the parts `RA{index}.Part0` to
+`RA{index}.Part{last}` are a refutation, and the last of them is the network on a single
+point. -/
+theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.not_representable_of_dead (RA{index}.dead{last} (1, 0) (by decide))
+",
+                    lemmas.len()
+                )),
+            );
+        }
         Some(Cert::Extension { first, second, first_atoms, second_atoms }) => {
             let list = |items: &[usize]| items.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ");
             return (
@@ -1309,7 +1547,7 @@ fn algebra_proof_file(entry: &TypeEntry, index: usize) -> String {
     let (s, n, total) = (entry.symm.len(), entry.nsymm.len(), entry.algebras.len());
     let alg = &entry.algebras[index - 1];
     let name = format!("${index}_{{{total}}}$");
-    let (module, theorem) = certificate(&alg.cert, &name, index);
+    let (module, theorem) = certificate(&alg.cert, &name, index, &module_name(s, n, index));
     let import = if alg.cert.is_some() { format!("public import {module}\n") } else { String::new() };
     let title = match alg.lean() {
         Status::NonRepresentable => " is not representable",
@@ -1774,6 +2012,13 @@ pub fn generate(root: &Path, catalog_path: &Path) {
             write_module(root, &module, &algebra_file(entry, index));
             count += 1;
             write_module(root, &format!("Solution.{module}"), &algebra_proof_file(entry, index));
+            if let Some(Cert::Chunks { automorphisms, sizes, lemmas }) = &alg.cert {
+                let name = format!("${index}_{{{total}}}$");
+                let namespace = format!("RACatalog.S{s}N{n}");
+                for (part, text) in chunk_files(&module, &namespace, &name, index, automorphisms, sizes, lemmas) {
+                    write_module(root, &part, &text);
+                }
+            }
             let settled = matches!(alg.literature, Literature::Representable | Literature::NonRepresentable);
             if alg.cert.is_none() && settled {
                 undecided.push(format!("${index}_{{{total}}}$ ({} in the literature)", alg.literature.as_str()));

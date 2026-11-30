@@ -22,9 +22,11 @@
 mod catalog;
 mod certify;
 mod contract;
+mod game;
 mod leaf;
 mod lean;
 mod literature;
+mod pebbles;
 mod problem;
 mod row;
 mod symm;
