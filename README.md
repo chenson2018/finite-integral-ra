@@ -14,3 +14,7 @@ The generated certificates are committed to this repo so you may build as a norm
 we provide a standard Comparator setup. On a 6-core / 12-thread AMD Ryzen AI 5 PRO 340 with
 86 GiB of RAM, `lake --no-cache build Solution` took 26 minutes with fresh project artifacts and
 cached dependencies. The previous certificate took 70 minutes under the same conditions.
+
+This repo now also contains a directory `Catalog` that enumerates all these algebras through five
+atoms. These are proven to be an exhaustive list of representatives of the isomorphism classes.
+Some partial results on representations are included, see [the summary in the `certgen` README](certgen/README.md#progress-on-representability).
