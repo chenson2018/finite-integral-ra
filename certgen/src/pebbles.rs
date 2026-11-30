@@ -408,10 +408,55 @@ pub fn certificate(alg: &Algebra, top: usize, dead: &[Dead]) -> Cert {
 
 /// A refutation by lemmas in chunks with `pebbles` pebbles.
 pub fn find(alg: &Algebra, pebbles: usize) -> Option<Cert> {
-    let threads = std::env::var("CERTGEN_THREADS")
+    // `CERTGEN_GAME_THREADS` is the number of threads of one game, when several algebras are
+    // searched in parallel
+    let threads = std::env::var("CERTGEN_GAME_THREADS")
+        .or_else(|_| std::env::var("CERTGEN_THREADS"))
         .ok()
         .and_then(|x| x.parse().ok())
         .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |x| x.get()));
     let dead = game::play(alg, pebbles, threads)?;
     Some(certificate(alg, pebbles - 1, &dead))
+}
+
+/// Plays the game with `pebbles` pebbles on every algebra of the catalog with four diversity
+/// atoms that has no certificate, and prints for each whether the network on a single point
+/// dies, with the number of dead classes. This is a survey: it stores nothing. The games of
+/// different algebras run in parallel, on `CERTGEN_THREADS` threads, each on one thread.
+pub fn survey(path: &std::path::Path, pebbles: usize) {
+    let catalog = crate::catalog::Catalog::load(path);
+    let mut tasks = Vec::new();
+    for entry in &catalog.types {
+        if entry.symm.len() + 2 * entry.nsymm.len() != 4 {
+            continue;
+        }
+        for (i, alg) in entry.algebras.iter().enumerate() {
+            if alg.cert.is_none() {
+                let a = Algebra::new(&entry.symm, &entry.nsymm, &alg.cycles);
+                tasks.push((entry.symm.len(), entry.nsymm.len(), i + 1, a));
+            }
+        }
+    }
+    let threads = std::env::var("CERTGEN_THREADS")
+        .ok()
+        .and_then(|x| x.parse().ok())
+        .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |x| x.get()));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..threads.max(1) {
+            scope.spawn(|| {
+                while let Some((s, n, i, alg)) = tasks.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let start = std::time::Instant::now();
+                    let outcome = match game::play(alg, pebbles, 1) {
+                        Some(dead) => {
+                            let rounds = dead.iter().map(|d| d.round).max().unwrap_or(0);
+                            format!("refuted, {} dead classes in {rounds} rounds", dead.len())
+                        }
+                        None => "not refuted".to_string(),
+                    };
+                    println!("type ({s}, {n}) algebra {i}: {outcome} ({:.0} s)", start.elapsed().as_secs_f64());
+                }
+            });
+        }
+    });
 }

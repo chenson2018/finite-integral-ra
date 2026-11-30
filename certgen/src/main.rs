@@ -64,6 +64,11 @@ fn main() {
         literature::run(&path, &sources);
         return;
     }
+    if args.len() >= 3 && args[1] == "pebbles" {
+        let path = args.get(3).map(PathBuf::from).unwrap_or_else(catalog::default_path);
+        pebbles::survey(&path, args[2].parse().unwrap());
+        return;
+    }
     if args.len() >= 2 && args[1] == "certify" {
         let all = args[2..].iter().any(|a| a == "--redo-all");
         let redo = all || args[2..].iter().any(|a| a == "--redo");
@@ -75,7 +80,7 @@ fn main() {
         eprintln!(
             "usage: certgen gen <s> <n> <repo-root> [bmax]\n       certgen plan <s> <n> <bmin> <bmax>\n       \
              certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
-             certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]"
+             certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]\n       certgen pebbles <pebbles> [catalog.json]"
         );
         std::process::exit(2);
     }

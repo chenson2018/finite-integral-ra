@@ -13,6 +13,7 @@ target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search fo
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
 target/release/certgen literature [catalog.json] [literature.json]  # record what the literature says
 target/release/certgen status [catalog.json]              # print the table of progress on representability
+target/release/certgen pebbles <pebbles> [catalog.json]   # play the game on the algebras without a certificate
 ```
 
 `<s>` is the number of symmetric diversity atoms, `<n>` the number of pairs of nonsymmetric atoms,
@@ -249,19 +250,22 @@ cycles, the two agree.
   algebra (only `Solution/Theory/WeightedTree.lean` for $32_{83}$). For
   non-representability it tries a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
-  with networks of at most five points. An algebra with a field `"pebbles": 7` in `catalog.json`
-  is also searched for a refutation by lemmas with networks of six points, which takes about
-  half an hour for one algebra; `--redo` keeps the certificate of such an algebra, and
-  `--redo-all` searches for it again. In the Lean files a lemma has the number of points of its
+  with networks of at most five points. In the Lean files a lemma has the number of points of its
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
   as how far back it is in the list. The points of a network are numbered so that the edge to
   witness comes first, because the Lean checker enumerates the extensions again and this makes
-  the enumeration fail early. The refutation of $40_{83}$, with 608 lemmas, takes
-  about half a minute and 7 GiB to check.
-  An algebra with `"pebbles": 8` is searched for a refutation with networks of seven points.
-  These are too many for the tables of the search above, so `src/game.rs` plays the same game
-  with the networks of seven points as a sorted list of isomorphism classes, on `CERTGEN_THREADS`
-  threads, and `src/pebbles.rs` builds the refutation from the classes that it finds dead. The
+  the enumeration fail early.
+  An algebra with a field `"pebbles": 7` or `"pebbles": 8` in `catalog.json` is also searched
+  for a refutation with networks of six points, and with 8 of seven points; `--redo` keeps the
+  certificate of such an algebra, and `--redo-all` searches for it again. For these `src/game.rs`
+  plays the same game with bit sets of the networks of at most six points, and with the networks
+  of seven points, which are too many for that, as a sorted list of isomorphism classes, on
+  `CERTGEN_GAME_THREADS` threads (by default `CERTGEN_THREADS`), and `src/pebbles.rs` builds the
+  refutation from the classes that the game finds dead. `certgen pebbles <pebbles>` only plays
+  the game, on every algebra with five atoms that has no certificate, and prints which of them
+  it refutes: this is how the algebras with the field were found. With 7 pebbles the game takes
+  between a second and two minutes for an algebra, and with 8 pebbles between seconds and many
+  minutes. The
   number of lemmas depends very much on the cycle that is chosen for each lemma: with the first
   cycle that works, the refutation of $1311_{1316}$ has 1.17 million lemmas, and with the cycle
   that has the fewest extensions, among the first six that work the one that needs the fewest
@@ -320,9 +324,9 @@ that it is up to date.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 | 0 | 0 | 0 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 68 | 0 | 14 | 1 | 0 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1073 | 0 | 0 | 1 | 137 | 105 |
-| ⟨1, 4, 0⟩ | 3013 | 2636 | 0 | 1 | 0 | 240 | 136 |
-| **All** | **4527** | **3892** | **0** | **15** | **2** | **377** | **241** |
+| ⟨1, 2, 1⟩ | 1316 | 1073 | 0 | 0 | 1 | 179 | 63 |
+| ⟨1, 4, 0⟩ | 3013 | 2636 | 0 | 1 | 0 | 276 | 100 |
+| **All** | **4527** | **3892** | **0** | **15** | **2** | **455** | **163** |
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was
@@ -332,12 +336,14 @@ points, with a SAT solver. The proof here is different: a refutation by lemmas w
 at most seven points, so that no step of it looks at more than eight points. No refutation
 with networks of at most six points exists.
 
-Of the 635 five-atom algebras that the recorded literature does not settle, 392 are proved here:
-248 are representable and 144 are not. The other 243 are one algebra of type ⟨1, 0, 2⟩, namely
-$79_{83}$, 106 of type ⟨1, 2, 1⟩ and 136 of type ⟨1, 4, 0⟩. For $79_{83}$, whose only forbidden
-triangles are the transitive triangle of `r` and the cyclic triangle of `s`, the search finds
-none of the certificates of representability, and no refutation by lemmas with networks of at
-most six points (`CERTGEN_PEBBLES=7`). For comparison, the slide of Jipsen cited above counts
+Of the 635 five-atom algebras that the recorded literature does not settle, 470 are proved here:
+248 are representable and 222 are not. Of the 222, 67 have a refutation with networks of six
+points and no shorter one, and 11 have one with networks of seven points. The other 165 are one
+algebra of type ⟨1, 0, 2⟩, namely $79_{83}$, 64 of type ⟨1, 2, 1⟩ and 100 of type ⟨1, 4, 0⟩.
+None of them has a refutation with networks of at most six points, and none of the
+certificates of representability is found for them. $79_{83}$, whose only forbidden triangles
+are the transitive triangle of `r` and the cyclic triangle of `s`, has no refutation with
+networks of seven points either. For comparison, the slide of Jipsen cited above counts
 15, 235 and 485 algebras of these types as unknown.
 
 ### Possibly new results
@@ -463,7 +469,8 @@ general theorem of `Solution/Theory/` turns a certificate into a proof by `decid
   inside it (`Refutation.lean`). This is the method of relational bases of Maddux. If the
   correspondence is as expected, which is not proved here, $65_{83}$ and $69_{83}$ have no
   6-dimensional relational basis, in agreement with the unpublished notes of Maddux of 1992, and
-  $40_{83}$ has none of dimension 7 and survives the search of dimension 6.
+  $40_{83}$ has none of dimension 7 and survives the search of dimension 6. The refutation of
+  $40_{83}$ is one in chunks (`Chunks.lean`), with 120 lemmas.
 
 ## Design notes for kernel reduction
 

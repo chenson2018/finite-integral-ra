@@ -8,9 +8,10 @@ module
 
 public import Catalog.Atoms5.S4N0.RA1852
 public import Solution.Theory.Distinct
+public import Solution.Catalog.Atoms5.S4N0.RA1852.Part17
 
 /-!
-# The integral relation algebra $1852_{3013}$
+# The integral relation algebra $1852_{3013}$ is not representable
 -/
 
 @[expose] public section
@@ -26,5 +27,10 @@ theorem mask_ra1852 :
       [31, 62, 93, 124, 37, 56, 43, 81, 49, 106, 68, 87, 74, 112, 99, 118, 38, 39, 44, 69]
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra1852)⟩⟧ 0x1fd5b90d5dde459dbf139ef3c5041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+/-- The algebra $1852_{3013}$ is not representable: the 404 lemmas of the parts `RA1852.Part0` to
+`RA1852.Part17` are a refutation, and the last of them is the network on a single point. -/
+theorem not_representable_ra1852 : ¬Representable (ComplexAlgebra ra1852) :=
+  IntegralAtom.not_representable_of_dead (RA1852.dead17 (1, 0) (by decide))
 
 end RACatalog.S4N0

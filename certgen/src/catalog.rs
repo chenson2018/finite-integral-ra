@@ -24,7 +24,8 @@
 //!
 //! An algebra can have a field `pebbles`, a number more than 6: `certify` then searches for a
 //! refutation by lemmas of this algebra with up to that many pebbles, that is with networks of up
-//! to one point less. The search with 7 pebbles is too long to be made for every algebra.
+//! to one point less, by the game of `game.rs`. `certgen pebbles` finds the algebras for which
+//! this succeeds.
 //!
 //! Two fields of an algebra record whether it is representable. `literature` is what the
 //! literature says: `"representable"`, `"non-representable"`, `"open"` when a source says that
@@ -171,7 +172,7 @@ pub struct Entry {
     pub reference: Option<String>,
     /// The number of pebbles up to which `certify` searches for a refutation by lemmas of this
     /// algebra, when it is more than the usual 6: a network of a lemma has one point less.
-    /// With 8 pebbles the refutation is one in chunks.
+    /// The refutation is then one in chunks.
     pub pebbles: Option<usize>,
     pub cert: Option<Cert>,
 }
