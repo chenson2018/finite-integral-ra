@@ -136,7 +136,7 @@ theorem cycleClosure_diversity_iff (h : IsLawfulCycles T) {c : Cycle (Fin s) (Fi
   constructor
   · intro hc
     induction hc with
-    | of hc => exact hc.1
+    | of hc _ => exact hc.1
     | id a => exact h.id_mem a
     | left _ ih => exact h.cycleLeft_mem ih
     | right _ ih => exact h.cycleRight_mem ih
@@ -149,13 +149,12 @@ theorem cycleClosure_diversity_iff (h : IsLawfulCycles T) {c : Cycle (Fin s) (Fi
     by_cases hr : r = one
     · subst hr
       obtain rfl := h.one_left_iff.mp hc
-      simpa [Cycle.left, Cycle.right] using
-        (CycleClosure.id (g := {c ∈ T | c.IsDiversity}) (conv t)).left.right
+      exact cycleClosure_one_left.mpr rfl
     by_cases ht : t = one
     · subst ht
       obtain rfl := h.one_out_iff.mp hc
-      simpa [Cycle.left] using (CycleClosure.id (g := {c ∈ T | c.IsDiversity}) (conv r)).left
-    exact .of ⟨hc, hr, hu, ht⟩
+      exact cycleClosure_one_conv.mpr rfl
+    exact .of ⟨hc, hr, hu, ht⟩ ⟨hr, hu, ht⟩
 
 /-- A lawful cycle set is generated, in the sense of `ofCycles`, by its diversity cycles. -/
 theorem ofCycles_diversity (h : IsLawfulCycles T) :

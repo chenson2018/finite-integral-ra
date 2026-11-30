@@ -78,7 +78,7 @@ def congr (e : α ≃ β) {A : AtomStructure α} {B : AtomStructure β}
     simp
   map_rel_iff' {x y} := by
     change (⟨{b | e.symm b ∈ x}⟩ : ComplexAlgebra B) ≤ ⟨{b | e.symm b ∈ y}⟩ ↔ x ≤ y
-    rw [IsConcreteLE.le_iff, IsConcreteLE.le_iff]
+    rw [le_iff_mem_imp_mem, le_iff_mem_imp_mem]
     constructor
     · intro h a ha
       have := @h (e a) (by simpa using ha)

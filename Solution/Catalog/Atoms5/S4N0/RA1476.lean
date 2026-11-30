@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Catalog.Atoms5.S4N0.RA1476
+public import Solution.Theory.Distinct
+
+/-!
+# The integral relation algebra $1476_{3013}$
+-/
+
+@[expose] public section
+
+namespace RACatalog.S4N0
+
+open Cslib.RelationAlgebra IntegralAtom
+
+/-- The mask of the cycles of `ra1476`, which is the least labelling of its isomorphism
+class. -/
+theorem mask_ra1476 :
+    IsoClass.HasLeastMask (s := 4) (n := 0)
+      [31, 62, 93, 124, 37, 56, 43, 81, 49, 106, 68, 87, 74, 112, 99, 118, 38, 39, 44, 69]
+      ⟦⟨_, (inferInstance : LawfulAtomStructure ra1476)⟩⟧ 0x1d959d0935d6459dff11d6f7c5041041 :=
+  ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+end RACatalog.S4N0

@@ -8,12 +8,16 @@ pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
+weak.linter.longDeclaration = false
 maxSynthPendingDepth = 3
 
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib"
-rev = "910210f7d155e22a2244591e394bd16fbb0ddbb3"
+rev = "chenson2018/int-elab"
+
+[[lean_lib]]
+name = "Catalog"
 
 [[lean_lib]]
 name = "Challenge"

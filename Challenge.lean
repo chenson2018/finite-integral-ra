@@ -7,6 +7,7 @@ Authors: Chris Henson
 module
 
 public import Cslib.Foundations.RelationAlgebra.IntegralAtomStructure
+public import Catalog
 
 public section
 
@@ -90,3 +91,125 @@ theorem card_ofAtoms_seven : Nat.card (ofAtoms 7) = 344809166311 := by
       $(card_ofSymmNsymm_two_two) + $(card_ofSymmNsymm_zero_three))
 
 end Cslib.RelationAlgebra.IntegralAtom.IsoClass
+
+/-! Every finite integral relation algebra with at most five atoms is isomorphic to the algebras of
+exactly one class listed in the catalog: among those of its type, and among those with its number
+of atoms. -/
+
+namespace RACatalog
+
+open Cslib Cslib.RelationAlgebra Cslib.RelationAlgebra.IntegralAtom
+
+theorem S0N0.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 0)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 0) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 0) (Fin 0))) (h : LawfulAtomStructure (ofCycles g)),
+      S0N0.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem Atoms1.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    {s n : ℕ} (hs : (symmetricDiversityAtoms A).ncard = s)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * n) (hk : 1 + s + 2 * n = 1) :
+    ∃! i, ∃ (g : Set (Cycle (Fin s) (Fin n))) (h : LawfulAtomStructure (ofCycles g)),
+      Atoms1.cls i = ⟨s, ⟨n, hk⟩, ⟦⟨g, h⟩⟧⟩ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S1N0.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 1)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 0) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 1) (Fin 0))) (h : LawfulAtomStructure (ofCycles g)),
+      S1N0.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem Atoms2.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    {s n : ℕ} (hs : (symmetricDiversityAtoms A).ncard = s)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * n) (hk : 1 + s + 2 * n = 2) :
+    ∃! i, ∃ (g : Set (Cycle (Fin s) (Fin n))) (h : LawfulAtomStructure (ofCycles g)),
+      Atoms2.cls i = ⟨s, ⟨n, hk⟩, ⟦⟨g, h⟩⟧⟩ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S0N1.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 0)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 1) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 0) (Fin 1))) (h : LawfulAtomStructure (ofCycles g)),
+      S0N1.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S2N0.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 2)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 0) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 2) (Fin 0))) (h : LawfulAtomStructure (ofCycles g)),
+      S2N0.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem Atoms3.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    {s n : ℕ} (hs : (symmetricDiversityAtoms A).ncard = s)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * n) (hk : 1 + s + 2 * n = 3) :
+    ∃! i, ∃ (g : Set (Cycle (Fin s) (Fin n))) (h : LawfulAtomStructure (ofCycles g)),
+      Atoms3.cls i = ⟨s, ⟨n, hk⟩, ⟦⟨g, h⟩⟧⟩ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S1N1.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 1)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 1) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 1) (Fin 1))) (h : LawfulAtomStructure (ofCycles g)),
+      S1N1.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S3N0.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 3)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 0) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 3) (Fin 0))) (h : LawfulAtomStructure (ofCycles g)),
+      S3N0.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem Atoms4.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    {s n : ℕ} (hs : (symmetricDiversityAtoms A).ncard = s)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * n) (hk : 1 + s + 2 * n = 4) :
+    ∃! i, ∃ (g : Set (Cycle (Fin s) (Fin n))) (h : LawfulAtomStructure (ofCycles g)),
+      Atoms4.cls i = ⟨s, ⟨n, hk⟩, ⟦⟨g, h⟩⟧⟩ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S0N2.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 0)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 2) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 0) (Fin 2))) (h : LawfulAtomStructure (ofCycles g)),
+      S0N2.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S2N1.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 2)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 1) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 2) (Fin 1))) (h : LawfulAtomStructure (ofCycles g)),
+      S2N1.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem S4N0.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    (hs : (symmetricDiversityAtoms A).ncard = 4)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * 0) :
+    ∃! i, ∃ (g : Set (Cycle (Fin 4) (Fin 0))) (h : LawfulAtomStructure (ofCycles g)),
+      S4N0.cls i = ⟦⟨g, h⟩⟧ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+theorem Atoms5.existsUnique_cls {A : Type*} [RelationAlgebra A] [Finite A] (hA : IsIntegral A)
+    {s n : ℕ} (hs : (symmetricDiversityAtoms A).ncard = s)
+    (hn : (nonsymmetricDiversityAtoms A).ncard = 2 * n) (hk : 1 + s + 2 * n = 5) :
+    ∃! i, ∃ (g : Set (Cycle (Fin s) (Fin n))) (h : LawfulAtomStructure (ofCycles g)),
+      Atoms5.cls i = ⟨s, ⟨n, hk⟩, ⟦⟨g, h⟩⟧⟩ ∧
+        Nonempty (RelationAlgebraEquiv A (ComplexAlgebra (ofCycles g))) := by
+  sorry
+
+end RACatalog

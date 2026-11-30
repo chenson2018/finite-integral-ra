@@ -5,16 +5,21 @@ proved in `Solution/`.
 
 ```
 cargo build --release
-target/release/certgen gen <s> <n> <repo-root> [bmax]     # write Solution/Atoms<k>/S<s>N<n>/
+target/release/certgen gen <s> <n> <repo-root> [bmax]     # write Solution/Counts/Atoms<k>/S<s>N<n>/
 target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of certificate size and check time
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
+target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
+target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
+target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
+target/release/certgen literature [catalog.json] [literature.json]  # record what the literature says
+target/release/certgen status [catalog.json]              # print the table of progress on representability
 ```
 
 `<s>` is the number of symmetric diversity atoms, `<n>` the number of pairs of nonsymmetric atoms,
 `k = 1 + s + 2n`. `bmax` (default 22, the value used for all committed certificates) bounds the number `b` of
 variables handled by one truth table, i.e. tables have `2^b` bits. The generator is deterministic; rerunning it reproduces the
 committed files exactly, which `scripts/check-regen.sh` verifies for all types. The headline theorem
-in `Solution/Atoms<k>/Symm<s>Nsymm<n>.lean` imports `Solution.Atoms<k>.S<s>N<n>.Group` and is proved by
+in `Solution/Counts/Atoms<k>/Symm<s>Nsymm<n>.lean` imports `Solution.Counts.Atoms<k>.S<s>N<n>.Group` and is proved by
 `RACert.S<s>N<n>.count`.
 
 ## What is proved, and how
@@ -118,10 +123,242 @@ The Lean development (`Solution/Theory`, `Solution/Cert`) reduces
    block count and still exploit symmetry elsewhere. Lean checks the weights on every pair
    and checks that every row in a contracted block has weight one. For example, two blocks
    close by contradiction in the (4,1) proof that outer assignment 3,699 has 3,691,076
-   completions. [Generated certificate](../Solution/Atoms7/S4N1/C0/S3.lean#L137)
+   completions. [Generated certificate](../Solution/Counts/Atoms7/S4N1/C0/S3.lean#L137)
 
 The kernel checks the closed Boolean and numeric equations, including the pruning masks, component products and
 weighted sums. The final theorems use only `propext`, `Quot.sound` and `Classical.choice`.
+
+## The catalog of small algebras
+
+`catalog.json` lists the integral relation algebras with at most five atoms, each by its diversity
+cycles and, where one is known, a certificate that it is representable or that it is not. The
+file is the only input of the catalog commands; nothing is read from the web.
+
+The algebras are numbered as in Maddux's *Relation Algebras* (2006), which is the numbering
+that the literature uses: $33_{37}$, $32_{65}$ or $1311_{1316}$ there are the algebras
+`S1N1.ra33`, `S3N0.ra32` and `S2N1.ra1311` here. The lists are not transcribed: `certgen
+enumerate` computes them in the order of Maddux's tables. Such a table has one column for each
+potential diversity cycle of the type, given in `catalog.json` as the `columns` of the type, with
+the atoms named as in the table. Each labelled algebra has a number, whose bit `j` is set when
+the algebra has the cycle of column `j`, and the table lists for each isomorphism class the
+labelling with the least number, in increasing order. The computed lists agree on every row, for
+all nine types, with the tables of Maddux's preprint *Finite integral relation algebras* (2006),
+which consists of excerpts of the book and states this rule; the lists of the types ⟨1, 2, 1⟩ and
+⟨1, 4, 0⟩ were also compared with the printed book on a sample of rows. The computed isomorphism
+classes of these two types also agree with the output of Jipsen's program `findra.p`, which lists
+them in a different order.
+
+[Jipsen's list](https://www1.chapman.edu/~jipsen/gap/ramaddux.html) of the algebras with at most
+four atoms, and of those of type ⟨1, 0, 2⟩, follows an earlier list of Maddux (1993), whose
+order is different for the types ⟨1, 0, 1⟩, ⟨1, 1, 1⟩, ⟨1, 3, 0⟩ and ⟨1, 0, 2⟩. For instance its
+algebras 35 of the 37 and 8 of the 65 are $33_{37}$ and $32_{65}$.
+
+Each algebra also has two fields on its representability. `lean` records what the Lean catalog
+proves: `"representable"`, `"non-representable"` or `"unproved"`. It is determined by the
+certificate, and `certgen` rejects a file where the two do not match. `literature` records what
+the literature says: `"representable"`, `"non-representable"`, `"open"` when a source says that
+the question is unresolved, or `"not-found"` when no statement about the algebra has been found.
+A certificate that contradicts `literature` is reported as a warning.
+
+For the types with at most four atoms, `literature` is what Jipsen's list says about the
+isomorphic algebra of that list. For the five-atom
+types it is written by `certgen literature` from `literature.json`, and each algebra that it
+settles has the key of its source as `reference`; the citations are the `references` of both
+files. `literature.json` has statements about single algebras, each described by its cycles as
+in the source and found in the catalog by isomorphism, statements about lists of algebras taken
+from tables, and these rules:
+
+* An algebra in which one of Maddux's equations (J), (L), (M) fails is not representable. The
+  equations are stated in `src/literature.rs`, and the failures are computed. They agree, for
+  every one of the 4412 five-atom algebras, with the tables of failures in Maddux's preprint
+  *Finite integral relation algebras*, which consists of excerpts of his book, and for all nine
+  types with the numbers of failures in Table 1 of his *Relation algebras containing Thompson
+  groups* (arXiv:2309.13366). They were also compared with the table of the printed book on
+  about 220 of its 2750 rows, on twelve of its pages; all of them agree.
+* An algebra with a flexible atom is representable (Comer).
+* An algebra with a subalgebra that is non-representable is non-representable, since a
+  representation restricts to a subalgebra. The subalgebras are computed. This settles 35
+  algebras that the other sources leave out, all of them through the subalgebra $60_{65}$.
+* Comer's extension: an algebra is `A[B]` when its diversity atoms are those of two algebras `A`
+  and `B`, and its diversity cycles are those of `A`, those of `B`, and the cycles `xyy` with `x`
+  in `A` and `y` in `B`. Then it is representable if and only if `A` and `B` are (Comer; stated
+  in this form on slides of Maddux). The decompositions are computed, and `A` and `B` are
+  algebras of the catalog with fewer atoms. This agrees with every status from another source,
+  and settles 214 algebras that they leave out, 206 as representable and 8 as non-representable.
+
+The lists are the algebras that satisfy the three equations and have no 5-dimensional relational
+basis, which are not representable (5, 75 and 224 algebras, from the tables of the same
+preprint, whose totals they match); Maddux's classification of the 82 symmetric algebras with no
+3-cycles; the algebras of type ⟨1, 0, 2⟩ that Jipsen's slides of 2025 give as not known to be
+representable or not; the algebras that are the algebra of an association scheme in the
+classification of Hanaki and Miyamoto, which is then a representation on a finite set (110
+algebras, matched by computation, 86 of which no other source settles; the schemes are in
+`schemes.json`); and the algebras of type ⟨1, 0, 2⟩ with no mark in Jipsen's list. That list says
+that an algebra with no label is representable, and that this is incomplete for five atoms; in
+the source of the page, 44 of the 83 algebras carry a hidden mark `Nonrep?` or `Nonrep????`. The
+39 algebras with no mark are taken to be representable. This is an inference, which agrees with
+the slides, where exactly the other algebras that are not known to be non-representable are
+unknown.
+
+The numbers of algebras of each type with each status are in the table of
+[Progress on representability](#progress-on-representability). The search for statements about
+single algebras was not exhaustive. For comparison, the slide *A database of finite integral
+relation algebras up to 5 atoms* of P. Jipsen, *Computing and formalizing residuated lattices and
+relation algebras* (LATD 2025, https://jipsen.github.io/slides/JipsenLATD2025.pdf), gives these
+numbers of representable, non-representable and unknown algebras: 39, 29 and 15 of the 83; 298,
+783 and 235 of the 1316; and 480, 2048 and 485 of the 3013. It lists the 15 unknown algebras of
+the 83, and no algebra of the other two types.
+Three disagreements between sources are recorded in the notes of `literature.json`. The algebra
+$61_{83}$ is on the list of unknown algebras of the slides but has a representation in the group
+Z_13 in unpublished notes of Maddux, so it is recorded as representable. Those notes say that
+$65_{83}$ and $69_{83}$ have no 6-dimensional relational basis, while the slides list them as
+unknown, so they are recorded as open. Kramer and Maddux ask whether $29_{83}$ is representable,
+while it has no mark in Jipsen's list and is not among the unknown algebras of the slides; it is
+recorded as open.
+
+`literature.json` records the name used by the source as `label` and the position in the catalog
+as `index`. For the algebras that a source gives both by their number in the book and by their
+cycles, the two agree.
+
+* `certgen catalog <repo-root>` writes two things. The library `Catalog` holds only definitions:
+  one file per algebra, `Catalog/Atoms<k>/S<s>N<n>/RA<iiii>.lean`, with the atom structure and its
+  `LawfulAtomStructure` instance, and for each type and each number of atoms a module that
+  collects the algebras and lists their isomorphism classes as `cls` (`Catalog/Atoms<k>/S<s>N<n>.lean`
+  and `Catalog/Atoms<k>.lean`). `Challenge.lean` imports this library and nothing from `Solution`.
+  The proofs go under `Solution/Catalog/`. For each algebra, a file with the same path as its
+  definition computes the mask of its cycles (`mask_ra<i>`) and, when the algebra has a
+  certificate, proves `representable_ra<i>` or `not_representable_ra<i>`. `Symm<s>Nsymm<n>.lean`
+  and `Total.lean` in `Solution/Catalog/Atoms<k>/` prove that the listings are bijections onto
+  the isomorphism classes (`cls_bijective`): the masks show that the listed algebras are pairwise
+  non-isomorphic, and the counts show that none is missing. Each mask is also proved to be the
+  least labelling of its class, so that the comparison takes linear time. Before writing, the command checks that every algebra is
+  associative and that the algebras of one type are pairwise non-isomorphic.
+* `certgen certify` searches for a certificate for every algebra that has none, and stores it in
+  `catalog.json`; `--redo` discards the stored ones first. For an algebra whose `literature` is
+  `"representable"` or `"non-representable"` the search goes only in that direction, and for the
+  others in both, representability first. For representability it tries, in order, a finite
+  representation from a colouring of a group of order at most 24, a local strategy, a refinement
+  with a local strategy, a valuation colouring of sequences of digits in a base up to 21, a
+  decomposition as an
+  extension `A[B]` of two algebras with fewer atoms that have a certificate of representability,
+  a finite representation on an abelian group of order 25 to 48 or on the integers modulo a
+  prime below 100 by Comer's construction, an association scheme of `schemes.json`, a tree of
+  tables with at most 10 digits, a tree of tables on its nodes with at most 8 digits, a tree
+  of tables with levels with at most 5 digits, a tree of circles with at most 12 sectors, and
+  a model that a Lean file gives for the one
+  algebra (only `Solution/Theory/WeightedTree.lean` for $32_{83}$). For
+  non-representability it tries a subalgebra with fewer atoms that has a certificate of
+  non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
+  with networks of at most five points. An algebra with a field `"pebbles": 7` in `catalog.json`
+  is also searched for a refutation by lemmas with networks of six points, which takes about
+  half an hour for one algebra; `--redo` keeps the certificate of such an algebra, and
+  `--redo-all` searches for it again. In the Lean files a lemma has the number of points of its
+  network, the labels of the network as the digits of a number in base 8, and each earlier lemma
+  as how far back it is in the list. The points of a network are numbered so that the edge to
+  witness comes first, because the Lean checker enumerates the extensions again and this makes
+  the enumeration fail early. The refutation of $40_{83}$, the longest with 608 lemmas, takes
+  about half a minute and 7 GiB to check.
+  The algebras with fewer atoms are searched first, the searches run in parallel, and the
+  certificates found so far are written to the file every few seconds. Every search has a fixed
+  bound on its work, so that the result does not depend on the machine. The formats are
+  described in `src/certify.rs`, and the Lean checkers are `Solution/Theory/FiniteRep.lean`,
+  `Strategy.lean`, `Refinement.lean`, `Valuation.lean`, `Extension.lean`, `TreeTable.lean`,
+  `NodeTable.lean`, `LevelTable.lean`, `CircleTable.lean`, `WeightedTree.lean` and
+  `Refutation.lean`. In a tree of tables the points are
+  the branches of a tree, as sequences of digits with finite support, and a finite table gives
+  the atom of two branches from their digits where they part. In a tree of tables on its nodes
+  the points are the nodes of a tree with levels in the rational numbers, and the table has one
+  more row and column for the end of a node, so that an atom can be the order of the tree. In a
+  tree of tables with levels the atom of two nodes also depends on which of them has the larger
+  level; the points are then only the nodes whose level has a 2-adic valuation that encodes their
+  digits, so that no two points have the same level while the levels on every branch stay dense.
+  The three kinds of tables are found with a SAT solver (the crate `varisat`). A tree of circles
+  is a tree of tables with infinitely many digits, the points `q * √2` of the circle of the real
+  numbers modulo 1 for the rational numbers `q`, where the atom of two digits is given by the
+  sector of their clockwise distance.
+
+These commands are deterministic, and `scripts/check-regen.sh` verifies that they reproduce the
+committed `catalog.json` and Lean files (`scripts/check-regen.sh --catalog` runs only this check,
+and `--counts` only the check of the count certificates).
+
+## Progress on representability
+
+The table counts the algebras of each type by what the literature says and by whether the
+catalog has a Lean proof. *Settled* means that `literature` is `"representable"` or
+`"non-representable"`, *open* that a source says that the question is unresolved, and *not-found*
+that no statement was found. *Proved* means that `Solution/Catalog/` has a theorem
+`representable_ra<i>` or `not_representable_ra<i>` for the algebra, generated from a certificate
+in `catalog.json`. The table is printed by `certgen status`, and `scripts/check-regen.sh` checks
+that it is up to date.
+
+<!-- status:begin -->
+| Type | Algebras | settled, proved | settled, unproved | open, proved | open, unproved | not-found, proved | not-found, unproved |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ⟨1, 0, 0⟩ | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 1, 0⟩ | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 0, 1⟩ | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 2, 0⟩ | 7 | 7 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 1, 1⟩ | 37 | 37 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 3, 0⟩ | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
+| ⟨1, 0, 2⟩ | 83 | 68 | 0 | 14 | 1 | 0 | 0 |
+| ⟨1, 2, 1⟩ | 1316 | 1072 | 1 | 0 | 1 | 137 | 105 |
+| ⟨1, 4, 0⟩ | 3013 | 2636 | 0 | 1 | 0 | 240 | 136 |
+| **All** | **4527** | **3891** | **1** | **15** | **2** | **377** | **241** |
+<!-- status:end -->
+
+One algebra is settled in the literature and has no proof here: $1311_{1316}$ is not representable
+by a theorem of Alm (arXiv:2501.07332), whose proof bounds the size of a representation by a
+Ramsey number and excludes the remaining sizes with a SAT solver. No small refutation was found.
+
+Of the 635 five-atom algebras that the recorded literature does not settle, 392 are proved here:
+248 are representable and 144 are not. The other 243 are one algebra of type ⟨1, 0, 2⟩, namely
+$79_{83}$, 106 of type ⟨1, 2, 1⟩ and 136 of type ⟨1, 4, 0⟩. For $79_{83}$, whose only forbidden
+triangles are the transitive triangle of `r` and the cyclic triangle of `s`, the search finds
+none of the certificates of representability, and no refutation by lemmas with networks of at
+most six points (`CERTGEN_PEBBLES=7`). For comparison, the slide of Jipsen cited above counts
+15, 235 and 485 algebras of these types as unknown.
+
+### Possibly new results
+
+These are results proved here for which no proof was found in the literature. The search of the
+literature was not exhaustive, so each of them may be known.
+
+* $29_{83}$ is representable (`RACatalog.S0N2.representable_ra29`, by a local strategy, which
+  gives a representation on a countable set). Kramer and Maddux (*Relation algebras of Sugihara,
+  Belnap, Meyer, and Church*, arXiv:1901.01555v4) ask whether it is representable, as the smallest
+  instance of their Problem 2. It has no mark in Jipsen's list and is not among the 15 algebras
+  that his slides of 2025 give as unknown.
+* $2922_{3013}$ is representable on 25 points (`RACatalog.S4N0.representable_ra2922`, by a
+  colouring of the group Z5 x Z5; it is also the algebra of the association scheme number 24 of
+  order 25 in the classification of Hanaki and Miyamoto). This is the algebra `A_4([i,i,i+1])` of
+  Alm, Andrews and Levet (arXiv:1905.11914v7), who show that it has no representation by Comer's
+  method over a prime field and ask, as Problem 8.6, whether it is representable by another
+  method.
+* $45_{83}$, $56_{83}$, $59_{83}$ and $63_{83}$ are representable
+  (`RACatalog.S0N2.representable_ra45` and so on, by valuation colourings with the bases 3, 15, 5
+  and 13, on a countable set), and $40_{83}$, $65_{83}$ and $69_{83}$ are not representable
+  (`RACatalog.S0N2.not_representable_ra40`, `not_representable_ra65` and `not_representable_ra69`,
+  by refutations with seven points for the first and six points for the other two). The slides
+  of Jipsen of 2025 list these seven among the 15 algebras of the 83 that are not known to be
+  representable or not. For $40_{83}$ the search finds no refutation with six points. For $65_{83}$ and $69_{83}$ this confirms unpublished
+  notes of Maddux, according to which a program found in 1992 that they have no 6-dimensional
+  relational basis.
+* $30_{83}$, $31_{83}$, $32_{83}$, $44_{83}$, $54_{83}$ and $60_{83}$ are representable
+  (`RACatalog.S0N2.representable_ra30` and so on), all on countable sets of branches or nodes of
+  trees. They are also among the 15 algebras of the slides of Jipsen. $44_{83}$ and $54_{83}$
+  have trees of tables with 5 and 10 digits. $60_{83}$ has a tree of circles: the digits are the
+  points of a dense subset of a circle with four sectors for the atoms `s`, `r` and their
+  converses, and the search finds no table with at most 10 digits
+  (`Solution/Theory/CircleTable.lean`). In the other three the atom `s` is the order of a
+  dense tree: in $30_{83}$ the three children of a node are in a cyclic order, which gives the
+  atom of two unrelated nodes; in $31_{83}$ the deeper of two unrelated nodes comes first, so
+  that no two nodes may have the same level; and in $32_{83}$ the depths below the place where
+  two nodes part are weighted by powers of two, with infinitely many children of every node
+  (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
+  the search finds no table with finitely many digits.
+* The 377 algebras of the columns *not-found, proved* of the table: 137 of type ⟨1, 2, 1⟩ and 240
+  of type ⟨1, 4, 0⟩, of which 236 are representable and 141 are not. No statement about them was
+  found.
 
 ## Design notes for kernel reduction
 
@@ -154,7 +391,7 @@ Wall-clock times below are from one fresh run per type on a 6-core, 12-thread AM
 PRO 340 with 86 GiB RAM and Lean 4.37.0-rc1. Types ran sequentially, and Lake checked modules within
 each type in parallel. Both timing columns include process startup and cover all conjugacy classes.
 
-* **Lean check** times `lake --no-cache build +Solution.Atoms<k>.Symm<s>Nsymm<n>` on the freshly
+* **Lean check** times `lake --no-cache build +Solution.Counts.Atoms<k>.Symm<s>Nsymm<n>` on the freshly
   generated sources. The project started with an empty build directory. External dependencies
   were cached, and the shared theory and checker were built once before timing the types.
 * **certgen** times one release-mode `certgen gen <s> <n> <repo-root>` with the default

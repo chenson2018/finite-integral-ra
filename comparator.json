@@ -24,7 +24,21 @@
     "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofSymmNsymm_two_two",
     "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofSymmNsymm_four_one",
     "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofSymmNsymm_six_zero",
-    "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_seven"
+    "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_seven",
+    "RACatalog.S0N0.existsUnique_cls",
+    "RACatalog.Atoms1.existsUnique_cls",
+    "RACatalog.S1N0.existsUnique_cls",
+    "RACatalog.Atoms2.existsUnique_cls",
+    "RACatalog.S0N1.existsUnique_cls",
+    "RACatalog.S2N0.existsUnique_cls",
+    "RACatalog.Atoms3.existsUnique_cls",
+    "RACatalog.S1N1.existsUnique_cls",
+    "RACatalog.S3N0.existsUnique_cls",
+    "RACatalog.Atoms4.existsUnique_cls",
+    "RACatalog.S0N2.existsUnique_cls",
+    "RACatalog.S2N1.existsUnique_cls",
+    "RACatalog.S4N0.existsUnique_cls",
+    "RACatalog.Atoms5.existsUnique_cls"
   ],
   "permitted_axioms": [
     "propext",

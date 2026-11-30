@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Cslib.Foundations.RelationAlgebra.IntegralCycles
+
+/-!
+# Integral relation algebra 877 of 1316 of type ⟨1, 2, 1⟩
+
+Algebra $877_{1316}$ in the numbering of Maddux: number 877 among the algebras with 2 symmetric
+diversity atoms and 1 pair of nonsymmetric atoms, in the order of the table of the cycles of the
+algebras $1_{1316}$ to $1316_{1316}$ in Chapter 8 of Maddux's *Relation Algebras*, where it is given
+with diversity cycles `bbb rrr~ baa arr rar raa rra rrb abr bar`.
+-/
+
+@[expose] public section
+
+namespace RACatalog.S2N1
+
+open Cslib.RelationAlgebra
+
+/-- The atom structure of the integral relation algebra $877_{1316}$. -/
+abbrev ra877 : AtomStructure (IntegralAtom (Fin 2) (Fin 1)) :=
+  integral_cycles% (symm := [a, b]) (nsymm := r)
+    (b, b, b) (r, r, r~) (b, a, a) (a, r, r) (r, a, r) (r, a, a) (r, r, a) (r, r, b) (a, b, r)
+    (b, a, r)
+
+instance : LawfulAtomStructure ra877 := by integral_cycles_lawful
+
+end RACatalog.S2N1

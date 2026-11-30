@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Cslib.Foundations.RelationAlgebra.IntegralCycles
+
+/-!
+# Integral relation algebra 2341 of 3013 of type ⟨1, 4, 0⟩
+
+Algebra $2341_{3013}$ in the numbering of Maddux: number 2341 among the algebras with 4 symmetric
+diversity atoms and 0 pairs of nonsymmetric atoms, in the order of the table of the cycles of the
+algebras $1_{3013}$ to $3013_{3013}$ in Chapter 8 of Maddux's *Relation Algebras*, where it is given
+with diversity cycles `ccc abb baa caa add daa cbb bdd abc abd acd bcd`.
+-/
+
+@[expose] public section
+
+namespace RACatalog.S4N0
+
+open Cslib.RelationAlgebra
+
+/-- The atom structure of the integral relation algebra $2341_{3013}$. -/
+abbrev ra2341 : AtomStructure (IntegralAtom (Fin 4) (Fin 0)) :=
+  integral_cycles% (symm := [a, b, c, d])
+    (c, c, c) (a, b, b) (b, a, a) (c, a, a) (a, d, d) (d, a, a) (c, b, b) (b, d, d) (a, b, c)
+    (a, b, d) (a, c, d) (b, c, d)
+
+instance : LawfulAtomStructure ra2341 := by integral_cycles_lawful
+
+end RACatalog.S4N0

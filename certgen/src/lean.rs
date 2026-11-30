@@ -54,7 +54,7 @@ fn write_file(path: &Path, content: &str) {
 
 struct Ctx {
     root: PathBuf,
-    /// e.g. `Solution.Atoms3.S2N0`
+    /// e.g. `Solution.Counts.Atoms3.S2N0`
     module: String,
     /// e.g. `RACert.S2N0`
     namespace: String,
@@ -234,7 +234,7 @@ pub fn generate(s: usize, n: usize, root: &Path, bmax: usize) {
     let k = sys.k;
     let ctx = Ctx {
         root: root.to_path_buf(),
-        module: format!("Solution.Atoms{}.S{}N{}", k, s, n),
+        module: format!("Solution.Counts.Atoms{}.S{}N{}", k, s, n),
         namespace: format!("RACert.S{}N{}", s, n),
     };
     // start from a clean directory so that stale files of earlier runs do not linger

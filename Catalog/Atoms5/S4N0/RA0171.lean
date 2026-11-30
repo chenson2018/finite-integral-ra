@@ -1,0 +1,33 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Cslib.Foundations.RelationAlgebra.IntegralCycles
+
+/-!
+# Integral relation algebra 171 of 3013 of type ⟨1, 4, 0⟩
+
+Algebra $171_{3013}$ in the numbering of Maddux: number 171 among the algebras with 4 symmetric
+diversity atoms and 0 pairs of nonsymmetric atoms, in the order of the table of the cycles of the
+algebras $1_{3013}$ to $3013_{3013}$ in Chapter 8 of Maddux's *Relation Algebras*, where it is given
+with diversity cycles `aaa abb acc daa dbb dcc abc`.
+-/
+
+@[expose] public section
+
+namespace RACatalog.S4N0
+
+open Cslib.RelationAlgebra
+
+/-- The atom structure of the integral relation algebra $171_{3013}$. -/
+abbrev ra171 : AtomStructure (IntegralAtom (Fin 4) (Fin 0)) :=
+  integral_cycles% (symm := [a, b, c, d])
+    (a, a, a) (a, b, b) (a, c, c) (d, a, a) (d, b, b) (d, c, c) (a, b, c)
+
+instance : LawfulAtomStructure ra171 := by integral_cycles_lawful
+
+end RACatalog.S4N0
