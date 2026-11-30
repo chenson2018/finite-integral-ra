@@ -24,7 +24,7 @@ use std::collections::HashMap;
 const TRIES: usize = 6;
 
 /// The largest number of lemmas of a chunk.
-const CHUNK: usize = 64;
+const CHUNK: usize = 128;
 
 const NONE: u32 = u32::MAX;
 

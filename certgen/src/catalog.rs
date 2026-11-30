@@ -1103,8 +1103,8 @@ open Cslib.RelationAlgebra
 def lemmas{c} : List CycleCode.ChunkLemma :=
   [{}]
 
-/-- The networks of the lemmas of part {c} occur in no representation. -/
-theorem dead{c} : ∀ p ∈ lemmas{c}.map (fun l => (l.n, l.code)), code.Dead p :=
+/-- The networks of the lemmas of part {c} are well formed and occur in no representation. -/
+theorem dead{c} : ∀ p ∈ lemmas{c}.map (fun l => (l.n, l.code)), code.Good p :=
   IntegralAtom.dead_of_checkChunk _
     (auts := auts)
     (prev :=

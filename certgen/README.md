@@ -269,12 +269,14 @@ cycles, the two agree.
   atoms (the exchange of `a` and `b`, and of `r` and its converse), it has 10,013. The game takes
   about seven minutes on six threads and less than 1 GiB, and the choice of the cycles three
   minutes. Such a refutation is a certificate `chunks`: the lemmas are cut into chunks of at
-  most 64, by the round of the game and the number of points, and
+  most 128, by the round of the game and the number of points, and
   `Solution/Theory/Chunks.lean` checks every chunk in a theorem of its own, which assumes the
-  lemmas of earlier chunks that it uses. The 168 chunks of $1311_{1316}$ are the modules
-  `Solution/Catalog/Atoms5/S2N1/RA1311/Part<c>.lean`, 4.7 MB in all, and take about 27 minutes
-  of processor time to check; the largest takes 16 seconds and 5 GiB. Chunks of the same round
-  and number of points do not depend on each other and are checked in parallel.
+  lemmas of earlier chunks that it uses. The 91 chunks of $1311_{1316}$ are the modules
+  `Solution/Catalog/Atoms5/S2N1/RA1311/Part<c>.lean`, 4.2 MB in all, and take about 9 minutes
+  of processor time to check; the largest takes 6 seconds and 2.3 GiB. Chunks of the same round
+  and number of points do not depend on each other and are checked in parallel. The checker
+  is written for the kernel, as its file explains: with the list functions of the library the
+  same refutation takes three times as long.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
