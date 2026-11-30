@@ -360,6 +360,89 @@ literature was not exhaustive, so each of them may be known.
   of type ⟨1, 4, 0⟩, of which 236 are representable and 141 are not. No statement about them was
   found.
 
+### The open algebras of type ⟨1, 0, 2⟩, one by one
+
+Fourteen algebras of type ⟨1, 0, 2⟩ that the recorded literature gives as open have a proof here:
+$29_{83}$ is open by Problem 2 of Kramer and Maddux, and the other thirteen by the slide of
+Jipsen. This section summarizes how each certificate was found, what the proof is, and how the
+method relates to the literature. The search of the literature was not exhaustive, so "no source
+was found" means only that.
+
+A cycle `xyz` of the catalog means $z \le x ; y$: a triangle with the atom `x` from a point `a`
+to a point `c`, the atom `y` from `c` to `b`, and the atom `z` from `a` to `b`. So `rrr` is a
+transitive triangle of `r` and `rrr~` a cyclic one. A representation is a complete graph with an
+atom on every pair of points, in which every triangle is a cycle and every cycle on every pair
+has a third point that witnesses it. For an open algebra `certgen certify` tries the certificates
+of representability and then those of non-representability, each with a fixed bound, and a
+general theorem of `Solution/Theory/` turns a certificate into a proof by `decide +kernel`.
+
+| Algebra | Result | Certificate |
+|---|---|---|
+| 29 | representable | local strategy |
+| 45, 56, 59, 63 | representable | valuation colouring with the bases 3, 15, 5, 13 |
+| 44, 54 | representable | tree of tables with 5 and 10 digits |
+| 60 | representable | tree of circles with 4 sectors |
+| 30 | representable | tree of tables on its nodes with 3 digits |
+| 31 | representable | tree of tables with levels with 2 digits |
+| 32 | representable | weighted tree, a model for this one algebra |
+| 65, 69 | not representable | 54 and 32 lemmas, networks of at most 5 points |
+| 40 | not representable | 608 lemmas, networks of at most 6 points |
+
+* **$29_{83}$, local strategy.** For every cycle to witness on a pair, a backtracking search
+  looks for a rule that gives the atom from the new point to any other point `w` from the two
+  atoms between `w` and the two points of the pair. `Strategy.lean` builds a countable
+  representation from such a rule, one point at a time. This is the step-by-step construction of
+  the literature, as a game. The argument of Comer for an algebra with a flexible atom is the
+  case where the rule is one constant atom; $29_{83}$ has no flexible atom, and its rule depends
+  on the two atoms.
+* **$45_{83}$, $56_{83}$, $59_{83}$, $63_{83}$, valuation colourings.** The points are sequences
+  of digits modulo `p`, and the atom of two points is given by the first digit in which they
+  differ, through the difference of the two digits. For $59_{83}$, `p = 5` and the differences 1,
+  2, 3, 4 give `r`, `s~`, `s`, `r~`; for $45_{83}$, `p = 3`, with `r` at the even indices and `s`
+  at the odd ones. The search enumerates the colourings of the integers modulo `p` for `p` up to
+  21. The cycles of the shapes `(a, b, a)`, `(a, b, b)` and `(a, a~, c)` are witnessed at another
+  index, so the colouring of one index only has to witness the others. One index alone is the
+  colouring of a cyclic group of Comer. No source was found that uses infinitely many indices
+  for these algebras.
+* **$44_{83}$, $54_{83}$, trees of tables.** The same construction with an arbitrary table on
+  finitely many digits in place of a colouring of a group, found with a SAT solver. For
+  $44_{83}$ the five digits are a cyclic triangle of `r` with one digit below it and one above it
+  in `s`. The table of $54_{83}$ has 10 digits and no description of this kind.
+* **$60_{83}$, tree of circles.** There is no table with at most 10 digits. The digits are the
+  points of a dense subset of a circle, cut by the clockwise distance into four sectors for
+  `s`, `r`, `r~`, `s~`. A finite cyclic group fails only at the ends of the sectors. The triangles
+  of this circle are exactly the cycles of $20_{83}$, so the representation consists of sequences
+  of points of a representation of $20_{83}$.
+* **$30_{83}$, $31_{83}$, $32_{83}$, the order of a dense tree.** In these three the points are
+  the nodes of a tree, the atom `s` is its order, and `r` and `r~` label the pairs of unrelated
+  nodes. No source was found for any of the three models.
+  * In $30_{83}$ a node has three children in a cyclic order, and `x r y` holds when, where the
+    two nodes part, the child towards `y` comes just before the child towards `x`. The table was
+    found with a SAT solver (`NodeTable.lean`).
+  * In $31_{83}$, `x r y` holds when `x` is deeper than `y`. Two unrelated nodes of the same depth
+    cannot be labelled, so the levels are rational numbers whose 2-adic valuation encodes the
+    path of the node: the levels on every branch stay dense, and no two nodes have the same
+    level. The table was found with a SAT solver once the comparison of the levels was part of
+    it (`LevelTable.lean`).
+  * $32_{83}$ is $31_{83}$ with cyclic triangles of `r`. It was not found by a search: the
+    searches for tables have no solution, because a cyclic triangle through two nodes whose
+    depths are far apart needs weights without a bound. So a node has infinitely many children,
+    and `x r y` holds when the depth of `x` below the place where the two nodes part, times
+    `2 ^ u`, is larger than that of `y` times `2 ^ w`, for the children `u` and `w` towards `x`
+    and `y`. The levels are the real numbers `a + (2 * e + 1) * √2` for a rational `a` and a
+    number `e` that encodes the path, so that two weighted depths are never equal. The model
+    was first checked by a simulation and is proved directly in `WeightedTree.lean`; `certgen`
+    only recognizes the algebra.
+* **$40_{83}$, $65_{83}$, $69_{83}$, refutations by lemmas.** The search computes, up to a fixed
+  point, the networks that occur in no representation: a network is such a network when some
+  cycle on one of its pairs has only such networks as extensions by a witness. The algebra is
+  not representable when the network on a single point is one of them. The certificate lists
+  the networks that this uses, each with its cycle and, for every extension, an earlier lemma
+  inside it (`Refutation.lean`). This is the method of relational bases of Maddux. If the
+  correspondence is as expected, which is not proved here, $65_{83}$ and $69_{83}$ have no
+  6-dimensional relational basis, in agreement with the unpublished notes of Maddux of 1992, and
+  $40_{83}$ has none of dimension 7 and survives the search of dimension 6.
+
 ## Design notes for kernel reduction
 
 * The kernel's cost for an operation on big literals is proportional to the size of the result
