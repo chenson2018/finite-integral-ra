@@ -504,6 +504,10 @@ with networks of seven points either. For comparison, the slide of Jipsen cited 
 
 ### Possibly new results
 
+[km-problem-1]: https://doi.org/10.1016/j.jlamp.2022.100759
+[alm-v1]: https://arxiv.org/pdf/2501.07332v1
+[alm-published]: https://doi.org/10.1007/s00012-026-00927-w
+
 These are results proved here for which no proof was found in the literature. The search of the
 literature was not exhaustive, so each of them may be known.
 
@@ -520,18 +524,19 @@ literature was not exhaustive, so each of them may be known.
   method.
 * $1308_{1316}$ is representable (`RACatalog.S2N1.representable_ra1308`, by a refinement with a
   local strategy of the split `0.1,0.1,0.2`, which gives a representation on a countable set).
-  Its only forbidden diversity triangles are those of `a`, those of `b` and the cyclic triangle of
-  `r`. Alm (*Monk algebras and representability*, arXiv:2501.07332; Algebra Universalis, 2026,
-  doi:10.1007/s00012-026-00927-w) discusses two algebras of Problem 1 of Kramer and Maddux and
-  settles one of them. Both are now decided in Lean here: $1311_{1316}$, whose forbidden
-  diversity triangles are those of `a`, those of `b` and the transitive triangle of `r`,
-  negatively, as Alm proved (`RACatalog.S2N1.not_representable_ra1311`), and $1308_{1316}$
-  positively, which was open. Which of the two is Problem 1.1 and which is Problem 1.3 was not
-  checked against the paper of Kramer and Maddux: the arXiv version v1 of Alm's paper has
-  $1308_{1316}$ as Problem 1.3 and $1311_{1316}$ as Problem 1.1. The
-  refinement has eight diversity atoms: `a` and `b` are each refined by a pair of nonsymmetric
-  atoms, and `r` by two pairs. The work that found it describes the representation by hand as
-  follows (this description is not checked here): every point has a part in Z3, each part is
+  This answers Kramer and Maddux's Problem 1(1). Starting from the same split algebra, part (1)
+  adds the `rrr` chain to obtain $1308_{1316}$, and part (3) adds the `rrr~` directed triangle
+  to obtain $1311_{1316}$. Both forbid `aaa` and `bbb`. [Kramer and Maddux, Problem 1][km-problem-1]
+
+  Alm left part (1) open and proved in Theorem 4.2 that $1311_{1316}$ is non-representable,
+  answering part (3). The Lean result for part (3) is `RACatalog.S2N1.not_representable_ra1311`.
+  Alm's 2025 preprint reverses the two problem numbers. His published paper gives the original
+  numbering. [Preprint, §§3 and 6][alm-v1] · [Published paper, §§3 and 4][alm-published]
+
+  The refinement for $1308_{1316}$ has eight diversity atoms. Each of `a` and `b` is refined by a
+  pair of nonsymmetric atoms, and `r` by two pairs. The work that found it describes the
+  representation by hand as follows (this description is not checked here): every point has a
+  part in Z3, each part is
   linearly ordered with `r` from a point to a greater one, an edge from the part `i` to the part
   `i + 1` is labelled `a`, `b` or `r` in that direction, and no triangle with one point in each
   part has three equal labels. Unlike for $1311_{1316}$, no Ramsey bound applies: every set of
