@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Counts.Atoms5.Total",
+  "solution_module": "Solution.Counts.Atoms5.Total",
+  "theorem_names": [
+    "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_five"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

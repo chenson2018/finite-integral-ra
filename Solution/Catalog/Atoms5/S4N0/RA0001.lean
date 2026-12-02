@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms5.S4N0.RA0001
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $1_{3013}$ is representable
@@ -28,26 +28,24 @@ theorem mask_ra1 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra1)⟩⟧ 0xf8421081d0844103212082045041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $1_{3013}$ is representable: the table is a representation on 16 points, which comes
-from a colouring of the group `Z16`. -/
+/-- The table of $1_{3013}$, a representation on 16 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra1Table : List (List (List ℕ)) :=
+  [[[0x100], [0x200], [0x400], [0x800], [0x1000], [0x2000], [0x4000], [0x8000], [0x1], [0x2],
+    [0x4], [0x8], [0x10], [0x20], [0x40], [0x80]],
+   [[0x1010], [0x2020], [0x4040], [0x8080], [0x101], [0x202], [0x404], [0x808], [0x1010],
+    [0x2020], [0x4040], [0x8080], [0x101], [0x202], [0x404], [0x808]],
+   [[0x4444], [0x8888], [0x1111], [0x2222], [0x4444], [0x8888], [0x1111], [0x2222], [0x4444],
+    [0x8888], [0x1111], [0x2222], [0x4444], [0x8888], [0x1111], [0x2222]],
+   [[0xaaaa], [0x5555], [0xaaaa], [0x5555], [0xaaaa], [0x5555], [0xaaaa], [0x5555], [0xaaaa],
+    [0x5555], [0xaaaa], [0x5555], [0xaaaa], [0x5555], [0xaaaa], [0x5555]]]
+
+/-- The algebra $1_{3013}$ is representable: the table `ra1Table` is a representation on 16 points,
+which comes from a colouring of the group `Z16`. -/
 theorem representable_ra1 : Representable (ComplexAlgebra ra1) :=
-  IntegralAtom.representable_of_table
-    [[0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4],
-     [4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3],
-     [3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4],
-     [4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2],
-     [2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4],
-     [4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4, 3],
-     [3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1, 4],
-     [4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4, 1],
-     [1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3, 4],
-     [4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4, 3],
-     [3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2, 4],
-     [4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4, 2],
-     [2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3, 4],
-     [4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4, 3],
-     [3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0, 4],
-     [4, 3, 4, 2, 4, 3, 4, 1, 4, 3, 4, 2, 4, 3, 4, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0xf8421081d0844103212082045041041 16
+    ra1Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S4N0

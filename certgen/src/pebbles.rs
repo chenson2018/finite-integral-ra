@@ -150,7 +150,7 @@ impl Search<'_> {
     fn lookup(&self, c: usize, sub: &Mat) -> Option<u32> {
         let mut found = None;
         for s in &self.auts {
-            let mut t: Mat = [[0; 8]; 8];
+            let mut t: Mat = [[0; 9]; 9];
             for x in 0..c {
                 for y in 0..c {
                     t[x][y] = s[sub[x][y] as usize] as u8;
@@ -178,7 +178,7 @@ impl Search<'_> {
                 continue;
             }
             let sel: Vec<usize> = (0..en).filter(|x| mask >> x & 1 == 1).collect();
-            let mut sub: Mat = [[0; 8]; 8];
+            let mut sub: Mat = [[0; 9]; 9];
             for (x, &sx) in sel.iter().enumerate() {
                 for (y, &sy) in sel.iter().enumerate() {
                     sub[x][y] = ext[sx][sy];
@@ -275,7 +275,7 @@ impl Search<'_> {
         let rest: Vec<usize> = (0..n).filter(|&k| k != i && k != j).collect();
         let cycle = [0, usize::from(j != i), a, b];
         let numbered = |order: &[usize]| {
-            let mut net: Mat = [[0; 8]; 8];
+            let mut net: Mat = [[0; 9]; 9];
             for x in 0..n {
                 for y in 0..n {
                     net[x][y] = m[order[x]][order[y]];
@@ -459,4 +459,70 @@ pub fn survey(path: &std::path::Path, pebbles: usize) {
             });
         }
     });
+}
+
+/// Plays the game with `pebbles` pebbles on one algebra of the catalog, `certgen game <s> <n>
+/// <index> <pebbles> [--out certificate.json] [catalog.json]`, on `CERTGEN_THREADS` threads, and
+/// prints the verdict in the format of the sweeps: `s,n,index pebbles refuted|survived seconds`.
+/// A refutation is written as a certificate in chunks, as one JSON object with the fields
+/// `symm`, `nsymm`, `index`, `kind`, `pebbles` and `certificate`.
+pub fn one(args: &[String]) {
+    let mut rest: Vec<&String> = Vec::new();
+    let mut out = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "--out" {
+            out = it.next().cloned();
+        } else {
+            rest.push(a);
+        }
+    }
+    let (s, n, index, pebbles): (usize, usize, usize, usize) =
+        (rest[0].parse().unwrap(), rest[1].parse().unwrap(), rest[2].parse().unwrap(), rest[3].parse().unwrap());
+    let path = rest.get(4).map(std::path::PathBuf::from).unwrap_or_else(crate::catalog::default_path);
+    let catalog = crate::catalog::Catalog::load(&path);
+    let entry = catalog.types.iter().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+    let alg = Algebra::new(&entry.symm, &entry.nsymm, &entry.algebras[index - 1].cycles);
+    let threads = std::env::var("CERTGEN_THREADS")
+        .ok()
+        .and_then(|x| x.parse().ok())
+        .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |x| x.get()));
+    let start = std::time::Instant::now();
+    let dead = game::play(&alg, pebbles, threads);
+    let verdict = if dead.is_some() { "refuted" } else { "survived" };
+    println!("{s},{n},{index} {pebbles} {verdict} {:.0}", start.elapsed().as_secs_f64());
+    if let Some(dead) = dead {
+        let rounds = dead.iter().map(|d| d.round).max().unwrap_or(0);
+        let mut by_n = [0usize; 10];
+        for d in &dead {
+            by_n[d.n] += 1;
+        }
+        eprintln!("dead classes: {} in {rounds} rounds, by points {:?}", dead.len(), &by_n[1..pebbles]);
+        let Cert::Chunks { automorphisms, sizes, lemmas } = certificate(&alg, pebbles - 1, &dead) else { unreachable!() };
+        let mut by_points = [0usize; 10];
+        for l in &lemmas {
+            by_points[l.net.len()] += 1;
+        }
+        eprintln!(
+            "certificate: {} lemmas in {} chunks, by points {:?}, {:.0} s",
+            lemmas.len(),
+            sizes.len(),
+            &by_points[1..pebbles],
+            start.elapsed().as_secs_f64()
+        );
+        if let Some(out) = out {
+            let auts: Vec<String> = automorphisms
+                .iter()
+                .map(|a| format!("[{}]", a.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")))
+                .collect();
+            let text = format!(
+                "{{\"symm\": {s}, \"nsymm\": {n}, \"index\": {index}, \"kind\": \"chunks\", \"pebbles\": {pebbles}, \
+                 \"certificate\": {{\"automorphisms\": [{}], \"sizes\": [{}], \"lemmas\": [\n{}\n]}}}}\n",
+                auts.join(", "),
+                sizes.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "),
+                lemmas.iter().map(crate::catalog::lemma_json).collect::<Vec<_>>().join(",\n")
+            );
+            std::fs::write(&out, text).unwrap();
+        }
+    }
 }

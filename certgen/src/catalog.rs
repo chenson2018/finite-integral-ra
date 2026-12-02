@@ -3,7 +3,8 @@
 //! `certgen catalog <repo-root> [catalog.json]` writes the library `Catalog`, with one Lean file
 //! per algebra under `Catalog/` and the listings of their isomorphism classes, and the proofs
 //! about it under `Solution/Catalog/`: whether each algebra is representable, and that the
-//! listings are bijections.
+//! listings are bijections. Each certified representability result also has a challenge under
+//! `Challenges/Catalog/` and a matching Comparator configuration under `comparator_configs/Catalog/`.
 //!
 //! The algebras are read from `catalog.json`. Each entry of `types` names its symmetric diversity
 //! atoms (`symm`) and one atom of each pair of nonsymmetric atoms (`nsymm`), and lists its
@@ -22,10 +23,20 @@
 //! computes this list, fills in a type whose `algebras` are empty, and otherwise checks that the
 //! stored cycles agree. `source` describes the table.
 //!
+//! A certificate of the kind `chunks` is not in the catalog itself but in a file of its own,
+//! `catalog.chunks/S<s>N<n>/<index>.json` next to `catalog.json`, and the field `chunks` of the
+//! algebra is the name of that file: these certificates are most of the data, tens of megabytes.
+//! A catalog that has such a certificate in place is read as well, and written in this form.
+//!
 //! An algebra can have a field `pebbles`, a number more than 6: `certify` then searches for a
 //! refutation by lemmas of this algebra with up to that many pebbles, that is with networks of up
 //! to one point less, by the game of `game.rs`. `certgen pebbles` finds the algebras for which
 //! this succeeds.
+//!
+//! An algebra can have a field `search`, a string `"<name> <parameters>"` that names a search
+//! which takes too long to be tried on every algebra, such as `"refine 0.1,1.0,0.1,1.0"`: `certify`
+//! runs it first for this algebra (see `slow.rs`), `--redo` keeps the certificate of such an
+//! algebra and `--redo-all` searches for it again.
 //!
 //! Two fields of an algebra record whether it is representable. `literature` is what the
 //! literature says: `"representable"`, `"non-representable"`, `"open"` when a source says that
@@ -57,6 +68,7 @@ module
 ";
 
 /// A certificate of representability or of non-representability.
+#[derive(Clone)]
 pub enum Cert {
     Table { group: String, rows: Vec<String> },
     Strategy { rows: Vec<String> },
@@ -79,8 +91,29 @@ pub enum Cert {
     Level { rows: Vec<String> },
     /// A tree of circles: the atoms of the sectors of the circle.
     Circle { atoms: Vec<usize> },
+    /// Dense classes of a dense linear order: the matrix of the atoms of a point of one class and
+    /// a greater point of another.
+    Classes { rows: Vec<String> },
+    /// Dense classes of two independent dense orders: for a point of one class and a point of
+    /// another that is greater in the first order, the atoms when it is greater and when it is
+    /// smaller in the second.
+    Orders { rows: Vec<String> },
     /// A model that a Lean file gives for this one algebra, by its name.
     Model { name: String },
+    /// A marked ultrametric space: the role of each atom, and whether a triangle with two marked
+    /// edges may not have a marked third edge (`triangle`) or one of the role `4` (`wedge`).
+    Ultrametric { roles: Vec<usize>, triangle: bool, wedge: bool },
+    /// Rules that add one point and keep a class of four-point networks (see `quads.rs`).
+    Quads { description: String, quartets: Vec<String>, rules: Vec<String> },
+    /// Patches attached one after the other to networks of fine atoms (see `patches.rs`).
+    Patches {
+        description: String,
+        fine: Option<Box<Fine>>,
+        witnessed: Vec<String>,
+        seeds: Vec<String>,
+        tiles: Vec<PatchTile>,
+        plans: Vec<Vec<usize>>,
+    },
     Refutation { steps: Vec<Vec<usize>> },
     Lemmas { lemmas: Vec<Lemma> },
     /// A refutation by lemmas in chunks, which are checked by separate theorems: `sizes` are the
@@ -97,6 +130,28 @@ pub enum Cert {
     /// nonsymmetric atoms and its position, and `first_atoms` and `second_atoms` give the atom of
     /// the extension that each of their atoms is.
     Extension { first: [usize; 3], second: [usize; 3], first_atoms: Vec<usize>, second_atoms: Vec<usize> },
+}
+
+/// The fine atoms of a certificate of patches: an atom structure in the format of the catalog,
+/// and the atom of the algebra of each of its atoms.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Fine {
+    pub symm: Vec<String>,
+    pub nsymm: Vec<String>,
+    pub cycles: Vec<String>,
+    pub map: Vec<usize>,
+}
+
+/// A patch of a certificate of patches: the fine atom of the pair to which it is attached, the
+/// rows of the fine atoms among its new points, and for each new point the fine atoms to the old
+/// points, at the digit `p * m + q` for the fine atoms `p` and `q` from the ends of the pair.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct PatchTile {
+    pub chord: usize,
+    pub inside: Vec<String>,
+    pub rows: Vec<String>,
 }
 
 /// A lemma of a refutation: a network that occurs in no representation.
@@ -174,6 +229,9 @@ pub struct Entry {
     /// algebra, when it is more than the usual 6: a network of a lemma has one point less.
     /// The refutation is then one in chunks.
     pub pebbles: Option<usize>,
+    /// A slow search that `certify` runs first for this algebra, as `"<name> <parameters>"` (see
+    /// `slow.rs`).
+    pub search: Option<String>,
     pub cert: Option<Cert>,
 }
 
@@ -259,6 +317,8 @@ struct RawEntry {
     lean: Status,
     #[serde(default)]
     pebbles: Option<usize>,
+    #[serde(default)]
+    search: Option<String>,
     table: Option<RawTable>,
     strategy: Option<RawStrategy>,
     refinement: Option<RawRefinement>,
@@ -267,12 +327,25 @@ struct RawEntry {
     node: Option<RawStrategy>,
     level: Option<RawStrategy>,
     circle: Option<RawCircle>,
+    classes: Option<RawStrategy>,
+    orders: Option<RawStrategy>,
     model: Option<RawModel>,
+    ultrametric: Option<RawUltrametric>,
+    patches: Option<RawPatches>,
+    quads: Option<RawQuads>,
     subalgebra: Option<RawSubalgebra>,
     extension: Option<RawExtension>,
     refutation: Option<RawRefutation>,
     lemmas: Option<RawLemmas>,
     chunks: Option<RawChunks>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawUltrametric {
+    roles: Vec<usize>,
+    triangle: bool,
+    wedge: bool,
 }
 
 #[derive(Deserialize)]
@@ -327,6 +400,45 @@ struct RawModel {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct RawQuads {
+    description: String,
+    quartets: Vec<String>,
+    rules: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPatches {
+    description: String,
+    #[serde(default)]
+    fine: Option<Fine>,
+    witnessed: Vec<String>,
+    seeds: Vec<String>,
+    tiles: Vec<PatchTile>,
+    plans: Vec<Vec<usize>>,
+}
+
+impl From<RawPatches> for Cert {
+    fn from(c: RawPatches) -> Cert {
+        Cert::Patches {
+            description: c.description,
+            fine: c.fine.map(Box::new),
+            witnessed: c.witnessed,
+            seeds: c.seeds,
+            tiles: c.tiles,
+            plans: c.plans,
+        }
+    }
+}
+
+/// A certificate of patches from its JSON object.
+pub fn patches_cert(value: serde_json::Value) -> Cert {
+    let raw: RawPatches = serde_json::from_value(value).unwrap_or_else(|e| panic!("a certificate of patches: {e}"));
+    raw.into()
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawExtension {
     first: [usize; 3],
     second: [usize; 3],
@@ -375,7 +487,12 @@ impl From<RawEntry> for Entry {
             raw.node.map(|c| Cert::Node { rows: c.rows }),
             raw.level.map(|c| Cert::Level { rows: c.rows }),
             raw.circle.map(|c| Cert::Circle { atoms: c.atoms }),
+            raw.classes.map(|c| Cert::Classes { rows: c.rows }),
+            raw.orders.map(|c| Cert::Orders { rows: c.rows }),
             raw.model.map(|c| Cert::Model { name: c.name }),
+            raw.ultrametric.map(|c| Cert::Ultrametric { roles: c.roles, triangle: c.triangle, wedge: c.wedge }),
+            raw.patches.map(Cert::from),
+            raw.quads.map(|c| Cert::Quads { description: c.description, quartets: c.quartets, rules: c.rules }),
             raw.refutation.map(|c| Cert::Refutation { steps: c.steps }),
             raw.lemmas.map(|c| Cert::Lemmas { lemmas: c.lemmas }),
             raw.chunks.map(|c| Cert::Chunks { automorphisms: c.automorphisms, sizes: c.sizes, lemmas: c.lemmas }),
@@ -397,6 +514,7 @@ impl From<RawEntry> for Entry {
                 literature: raw.literature,
                 reference: raw.reference,
                 pebbles: raw.pebbles,
+                search: raw.search,
                 cert: certs.into_iter().next(),
             };
         assert!(
@@ -425,7 +543,7 @@ fn nums(items: &[usize]) -> Vec<String> {
 }
 
 /// A lemma as it is written in the catalog file.
-fn lemma_json(l: &Lemma) -> String {
+pub fn lemma_json(l: &Lemma) -> String {
     let by: Vec<String> = l.by.iter().map(|r| format!("[{}]", nums(r).join(","))).collect();
     format!("{{\"net\": {}, \"cycle\": [{}], \"by\": [{}]}}", quote_list(&l.net), nums(&l.cycle).join(","), by.join(","))
 }
@@ -456,7 +574,22 @@ impl Catalog {
     pub fn load(path: &Path) -> Catalog {
         let text = std::fs::read_to_string(path)
             .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
-        let catalog: Catalog = serde_json::from_str(&text)
+        let mut value: serde_json::Value = serde_json::from_str(&text)
+            .unwrap_or_else(|e| panic!("cannot parse {}: {e}", path.display()));
+        // a certificate in chunks is kept in a file of its own, named in its place
+        let dir = path.parent().unwrap_or(Path::new("."));
+        for t in value["types"].as_array_mut().into_iter().flatten() {
+            for alg in t["algebras"].as_array_mut().into_iter().flatten() {
+                if let Some(name) = alg.get("chunks").and_then(|c| c.as_str()).map(str::to_string) {
+                    let file = dir.join(&name);
+                    let text = std::fs::read_to_string(&file)
+                        .unwrap_or_else(|e| panic!("cannot read {}: {e}", file.display()));
+                    alg["chunks"] = serde_json::from_str(&text)
+                        .unwrap_or_else(|e| panic!("cannot parse {}: {e}", file.display()));
+                }
+            }
+        }
+        let catalog: Catalog = serde_json::from_value(value)
             .unwrap_or_else(|e| panic!("cannot parse {}: {e}", path.display()));
         for (i, t) in catalog.types.iter().enumerate() {
             let mut names: Vec<&String> = t.symm.iter().chain(&t.nsymm).collect();
@@ -475,8 +608,14 @@ impl Catalog {
     }
 
     /// Write the catalog. The layout is written by hand rather than by `serde_json`, to keep one
-    /// group of table rows or of steps per line.
+    /// group of table rows or of steps per line. A certificate in chunks, which can be many
+    /// megabytes, is written to a file of its own, `<name>.chunks/S<s>N<n>/<index>.json` next to
+    /// the catalog `<name>.json`, and the catalog has the name of that file in its place. Files
+    /// there that no algebra names any more are removed.
     pub fn dump(&self, path: &Path) {
+        let dir = path.parent().unwrap_or(Path::new("."));
+        let side = format!("{}.chunks", path.file_stem().and_then(|x| x.to_str()).unwrap_or("catalog"));
+        let mut kept: Vec<std::path::PathBuf> = Vec::new();
         fn chunks(items: &[String], width: usize) -> Vec<String> {
             let mut lines = vec![String::new()];
             for item in items {
@@ -495,7 +634,7 @@ impl Catalog {
         let mut types = Vec::new();
         for entry in &self.types {
             let mut algebras = Vec::new();
-            for alg in &entry.algebras {
+            for (number, alg) in entry.algebras.iter().enumerate() {
                 let mut lines = vec![
                     format!("          \"cycles\": {}", quote_list(&alg.cycles)),
                     format!("          \"literature\": {}", quote(alg.literature.as_str())),
@@ -507,6 +646,9 @@ impl Catalog {
                 lines.push(format!("          \"lean\": {}", quote(alg.lean().as_str())));
                 if let Some(pebbles) = alg.pebbles {
                     lines.push(format!("          \"pebbles\": {pebbles}"));
+                }
+                if let Some(search) = &alg.search {
+                    lines.push(format!("          \"search\": {}", quote(search)));
                 }
                 if let Some(cert) = &alg.cert {
                     let (kind, mut fields, name, items): (&str, Vec<String>, &str, Vec<String>) = match cert {
@@ -541,7 +683,71 @@ impl Catalog {
                         Cert::Node { rows } => ("node", vec![], "rows", rows.iter().map(|r| quote(r)).collect()),
                         Cert::Level { rows } => ("level", vec![], "rows", rows.iter().map(|r| quote(r)).collect()),
                         Cert::Circle { atoms } => ("circle", vec![], "atoms", nums(atoms)),
+                        Cert::Classes { rows } => {
+                            ("classes", vec![], "rows", rows.iter().map(|r| quote(r)).collect())
+                        }
+                        Cert::Orders { rows } => {
+                            ("orders", vec![], "rows", rows.iter().map(|r| quote(r)).collect())
+                        }
                         Cert::Model { name } => ("model", vec![format!("\"name\": {}", quote(name))], "", vec![]),
+                        Cert::Ultrametric { roles, triangle, wedge } => (
+                            "ultrametric",
+                            vec![
+                                format!("\"roles\": [{}]", nums(roles).join(", ")),
+                                format!("\"triangle\": {triangle}"),
+                                format!("\"wedge\": {wedge}"),
+                            ],
+                            "",
+                            vec![],
+                        ),
+                        Cert::Quads { description, quartets, rules } => (
+                            "quads",
+                            vec![
+                                format!("\"description\": {}", quote(description)),
+                                format!(
+                                    "\"quartets\": [\n{}\n            ]",
+                                    chunks(&quartets.iter().map(|q| quote(q)).collect::<Vec<_>>(), 84)
+                                        .iter()
+                                        .map(|line| format!("              {line}"))
+                                        .collect::<Vec<_>>()
+                                        .join(",\n")
+                                ),
+                            ],
+                            "rules",
+                            rules.iter().map(|r| quote(r)).collect(),
+                        ),
+                        Cert::Patches { description, fine, witnessed, seeds, tiles, plans } => {
+                            let mut fields = vec![format!("\"description\": {}", quote(description))];
+                            if let Some(f) = fine {
+                                fields.push(format!(
+                                    "\"fine\": {{\n              \"symm\": {},\n              \"nsymm\": {},\n              \
+                                     \"cycles\": [\n{}\n              ],\n              \"map\": [{}]\n            }}",
+                                    quote_list(&f.symm),
+                                    quote_list(&f.nsymm),
+                                    chunks(&f.cycles.iter().map(|c| quote(c)).collect::<Vec<_>>(), 82)
+                                        .iter()
+                                        .map(|line| format!("                {line}"))
+                                        .collect::<Vec<_>>()
+                                        .join(",\n"),
+                                    nums(&f.map).join(", ")
+                                ));
+                            }
+                            fields.push(format!("\"witnessed\": {}", quote_list(witnessed)));
+                            fields.push(format!("\"seeds\": {}", quote_list(seeds)));
+                            let tiles: Vec<String> = tiles
+                                .iter()
+                                .map(|t| {
+                                    format!(
+                                        "              {{\"chord\": {}, \"inside\": {},\n               \"rows\": [\n{}]}}",
+                                        t.chord,
+                                        quote_list(&t.inside),
+                                        t.rows.iter().map(|r| format!("                {}", quote(r))).collect::<Vec<_>>().join(",\n")
+                                    )
+                                })
+                                .collect();
+                            fields.push(format!("\"tiles\": [\n{}\n            ]", tiles.join(",\n")));
+                            ("patches", fields, "plans", plans.iter().map(|p| format!("[{}]", nums(p).join(","))).collect())
+                        }
                         Cert::Refutation { steps } => (
                             "refutation",
                             vec![],
@@ -591,10 +797,28 @@ impl Catalog {
                     if !name.is_empty() {
                         fields.push(format!("\"{name}\": [\n{}\n            ]", body.join(",\n")));
                     }
-                    lines.push(format!(
-                        "          \"{kind}\": {{\n            {}\n          }}",
-                        fields.join(",\n            ")
-                    ));
+                    if kind == "chunks" {
+                        let name = format!("{side}/S{}N{}/{}.json", entry.symm.len(), entry.nsymm.len(), number + 1);
+                        let file = dir.join(&name);
+                        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                        let text = format!("{{\n            {}\n}}\n", fields.join(",\n            "));
+                        // the lines keep their layout, without the indentation of the catalog
+                        let text: String = text
+                            .lines()
+                            .map(|l| {
+                                let cut = l.len() - l.trim_start().len();
+                                format!("{}\n", &l[cut.min(10)..])
+                            })
+                            .collect();
+                        std::fs::write(&file, text).unwrap();
+                        kept.push(file);
+                        lines.push(format!("          \"chunks\": {}", quote(&name)));
+                    } else {
+                        lines.push(format!(
+                            "          \"{kind}\": {{\n            {}\n          }}",
+                            fields.join(",\n            ")
+                        ));
+                    }
                 }
                 algebras.push(format!("        {{\n{}\n        }}", lines.join(",\n")));
             }
@@ -626,12 +850,22 @@ impl Catalog {
             types.join(",\n")
         );
         std::fs::write(path, text).unwrap_or_else(|e| panic!("cannot write {}: {e}", path.display()));
+        // the files of certificates that are gone
+        for sub in std::fs::read_dir(dir.join(&side)).into_iter().flatten().flatten() {
+            for file in std::fs::read_dir(sub.path()).into_iter().flatten().flatten() {
+                let file = file.path();
+                if file.extension().is_some_and(|x| x == "json") && !kept.contains(&file) {
+                    std::fs::remove_file(&file).unwrap();
+                }
+            }
+        }
     }
 }
 
 /// An integral atom structure, with atoms coded by numbers as in the Lean development: `0` is
 /// the identity atom, followed by the symmetric atoms, followed by the nonsymmetric atoms, each
 /// directly followed by its converse.
+#[derive(Clone)]
 pub struct Algebra {
     pub names: Vec<String>,
     /// The number of atoms.
@@ -691,7 +925,7 @@ impl Algebra {
         (0..k * k * k).filter(|&i| self.cycles[i]).map(|i| (i / k / k, i / k % k, i % k)).collect()
     }
 
-    fn associative(&self) -> bool {
+    pub fn associative(&self) -> bool {
         let triples = self.triples();
         triples.iter().all(|&(r, q, p)| {
             triples
@@ -806,7 +1040,7 @@ pub fn enumerate(path: &Path) {
         if entry.algebras.is_empty() {
             entry.algebras = computed
                 .into_iter()
-                .map(|cycles| Entry { cycles, literature: Literature::NotFound, reference: None, pebbles: None, cert: None })
+                .map(|cycles| Entry { cycles, literature: Literature::NotFound, reference: None, pebbles: None, search: None, cert: None })
                 .collect();
             println!("type ({s}, {n}): computed {} algebras", entry.algebras.len());
         } else {
@@ -883,11 +1117,112 @@ fn wrap_within(items: &[String], indent: &str, width: usize) -> String {
 fn rows_text(rows: &[String]) -> String {
     rows.iter()
         .map(|row| {
-            let digits: Vec<String> = row.chars().map(|c| c.to_string()).collect();
+            let digits: Vec<String> = row.chars().map(|c| c.to_digit(36).unwrap().to_string()).collect();
             format!("[{}]", wrap(&digits, "      "))
         })
         .collect::<Vec<_>>()
         .join(",\n     ")
+}
+
+/// A number given in hexadecimal (as `0x...`) as the Lean list of its base `2 ^ 64` digits, least
+/// significant first, as `FastRef.words` reads it.
+fn words(hex: &str) -> Vec<String> {
+    let digits: Vec<char> = hex.trim_start_matches("0x").chars().collect();
+    let mut out = Vec::new();
+    let mut end = digits.len();
+    while end > 0 {
+        let start = end.saturating_sub(16);
+        let chunk: String = digits[start..end].iter().collect();
+        let trimmed = chunk.trim_start_matches('0');
+        out.push(format!("0x{}", if trimmed.is_empty() { "0" } else { trimmed }));
+        end = start;
+    }
+    while out.len() > 1 && out.last().is_some_and(|w| w == "0x0") {
+        out.pop();
+    }
+    out
+}
+
+/// The kernel's work, in bits, of one theorem of the check of a table (`FastTable.checkRows`): a
+/// row costs about `k * k * size * size` bits.
+const TABLE_BUDGET: usize = 400_000_000;
+
+/// The matrices of a table for `FastTable.mat`: for each diversity atom `c`, the list of the rows
+/// `x`, each the number whose bit `y` is set when the entry in row `x` and column `y` is `c`,
+/// written as the list of its words of 64 bits (`FastRef.words`).
+fn fast_table_text(k: usize, rows: &[String]) -> String {
+    let size = rows.len();
+    let table: Vec<Vec<usize>> =
+        rows.iter().map(|r| r.chars().map(|x| x.to_digit(36).unwrap() as usize).collect()).collect();
+    assert!(table.iter().all(|r| r.len() == size), "a table that is not square");
+    (1..k)
+        .map(|c| {
+            // the rows as items for `wrap`, a row of several words split into one item per word
+            let mut items: Vec<String> = Vec::new();
+            for row in &table {
+                let hex: String = (0..size.div_ceil(4))
+                    .rev()
+                    .map(|d| {
+                        let value: u32 =
+                            (0..4).filter(|&j| 4 * d + j < size && row[4 * d + j] == c).map(|j| 1 << j).sum();
+                        char::from_digit(value, 16).unwrap()
+                    })
+                    .collect();
+                let w = words(&hex);
+                match w.split_last() {
+                    Some((last, [])) => items.push(format!("[{last}]")),
+                    Some((last, rest)) => {
+                        items.push(format!("[{}", rest[0]));
+                        items.extend(rest[1..].iter().cloned());
+                        items.push(format!("{last}]"));
+                    }
+                    None => unreachable!(),
+                }
+            }
+            format!("[{}]", wrap_within(&items, "    ", 96))
+        })
+        .collect::<Vec<_>>()
+        .join(",\n   ")
+}
+
+/// The rows of a local strategy for `FastRef.checkPart`: for each atom `c`, the list of the
+/// rows `(a, b)` in the order `a * k + b`, each `0` unless `(a, b)` is a defect of `c` (diversity
+/// atoms with `(a, b, c)` a cycle), and otherwise the row `(c * k + a) * k + b` of the
+/// certificate as a number whose base 16 digit `p * k + q` is the entry in column `p * k + q`,
+/// written as the list of its words of 64 bits (`FastRef.words`).
+fn fast_rows_text(alg: &Algebra, rows: &[String]) -> String {
+    let k = alg.k;
+    assert!(k <= 16, "a local strategy with more than 16 atoms");
+    assert_eq!(rows.len(), k * k * k, "a local strategy with the wrong number of rows");
+    (0..k)
+        .map(|c| {
+            // the rows as items for `wrap`, a row of several words split into one item per word
+            let mut items: Vec<String> = Vec::new();
+            for i in 0..k * k {
+                let (a, b) = (i / k, i % k);
+                if a == 0 || b == 0 || !alg.ok(a, b, c) {
+                    items.push("[]".to_string());
+                    continue;
+                }
+                let row: Vec<u32> = rows[c * k * k + i].chars().map(|x| x.to_digit(36).unwrap()).collect();
+                assert_eq!(row.len(), k * k, "a row of a local strategy with the wrong length");
+                assert!(row.iter().all(|&x| (x as usize) < k), "a label that is not an atom");
+                let hex: String = row.iter().rev().map(|&x| char::from_digit(x, 16).unwrap()).collect();
+                let w = words(&hex);
+                match w.split_last() {
+                    Some((last, [])) => items.push(format!("[{last}]")),
+                    Some((last, rest)) => {
+                        items.push(format!("[{}", rest[0]));
+                        items.extend(rest[1..].iter().cloned());
+                        items.push(format!("{last}]"));
+                    }
+                    None => unreachable!(),
+                }
+            }
+            format!("[{}]", wrap_within(&items, "    ", 96))
+        })
+        .collect::<Vec<_>>()
+        .join(",\n   ")
 }
 
 /// The `integral_cycles%` term of an atom structure.
@@ -1035,6 +1370,10 @@ end {namespace}.RA{index}
             .collect();
         let nets: Vec<String> =
             imports.iter().map(|&t| format!("({}, {})", lemmas[t].net.len(), net_code(&lemmas[t].net))).collect();
+        // a chunk with a lemma on 8 points, whose extensions have 9 points, is wide: it is
+        // checked by `CycleCode.checkChunkW` of `Solution.Theory.Chunks9`
+        // (`CERTGEN_WIDE_ALL` makes every chunk wide, to test the checker)
+        let wide = chunk.iter().any(|l| l.net.len() >= 8) || std::env::var_os("CERTGEN_WIDE_ALL").is_some();
         let items: Vec<String> = chunk
             .iter()
             .map(|l| {
@@ -1050,17 +1389,24 @@ end {namespace}.RA{index}
                     });
                     positions.push(at.to_string());
                 }
-                // a copy in base 8: the position of the lemma, the automorphism, the point that
-                // goes to the witness, and the points of the copy, the last one first, filled
-                // up to eight digits
+                // a copy in base 8 (base 16 in a wide chunk): the position of the lemma, the
+                // automorphism, the point that goes to the witness, and the points of the copy,
+                // the last one first, filled up to eight digits
                 let copies: Vec<String> = distinct
                     .iter()
                     .map(|r| {
-                        assert!(r[1] < 8 && r.len() <= 10 && r[2..].iter().all(|&x| x < 8));
                         let witness: Vec<usize> = (0..r.len() - 2).filter(|&x| r[2 + x] == l.net.len()).collect();
                         assert_eq!(witness.len(), 1, "a copy that does not contain the witness once");
-                        let points: String = (0..8).rev().map(|x| r.get(2 + x).map_or('0', |&p| (b'0' + p as u8) as char)).collect();
-                        format!("0o{:o}{}{}{points}", imports.iter().position(|&t| t == r[0]).unwrap(), r[1], witness[0])
+                        let pos = imports.iter().position(|&t| t == r[0]).unwrap();
+                        if wide {
+                            assert!(r[1] < 16 && r.len() <= 10 && r[2..].iter().all(|&x| x < 16));
+                            let points: String = (0..8).rev().map(|x| r.get(2 + x).map_or('0', |&p| char::from_digit(p as u32, 16).unwrap())).collect();
+                            format!("0x{pos:x}{:x}{:x}{points}", r[1], witness[0])
+                        } else {
+                            assert!(r[1] < 8 && r.len() <= 10 && r[2..].iter().all(|&x| x < 8));
+                            let points: String = (0..8).rev().map(|x| r.get(2 + x).map_or('0', |&p| (b'0' + p as u8) as char)).collect();
+                            format!("0o{pos:o}{}{}{points}", r[1], witness[0])
+                        }
                     })
                     .collect();
                 for list in [copies, positions] {
@@ -1079,7 +1425,11 @@ end {namespace}.RA{index}
                 wrap_within(&items, "    ", 98)
             })
             .collect();
-        let imported: String = prev.iter().map(|p| format!("public import Solution.{module}.Part{p}\n")).collect();
+        let mut imported: String = prev.iter().map(|p| format!("public import Solution.{module}.Part{p}\n")).collect();
+        if wide {
+            imported.push_str("public import Solution.Theory.Chunks9\n");
+        }
+        let check = if wide { "dead_of_checkChunkW" } else { "dead_of_checkChunk" };
         let earlier: String = prev.iter().map(|p| format!("lemmas{p}.map (fun l => (l.n, l.code))")).collect::<Vec<_>>().join(",\n       ");
         let dead: String = prev.iter().map(|p| format!("CycleCode.dead_cons dead{p} <|\n      ")).collect();
         files.push((
@@ -1106,7 +1456,7 @@ def lemmas{c} : List CycleCode.ChunkLemma :=
 
 /-- The networks of the lemmas of part {c} are well formed and occur in no representation. -/
 theorem dead{c} : ∀ p ∈ lemmas{c}.map (fun l => (l.n, l.code)), code.Good p :=
-  IntegralAtom.dead_of_checkChunk _
+  IntegralAtom.{check} _
     (auts := auts)
     (prev :=
       [{earlier}])
@@ -1129,7 +1479,7 @@ end {namespace}.RA{index}
     files
 }
 
-fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str) -> (String, String) {
+fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
     let (module, theorem): (&str, String) = match cert {
         Some(Cert::Chunks { sizes, lemmas, .. }) => {
             assert!(lemmas.last().is_some_and(|l| l.net.len() == 1), "the last lemma is not the single point");
@@ -1215,21 +1565,68 @@ theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index})
                     "which is the association scheme number {no} of order {order} in the classification of \
                      Hanaki and Miyamoto"
                 ),
-                None => format!("which comes from a colouring of the group `{group}`"),
+                None => match group.strip_prefix("construction: ") {
+                    Some(rest) => format!("which comes from {rest}"),
+                    None => format!("which comes from a colouring of the group `{group}`"),
+                },
             };
-            (
-                "Solution.Theory.FiniteRep",
-                format!(
-                    "
-/-- The algebra {name} is representable: the table is a representation on {points}, {origin}. -/
-theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
-  IntegralAtom.representable_of_table
-    [{}]
-    (by decide +kernel)
+            let (k, size) = (own_alg.k, rows.len());
+            let symm = (0..k).filter(|&a| own_alg.conv[a] == a).count() - 1;
+            let nsymm = (k - 1 - symm) / 2;
+            let mask = mask_literal(own_alg);
+            // The rows are checked in parts of about `TABLE_BUDGET / (k * k * size * size)` rows,
+            // each a separate theorem, so that the kernel's memory stays below about 1 GB.
+            let per = (TABLE_BUDGET / (k * k * size * size)).max(1);
+            let count = size.div_ceil(per);
+            let depth = if size > 100 { "set_option maxRecDepth 10000 in\n" } else { "" };
+            let mut text = format!(
+                "
+{depth}/-- The table of {name}, a representation on {points}: entry `c - 1` lists the rows of the atom `c`,
+where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from `x` to `y`. -/
+noncomputable def ra{index}Table : List (List (List ℕ)) :=
+  [{}]
 ",
-                    rows_text(rows)
-                ),
+                fast_table_text(k, rows)
+            );
+            let cover = if count == 1 {
+                "(FastTable.covered_of_checkRows (by decide +kernel))".to_string()
+            } else {
+                text.push_str("\nset_option Elab.async false\n");
+                let mut parts = Vec::new();
+                for i in 0..count {
+                    let (lo, hi) = (i * size / count, (i + 1) * size / count);
+                    write!(
+                        text,
+                        "
+/-- The rows {lo} to {} of the table of {name}. -/
+theorem ra{index}_rows{i} :
+    FastTable.Covered (FastTable.tableCode {symm} {nsymm} {mask}) {size}
+      ra{index}Table {lo} {hi} :=
+  FastTable.covered_of_checkRows (by decide +kernel)
+",
+                        hi - 1
+                    )
+                    .unwrap();
+                    parts.push(format!("ra{index}_rows{i}"));
+                }
+                let last = parts.pop().unwrap();
+                let joins: String =
+                    parts.iter().map(|p| format!("FastTable.covered_join {p} <|\n      ")).collect();
+                format!("({joins}{last})")
+            };
+            write!(
+                text,
+                "
+/-- The algebra {name} is representable: the table `ra{index}Table` is a representation on
+{points}, {origin}. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_fastTable {mask} {size}
+    ra{index}Table (by decide +kernel) (by decide +kernel)
+    {cover}
+"
             )
+            .unwrap();
+            ("Solution.Theory.FastTable", rewrap_doc(&text))
         }
         Some(Cert::Tree { rows }) => (
             "Solution.Theory.TreeTable",
@@ -1292,9 +1689,55 @@ theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
                 atoms.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")
             ),
         ),
-        Some(Cert::Model { name: model }) => {
-            assert_eq!(model, "weighted-tree", "unknown model");
-            (
+        Some(Cert::Classes { rows }) => (
+            "Solution.Theory.ClassOrder",
+            format!(
+                "
+/-- The algebra {name} is representable: the matrix gives a representation on a dense linear order
+divided into dense classes, where the atom of a point and a greater point is the entry of the
+matrix at their classes. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_classOrder
+    [{}]
+    (by decide +kernel)
+",
+                rows_text(rows)
+            ),
+        ),
+        Some(Cert::Orders { rows }) => (
+            "Solution.Theory.TwoOrders",
+            format!(
+                "
+/-- The algebra {name} is representable: the matrix gives a representation on two independent
+dense linear orders divided into dense classes, where the atom of a point and a point that is
+greater in the first order is given by their classes and their comparison in the second order. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_twoOrders
+    [{}]
+    (by decide +kernel)
+",
+                rows_text(rows)
+            ),
+        ),
+        Some(Cert::Ultrametric { roles, triangle, wedge }) => (
+            "Solution.Theory.MarkedUltrametric",
+            format!(
+                "
+/-- The algebra {name} is representable: the list gives the roles of its atoms in a marked
+ultrametric space, a representation on the natural numbers in which the hue of a pair is given
+by the distance of its points and one hue is split into a marked and an unmarked atom, so that
+no triangle has three hues; a triangle with two marked edges has no third marked edge if the
+first flag holds, and no third edge of the role `4` if the second does. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_markedUltrametric [{}] {triangle} {wedge} (by decide +kernel)
+",
+                nums(roles).join(", ")
+            ),
+        ),
+        Some(cert @ Cert::Patches { .. }) => ("Solution.Theory.Patches", patches_text(own_alg, cert, name, index)),
+        Some(cert @ Cert::Quads { .. }) => ("Solution.Theory.Quads", quads_text(own_alg, cert, name, index)),
+        Some(Cert::Model { name: model }) => match model.as_str() {
+            "weighted-tree" => (
                 "Solution.Theory.WeightedTree",
                 format!(
                     "
@@ -1307,52 +1750,118 @@ theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
   IntegralAtom.representable_of_weightedTree (by decide +kernel)
 "
                 ),
-            )
-        }
+            ),
+            "product-depth-tree" => (
+                "Solution.Theory.ProductDepthTree",
+                format!(
+                    "
+/-- The algebra {name} is representable: it is the algebra of the tree with products of depths
+of `Solution.Theory.ProductDepthTree`, a representation on the nodes of a tree with infinitely
+many children per node, where the nonsymmetric atom is the order of the tree and two unrelated
+nodes are labelled by the first or the second symmetric atom according as the product of their
+depths below the place where they part is larger or smaller than a fixed cut. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_productDepthTree (by decide +kernel)
+"
+                ),
+            ),
+            "triangle-free-split" => (
+                "Solution.Theory.TriangleFreeSplit",
+                format!(
+                    "
+/-- The algebra {name} is representable: it is a triangle-free split, in the sense of
+`Solution.Theory.TriangleFreeSplit`, of the algebra $17_{{37}}$, whose symmetric atom is split
+into `a` and `b` so that `bbb` is the only triangle of diversity atoms that is no longer a cycle.
+The representation is built one point at a time from fresh witnesses in the
+valuation representation of $17_{{37}}$ with the period 2 and the base 3, given by its rows. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_triangleFreeSplit 2 1 2 3 [[0, 1, 1], [0, 2, 3]]
+    (by decide +kernel) (by decide +kernel)
+"
+                ),
+            ),
+            _ => panic!("unknown model {model}"),
+        },
         Some(Cert::Strategy { rows }) => (
-            "Solution.Theory.Strategy",
+            "Solution.Theory.FastRefinement",
             format!(
                 "
+/-- The local strategy of {name}: entry `a * k + b` of list `c` is `[]` unless `(a, b)` is a pair of
+diversity atoms whose product contains `c`, and is otherwise the number (`FastRef.words`) whose base 16 digit `p * k + q`
+is the label of the edge from a new point witnessing `(a, b)` to a point reached by `p` and left by
+`q`. -/
+def ra{index}Strategy : List (List (List ℕ)) :=
+  [{}]
+
 /-- The algebra {name} is representable: the table is a local strategy, which gives a
 representation on a countable set. -/
 theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
-  IntegralAtom.representable_of_strategy
-    [{}]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastStrategy [{}]
+    (FastRef.words [{}])
+    ra{index}Strategy (by decide +kernel) (by decide +kernel) (FastRef.allParts (by decide +kernel))
 ",
-                rows_text(rows)
+                fast_rows_text(own_alg, rows),
+                nums(&own_alg.conv).join(", "),
+                wrap(&words(&mask_literal(own_alg)), "      ")
             ),
         ),
         Some(Cert::Refinement { description, symm, nsymm, cycles, map, rows }) => {
+            let refined = Algebra::new(symm, nsymm, cycles);
+            let k = refined.k;
+            let conv = nums(&refined.conv).join(", ");
             let doc = paragraph(&format!(
-                "/-- A refinement of the atom structure of {name}: the atom structure of {description}. -/"
+                "/-- The cycles of a refinement of the atom structure of {name}, the atom structure \
+                 of {description}: the atom structure \
+                 `{}`, with atoms coded as in `IntegralAtom.code`. Bit `(a * {k} + b) * {k} + c` is \
+                 set when `(a, b, c)` is a cycle. -/",
+                structure_term(symm, nsymm, cycles).split_whitespace().collect::<Vec<_>>().join(" ")
             ));
+            let parts: String = (0..k)
+                .map(|c| {
+                    format!(
+                        "
+/-- Part {c} of the check of the strategy of the refinement: the edges labelled {c}. -/
+theorem ra{index}_part{c} :
+    FastRef.checkPart {k} ra{index}RefConv ra{index}RefMask
+      (RACert.nth [] ra{index}RefStrategy {c}) {c} = true := by
+  decide +kernel
+"
+                    )
+                })
+                .collect();
+            let chain: String = (0..k).rev().map(|c| format!("FastRef.allLt_succ ra{index}_part{c} <|
+      ")).collect();
             (
-                "Solution.Theory.Refinement",
+                "Solution.Theory.FastRefinement",
                 format!(
                     "
 {doc}
-abbrev ra{index}Refinement :
-    AtomStructure (IntegralAtom (Fin {}) (Fin {})) :=
-  {}
+noncomputable def ra{index}RefMask : ℕ :=
+  FastRef.words
+    [{}]
 
-instance : LawfulAtomStructure ra{index}Refinement := by integral_cycles_lawful
+/-- The converses of the atoms of the refinement. -/
+def ra{index}RefConv : List ℕ := [{conv}]
 
-/-- The algebra {name} is representable: the list maps the atoms of `ra{index}Refinement` onto its
-atoms, and the table is a local strategy for `ra{index}Refinement`, which gives a representation on
-a countable set. -/
+/-- The local strategy of the refinement: entry `a * {k} + b` of list `c` is `[]` unless `(a, b)` is
+a pair of diversity atoms whose product contains `c`, and is otherwise the number (`FastRef.words`) whose base 16 digit
+`p * {k} + q` is the label of the edge from a new point witnessing `(a, b)` to a point reached by
+`p` and left by `q`. -/
+def ra{index}RefStrategy : List (List (List ℕ)) :=
+  [{}]
+{parts}
+/-- The algebra {name} is representable: the list maps the atoms of the refinement onto its atoms,
+and the table is a local strategy for the refinement, which gives a representation on a countable
+set. -/
 theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
-  IntegralAtom.representable_of_refinement
-    (inferInstance : LawfulAtomStructure ra{index}Refinement)
+  IntegralAtom.representable_of_fastRefinement {k} ra{index}RefConv ra{index}RefMask
     [{}]
-    [{}]
-    (by decide +kernel) (by decide +kernel)
+    ra{index}RefStrategy (by decide +kernel) (by decide +kernel)
+    ({chain}FastRef.allLt_zero)
 ",
-                    symm.len(),
-                    nsymm.len(),
-                    structure_term(symm, nsymm, cycles),
-                    map.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "),
-                    rows_text(rows)
+                    wrap(&words(&mask_literal(&refined)), "     "),
+                    fast_rows_text(&refined, rows),
+                    map.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")
                 ),
             )
         }
@@ -1466,13 +1975,14 @@ fn rewrap_doc(theorem: &str) -> String {
     let mut out = String::new();
     let mut rest = theorem;
     while let Some(start) = rest.find("/-- ") {
-        let Some(len) = rest[start..].find(" -/\n") else { break };
+        // the comment may already be wrapped, with its end on a line of its own
+        let Some(len) = rest[start..].find("-/\n") else { break };
         let doc = &rest[start + 4..start + len];
         let words: Vec<&str> = doc.split_whitespace().collect();
         out.push_str(&rest[..start]);
         out.push_str(&paragraph(&format!("/-- {} -/", words.join(" "))));
         out.push('\n');
-        rest = &rest[start + len + 4..];
+        rest = &rest[start + len + 3..];
     }
     out.push_str(rest);
     out
@@ -1548,14 +2058,15 @@ fn algebra_proof_file(entry: &TypeEntry, index: usize) -> String {
     let (s, n, total) = (entry.symm.len(), entry.nsymm.len(), entry.algebras.len());
     let alg = &entry.algebras[index - 1];
     let name = format!("${index}_{{{total}}}$");
-    let (module, theorem) = certificate(&alg.cert, &name, index, &module_name(s, n, index));
+    let own_alg = Algebra::new(&entry.symm, &entry.nsymm, &alg.cycles);
+    let (module, theorem) = certificate(&alg.cert, &name, index, &module_name(s, n, index), &own_alg);
     let import = if alg.cert.is_some() { format!("public import {module}\n") } else { String::new() };
     let title = match alg.lean() {
         Status::NonRepresentable => " is not representable",
         Status::Representable => " is representable",
         Status::Unproved => "",
     };
-    let mask = mask_literal(&Algebra::new(&entry.symm, &entry.nsymm, &alg.cycles));
+    let mask = mask_literal(&own_alg);
     let class = format!("⟦⟨_, (inferInstance : LawfulAtomStructure ra{index})⟩⟧");
     let lemma = match column_indices(entry) {
         None => format!(
@@ -1598,6 +2109,19 @@ end RACatalog.S{s}N{n}
     )
 }
 
+/// The module of the solution about one algebra as `catalog` would write it with the certificate
+/// `cert`, followed by `#print axioms` of its theorem: a scratch file for checking a certificate
+/// before it is stored.
+pub fn proof_file_with(path: &Path, s: usize, n: usize, index: usize, cert: Cert) -> String {
+    let mut catalog = Catalog::load(path);
+    let entry = catalog.types.iter_mut().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+    entry.algebras[index - 1].cert = Some(cert);
+    let kind = if entry.algebras[index - 1].lean() == Status::Representable { "representable" } else { "not_representable" };
+    format!("{}
+#print axioms RACatalog.S{s}N{n}.{kind}_ra{index}
+", algebra_proof_file(entry, index))
+}
+
 const NUMBERS: [&str; 10] =
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
@@ -1617,6 +2141,213 @@ fn mask_literal(alg: &Algebra) -> String {
         .collect();
     let trimmed = hex.trim_start_matches('0');
     format!("0x{}", if trimmed.is_empty() { "0" } else { trimmed })
+}
+
+/// A bit vector as a hexadecimal literal, bit `i` the bit of `2 ^ i`.
+fn bits_hex(bits: &[bool]) -> String {
+    let digits = bits.len().div_ceil(4);
+    let hex: String = (0..digits)
+        .rev()
+        .map(|d| {
+            let value: u32 = (0..4).filter(|&j| 4 * d + j < bits.len() && bits[4 * d + j]).map(|j| 1 << j).sum();
+            char::from_digit(value, 16).unwrap()
+        })
+        .collect();
+    let trimmed = hex.trim_start_matches('0');
+    format!("0x{}", if trimmed.is_empty() { "0" } else { trimmed })
+}
+
+/// The number of plans that one theorem checks.
+const PLAN_BATCH: usize = 16;
+
+/// The number of rules of a certificate of quads that one theorem checks.
+const RULE_BATCH: usize = 8;
+
+/// The theorem of representability by a certificate of quads (`Solution.Theory.Quads`): the data,
+/// one theorem for the check of each batch of rules, and the theorem that assembles them.
+fn quads_text(alg: &Algebra, cert: &Cert, name: &str, index: usize) -> String {
+    let Cert::Quads { description, quartets, .. } = cert else { unreachable!() };
+    assert!(crate::quads::check(alg, cert), "the certificate of quads of {name} fails its check");
+    let d = crate::quads::data(alg, cert).unwrap();
+    let k = alg.k;
+    let list = |v: &[usize]| format!("[{}]", v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "));
+    let rules: Vec<String> = d
+        .rules
+        .iter()
+        .map(|(key, row)| list(&key.iter().chain(row.iter()).copied().collect::<Vec<_>>()))
+        .collect();
+    let age = words(&bits_hex(&d.age));
+    let doc = paragraph(&format!(
+        "/-- The certificate of quads of {name}: {description}. Its {} admitted quartets up to a \
+         relabelling of the four points are kept by its {} rules, one for each cycle of diversity \
+         atoms. -/",
+        quartets.len(),
+        d.rules.len()
+    ));
+    let batches: Vec<(usize, usize)> =
+        (0..d.rules.len()).step_by(RULE_BATCH).map(|lo| (lo, RULE_BATCH.min(d.rules.len() - lo))).collect();
+    let parts: String = batches
+        .iter()
+        .enumerate()
+        .map(|(j, (lo, n))| {
+            format!(
+                "
+/-- The check of the rules {lo} to {} of `ra{index}Quads`. -/
+theorem ra{index}_rules{j} : ra{index}Quads.checkRules {k} {lo} {n} = true := by
+  decide +kernel
+",
+                lo + n - 1
+            )
+        })
+        .collect();
+    let chain: String = (0..batches.len())
+        .rev()
+        .map(|j| format!("Quads.Data.checkRule_batch ra{index}_rules{j} <|\n      "))
+        .collect();
+    format!(
+        "
+{doc}
+noncomputable def ra{index}Quads : Quads.Data where
+  conv := {}
+  age := FastRef.words
+    [{}]
+  rules := [
+    {}]
+
+set_option Elab.async false
+{parts}
+/-- The algebra {name} is representable: the certificate of quads `ra{index}Quads` passes its
+checks, which gives a representation on a countable set. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_quads ra{index}Quads (by decide +kernel)
+    {} (by decide +kernel)
+    ({chain}Quads.Data.checkRule_zero)
+    (by decide +kernel)
+",
+        list(&alg.conv),
+        wrap(&age, "     "),
+        rules.join(",\n    "),
+        d.rules.len(),
+    )
+}
+
+/// The theorem of representability by a certificate of patches (`Solution.Theory.Patches`): the
+/// data, one theorem for the check of each patch, and the theorem that assembles them.
+fn patches_text(alg: &Algebra, cert: &Cert, name: &str, index: usize) -> String {
+    let Cert::Patches { description, fine, .. } = cert else { unreachable!() };
+    assert!(crate::patches::check(alg, cert), "the certificate of patches of {name} fails its check");
+    let d = crate::patches::data(alg, cert).unwrap();
+    let k = alg.k;
+    let list = |v: &[usize]| format!("[{}]", v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "));
+    let mask = |bits: &[bool]| {
+        let w = words(&bits_hex(bits));
+        if w.len() == 1 { w[0].clone() } else { format!("FastRef.words\n    [{}]", wrap(&w, "     ")) }
+    };
+    let tiles: Vec<String> = d
+        .tiles
+        .iter()
+        .map(|(c, inside, rows)| {
+            let inside: Vec<String> = inside.iter().map(|r| list(r)).collect();
+            let rows: Vec<String> = rows.iter().map(|r| format!("[{}]", wrap(&nums(r), "        "))).collect();
+            // the first line also holds the chord, so the lists inside are wrapped earlier
+            let inside = wrap_within(&inside, "         ", 86);
+            format!("⟨{c}, [{}],\n      [{}]⟩", inside, rows.join(",\n       "))
+        })
+        .collect();
+    let plans: Vec<String> = d
+        .plans
+        .iter()
+        .map(|(key, ops)| {
+            let mut parts = vec![list(key)];
+            parts.extend(ops.iter().map(|o| list(o)));
+            format!("[{}]", parts.join(", "))
+        })
+        .collect();
+    let what = match fine {
+        Some(f) => format!(
+            "The fine atoms `{}` (numbered from `0`), with the diversity cycles {}, stand for the \
+             atoms `{}` of the algebra.",
+            Algebra::new(&f.symm, &f.nsymm, &f.cycles).names.join(" "),
+            f.cycles.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(" "),
+            list(&f.map)
+        ),
+        None => "The fine atoms are the atoms of the algebra.".to_string(),
+    };
+    let doc = paragraph(&format!(
+        "/-- The certificate of patches of {name}: {description}. {what} The patches, attached to \
+         networks of fine atoms that keep the demands of `witnessed` witnessed, witness every cycle \
+         by the plans. -/"
+    ));
+    let parts: String = (0..d.tiles.len())
+        .map(|t| {
+            format!(
+                "
+/-- The check of the patch {t} of `ra{index}Patches`. -/
+theorem ra{index}_tile{t} : ra{index}Patches.checkTile {k} {t} = true := by
+  decide +kernel
+"
+            )
+        })
+        .collect();
+    let chain: String =
+        (0..d.tiles.len()).rev().map(|t| format!("FastRef.allLt_succ ra{index}_tile{t} <|\n      ")).collect();
+    // the plans in batches, each checked by a theorem of its own
+    let batches: Vec<(usize, usize)> =
+        (0..d.plans.len()).step_by(PLAN_BATCH).map(|lo| (lo, PLAN_BATCH.min(d.plans.len() - lo))).collect();
+    let plan_parts: String = batches
+        .iter()
+        .enumerate()
+        .map(|(j, (lo, n))| {
+            format!(
+                "
+/-- The check of the plans {lo} to {} of `ra{index}Patches`. -/
+theorem ra{index}_plans{j} : ra{index}Patches.checkPlans {k} {lo} {n} = true := by
+  decide +kernel
+",
+                lo + n - 1
+            )
+        })
+        .collect();
+    let plan_chain: String = (0..batches.len())
+        .rev()
+        .map(|j| format!("Patches.Data.checkPlan_batch ra{index}_plans{j} <|\n      "))
+        .collect();
+    format!(
+        "
+{doc}
+noncomputable def ra{index}Patches : Patches.Data where
+  m := {}
+  conv := {}
+  cycles := {}
+  proj := {}
+  witnessed := {}
+  tiles := [
+    {}]
+  seeds := {}
+  plans := [
+    {}]
+
+set_option Elab.async false
+{parts}{plan_parts}
+/-- The algebra {name} is representable: the certificate of patches `ra{index}Patches` passes its
+checks, which gives a representation on the natural numbers. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_patches ra{index}Patches (by decide +kernel)
+    ({chain}FastRef.allLt_zero)
+    {} (by decide +kernel)
+    ({plan_chain}Patches.Data.checkPlan_zero)
+    (by decide +kernel)
+",
+        d.m,
+        list(&d.conv),
+        mask(&d.ok),
+        list(&d.proj),
+        mask(&d.hard),
+        tiles.join(",\n    "),
+        mask(&d.allow),
+        wrap(&plans, "    "),
+        d.plans.len(),
+    )
 }
 
 /// The module that re-exports the algebras of one type and lists their isomorphism classes.
@@ -1950,45 +2681,91 @@ fn write_module(root: &Path, module: &str, text: &str) {
     for line in text.lines() {
         assert!(line.chars().count() <= 100, "line too long: {line}");
     }
-    let mut path = root.to_path_buf();
-    for part in module.split('.') {
-        path.push(part);
-    }
-    path.set_extension("lean");
+    write_file(root.join(module.replace('.', "/")).with_extension("lean"), text);
+}
+
+fn write_file(path: PathBuf, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, text).unwrap_or_else(|e| panic!("cannot write {}: {e}", path.display()));
 }
 
-/// A Markdown table of the numbers of algebras of each type by what the literature says and by
-/// whether the catalog has a proof: `certgen status [catalog.json]`.
+fn write_challenge(root: &Path, s: usize, n: usize, index: usize, module: &str, status: Status) {
+    let (prefix, negation) = match status {
+        Status::Representable => ("", ""),
+        Status::NonRepresentable => ("not_", "¬"),
+        Status::Unproved => return,
+    };
+    let namespace = format!("RACatalog.S{s}N{n}");
+    let theorem = format!("{prefix}representable_ra{index}");
+    let challenge = format!("Challenges.{module}");
+    let text = format!(
+        "{HEADER}
+public import {module}
+public import Cslib.Foundations.RelationAlgebra.Representation
+
+public section
+
+namespace {namespace}
+
+open Cslib.RelationAlgebra
+
+theorem {theorem} : {negation}Representable (ComplexAlgebra ra{index}) := by
+  sorry
+
+end {namespace}
+"
+    );
+    write_module(root, &challenge, &text);
+    let config = serde_json::json!({
+        "challenge_module": challenge,
+        "solution_module": format!("Solution.{module}"),
+        "theorem_names": [format!("{namespace}.{theorem}")],
+        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    });
+    let path = root.join("comparator_configs").join(module.replace('.', "/")).with_extension("json");
+    write_file(path, &(serde_json::to_string_pretty(&config).unwrap() + "\n"));
+}
+
+/// A Markdown table of the numbers of algebras of each type with and without a proof in the
+/// catalog, followed by the list of the algebras without one: `certgen status [catalog.json]`.
 pub fn status(catalog_path: &Path) -> String {
     let catalog = Catalog::load(catalog_path);
-    let columns = ["settled", "open", "not-found"];
-    let mut out = String::from("| Type | Algebras |");
-    for column in columns {
-        write!(out, " {column}, proved | {column}, unproved |").unwrap();
-    }
-    out.push_str("\n|---|---:|---:|---:|---:|---:|---:|---:|\n");
-    let mut totals = [0usize; 7];
+    let mut out = String::from("| Type | Algebras | Proved | Unproved |\n|---|---:|---:|---:|\n");
+    let mut totals = [0usize; 3];
+    let mut lists = Vec::new();
     for entry in &catalog.types {
-        let mut row = [0usize; 7];
-        row[0] = entry.algebras.len();
-        for alg in &entry.algebras {
-            let column = match alg.literature {
-                Literature::Representable | Literature::NonRepresentable => 0,
-                Literature::Open => 1,
-                Literature::NotFound => 2,
-            };
-            row[1 + 2 * column + usize::from(alg.lean() == Status::Unproved)] += 1;
-        }
-        let cells: Vec<String> = row.iter().map(|x| x.to_string()).collect();
-        writeln!(out, "| ⟨1, {}, {}⟩ | {} |", entry.symm.len(), entry.nsymm.len(), cells.join(" | ")).unwrap();
+        let unproved: Vec<String> = entry
+            .algebras
+            .iter()
+            .enumerate()
+            .filter(|(_, alg)| alg.lean() == Status::Unproved)
+            .map(|(i, _)| (i + 1).to_string())
+            .collect();
+        let name = format!("⟨1, {}, {}⟩", entry.symm.len(), entry.nsymm.len());
+        let row = [entry.algebras.len(), entry.algebras.len() - unproved.len(), unproved.len()];
+        writeln!(out, "| {name} | {} | {} | {} |", row[0], row[1], row[2]).unwrap();
         for (total, x) in totals.iter_mut().zip(row) {
             *total += x;
         }
+        if !unproved.is_empty() {
+            let head = format!("* {name}, {} of {}:", unproved.len(), entry.algebras.len());
+            let words: Vec<String> = std::iter::once(head)
+                .chain(unproved.iter().enumerate().map(|(i, x)| {
+                    if i + 1 < unproved.len() { format!("{x},") } else { format!("{x}.") }
+                }))
+                .collect();
+            lists.push(paragraph(&words.join(" ")).replace('\n', "\n  "));
+        }
     }
-    let cells: Vec<String> = totals.iter().map(|x| format!("**{x}**")).collect();
-    writeln!(out, "| **All** | {} |", cells.join(" | ")).unwrap();
+    writeln!(out, "| **All** | **{}** | **{}** | **{}** |", totals[0], totals[1], totals[2]).unwrap();
+    if lists.is_empty() {
+        out.push_str("\nEvery algebra has a proof.\n");
+    } else {
+        out.push_str("\nThe algebras without a proof, by their numbers in their types:\n\n");
+        for list in lists {
+            writeln!(out, "{list}").unwrap();
+        }
+    }
     out
 }
 
@@ -2013,6 +2790,7 @@ pub fn generate(root: &Path, catalog_path: &Path) {
             write_module(root, &module, &algebra_file(entry, index));
             count += 1;
             write_module(root, &format!("Solution.{module}"), &algebra_proof_file(entry, index));
+            write_challenge(root, s, n, index, &module, alg.lean());
             if let Some(Cert::Chunks { automorphisms, sizes, lemmas }) = &alg.cert {
                 let name = format!("${index}_{{{total}}}$");
                 let namespace = format!("RACatalog.S{s}N{n}");

@@ -1,5 +1,5 @@
-//! The pebble game on the networks of an algebra with four diversity atoms, with a sparse top
-//! level.
+//! The pebble game on the networks of an algebra with four diversity atoms, with sparse top
+//! levels.
 //!
 //! A network on `n` points labels every pair of distinct points with a diversity atom, and it is
 //! consistent when all its triangles are cycles. The game with `p` pebbles looks at the networks
@@ -11,9 +11,13 @@
 //! dead network of the top level. The algebra is not representable when the network on a single
 //! point dies.
 //!
-//! The networks on at most 6 points are kept in bit sets that are indexed by their codes. A top
-//! level of 7 points is sparse: it is the sorted list of the isomorphism classes of the networks
-//! all of whose subnetworks on 6 points survive the game with 7 pebbles, which is played first.
+//! The networks on at most 6 points are kept in bit sets that are indexed by their codes. A level
+//! of 7 points is sparse: it is the sorted list of the isomorphism classes of the networks all of
+//! whose subnetworks on 6 points survive the game with 7 pebbles, which is played first. With 9
+//! pebbles a level of 8 points is sparse too: the classes of the networks all of whose
+//! subnetworks on 7 points survive the game with 8 pebbles, which is played first. A sparse level
+//! keeps the classes that die by a cycle in a hash set, and an extension is dead by a sparse level
+//! when one of its subnetworks that contain the witness is such a class.
 //!
 //! Within a round the levels are checked from the top down, and the deaths of a level are
 //! applied before the next lower level is checked: the orbits of the dead classes are cleared,
@@ -26,15 +30,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 /// The labels of a network: `net[x][y]` is the atom from `x` to `y`, and `0` on the diagonal.
-pub type Net = [[u8; 8]; 8];
+pub type Net = [[u8; 9]; 9];
 
 /// A class of networks that occurs in no representation, found by the game.
 ///
 /// `code` is the code of one network of the class on the points `0..n`: the atoms `l` of the
 /// pairs `(i, j)` with `i < j`, from `i` to `j`, as the two bits `l - 1` each, in the order
 /// `(0, 1), (0, 2), (1, 2), (0, 3), ...` of the columns, the first pair in the most significant
-/// bits. For at most 6 points it is the least code of the class, and for 7 points the least code
-/// among the orders of the points that an invariant of the points allows.
+/// bits. For at most 6 points it is the least code of the class, and for 7 or 8 points the least
+/// code among the orders of the points that an invariant of the points allows.
 pub struct Dead {
     pub round: u32,
     pub n: usize,
@@ -51,7 +55,7 @@ pub fn decode(alg: &Algebra, n: usize, code: u64) -> Net {
 }
 
 fn decode_with(conv: &[u8; 5], n: usize, mut code: u64) -> Net {
-    let mut m: Net = [[0; 8]; 8];
+    let mut m: Net = [[0; 9]; 9];
     for j in (1..n).rev() {
         for i in (0..j).rev() {
             let l = (code & 3) as u8 + 1;
@@ -76,7 +80,7 @@ fn code_of(m: &Net, p: &[u8], n: usize) -> u64 {
     c
 }
 
-const ID: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
+const ID: [u8; 9] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 #[inline]
 fn get(bits: &[u64], c: u64) -> bool {
@@ -106,7 +110,7 @@ fn mix(mut x: u64) -> u64 {
 /// All permutations of `0..n`.
 fn permutations(n: usize) -> Vec<[u8; 8]> {
     let mut out = Vec::new();
-    let mut p = ID;
+    let mut p = [0, 1, 2, 3, 4, 5, 6, 7];
     let mut c = [0usize; 8];
     out.push(p);
     let mut i = 0;
@@ -158,6 +162,12 @@ fn invariants(n: usize, w: &Net, pts: &[u8]) -> [u64; 8] {
 /// The canonical code of the network on the points `pts` of `w`: the least code among the orders
 /// of the points in which the invariants do not decrease.
 fn canon(n: usize, w: &Net, pts: &[u8]) -> u64 {
+    canon_last(n, w, pts).0
+}
+
+/// The canonical code, and the set of the points (as bits of their positions in `pts`) that come
+/// last in some order of the points that gives it.
+fn canon_last(n: usize, w: &Net, pts: &[u8]) -> (u64, u16) {
     struct Search<'a> {
         n: usize,
         w: &'a Net,
@@ -167,11 +177,16 @@ fn canon(n: usize, w: &Net, pts: &[u8]) -> u64 {
         used: [bool; 8],
         cur: [usize; 8],
         best: Option<u64>,
+        last: u16,
     }
     fn rec(s: &mut Search, j: usize, code: u64) {
         if j == s.n {
             if s.best.map_or(true, |b| code < b) {
                 s.best = Some(code);
+                s.last = 0;
+            }
+            if s.best == Some(code) {
+                s.last |= 1 << s.cur[s.n - 1];
             }
             return;
         }
@@ -207,9 +222,9 @@ fn canon(n: usize, w: &Net, pts: &[u8]) -> u64 {
         *o = v;
     }
     ord[..n].sort_by_key(|&v| inv[v]);
-    let mut s = Search { n, w, pts, inv, ord, used: [false; 8], cur: [0; 8], best: None };
+    let mut s = Search { n, w, pts, inv, ord, used: [false; 8], cur: [0; 8], best: None, last: 0 };
     rec(&mut s, 0, 0);
-    s.best.unwrap()
+    (s.best.unwrap(), s.last)
 }
 
 /// The canonical code of a network on `n` points, which is the same for isomorphic networks.
@@ -366,9 +381,47 @@ struct Shared<'a> {
     d: usize,
     /// The bit sets of the networks of the dense levels that are consistent and not known dead.
     alive: &'a [Vec<u64>],
-    dead: &'a DeadSet,
-    /// Whether the sparse level is in play.
-    sparse: bool,
+    /// The dead classes of the sparse levels in play, on `d + 1`, `d + 2`, ... points.
+    dead: Vec<&'a DeadSet>,
+}
+
+impl Shared<'_> {
+    /// Whether the network on the points `0..n` of `m` contains a network on fewer points that is
+    /// dead: one on `d` points that is not alive, or one of a sparse level below `n` that is dead.
+    fn contains_dead(&self, m: &Net, n: usize) -> bool {
+        (self.d..n).any(|c| {
+            let mut found = false;
+            subsets(n, c, |pts| {
+                found = if c == self.d {
+                    !get(&self.alive[self.d], code_of(m, pts, c))
+                } else {
+                    let set = self.dead[c - self.d - 1];
+                    set.count != 0 && set.maybe(self.t.fingerprint(c, m, pts)) && set.has(canon(c, m, pts))
+                };
+                found
+            });
+            found
+        })
+    }
+}
+
+/// Calls `f` on the subsets of `c` points of `0..n`, as increasing lists, in lexicographic order,
+/// until it returns `true`.
+fn subsets(n: usize, c: usize, mut f: impl FnMut(&[u8]) -> bool) {
+    let mut comb = [0u8; 9];
+    for (i, x) in comb.iter_mut().enumerate().take(c) {
+        *x = i as u8;
+    }
+    loop {
+        if f(&comb[..c]) {
+            return;
+        }
+        let Some(i) = (0..c).rev().find(|&i| comb[i] as usize != n - c + i) else { return };
+        comb[i] += 1;
+        for q in i + 1..c {
+            comb[q] = comb[q - 1] + 1;
+        }
+    }
 }
 
 /// The work space of a thread for checking one network.
@@ -393,7 +446,7 @@ impl Work {
     fn new() -> Work {
         Work {
             n: 0,
-            m: [[0; 8]; 8],
+            m: [[0; 9]; 9],
             e: [0; 8],
             sub: Vec::new(),
             by_max: Default::default(),
@@ -484,9 +537,10 @@ impl Work {
         self.dfs(s, 0, 0);
     }
 
-    /// Whether the extension of `self.m` by `self.e` is dead by a dead class of the sparse level.
+    /// Whether the extension of `self.m` by `self.e` is dead by a dead class of a sparse level:
+    /// whether one of its subnetworks that contain the new point is.
     fn found_dead(&mut self, s: &Shared, n: usize) -> bool {
-        if !s.sparse || s.dead.count == 0 || n < s.d {
+        if s.dead.is_empty() || n < s.d {
             return false;
         }
         for k in 0..n {
@@ -494,19 +548,23 @@ impl Work {
             self.m[n][k] = s.t.conv[self.e[k] as usize];
         }
         self.m[n][n] = 0;
-        if n == s.d {
-            return s.dead.maybe(s.t.fingerprint(n + 1, &self.m, &ID)) && s.dead.has(canon(n + 1, &self.m, &ID));
-        }
-        for t in 0..n {
-            let mut pts = [0u8; 8];
-            let mut q = 0;
-            for x in 0..=n {
-                if x != t {
-                    pts[q] = x as u8;
-                    q += 1;
-                }
+        let top = s.d + s.dead.len();
+        for c in (s.d + 1..=top.min(n + 1)).rev() {
+            let set = s.dead[c - s.d - 1];
+            if set.count == 0 {
+                continue;
             }
-            if s.dead.maybe(s.t.fingerprint(n, &self.m, &pts)) && s.dead.has(canon(n, &self.m, &pts)) {
+            // the subnetworks on `c` points: `c - 1` old points and the new one
+            let mut found = false;
+            let m = &self.m;
+            subsets(n, c - 1, |old| {
+                let mut pts = [0u8; 9];
+                pts[..c - 1].copy_from_slice(old);
+                pts[c - 1] = n as u8;
+                found = set.maybe(s.t.fingerprint(c, m, &pts)) && set.has(canon(c, m, &pts));
+                found
+            });
+            if found {
                 return true;
             }
         }
@@ -734,74 +792,88 @@ fn close(t: &Tables, threads: usize, m: usize, alive: &mut [Vec<u64>]) -> bool {
     changed.load(Ordering::Relaxed) == 1
 }
 
-/// Plays the game with `pebbles` pebbles (networks on at most `pebbles - 1` points; the level
-/// `pebbles - 1` is sparse when it has 7 points, dense otherwise). Returns the dead classes in
+/// A sparse level: the classes, for each whether it is alive (0), contains a dead network (1),
+/// or is dead by a cycle (2), and the set of the classes that are dead by a cycle.
+struct Sparse {
+    classes: Vec<u64>,
+    status: Vec<u8>,
+    dead: DeadSet,
+}
+
+/// Plays the game with `pebbles` pebbles (networks on at most `pebbles - 1` points; the levels
+/// of 7 and 8 points are sparse, those of at most 6 points dense). Returns the dead classes in
 /// the order found when the network on a single point dies, and `None` at a fixed point.
 ///
-/// The algebra must have four diversity atoms, and `pebbles` must be between 5 and 8. Only the
+/// The algebra must have four diversity atoms, and `pebbles` must be between 5 and 9. Only the
 /// classes that die by a cycle of their own are returned, not those that only contain a dead
 /// network. The classes of a round are in the order of the levels from the top down, and those
 /// of a level in the order of their codes.
+///
+/// With 9 pebbles the game with 8 pebbles is played first, to its fixed point, and the second
+/// sparse level is then the list of the classes of networks on 8 points all of whose subnetworks
+/// on 7 points survive it.
 pub fn play(alg: &Algebra, pebbles: usize, threads: usize) -> Option<Vec<Dead>> {
+    play_stats(alg, pebbles, threads).0
+}
+
+/// The game of `play`, with the numbers of classes on `0, 1, 2, ...` points that are alive at
+/// the end (for a check against `slowgame.rs`).
+pub fn play_stats(alg: &Algebra, pebbles: usize, threads: usize) -> (Option<Vec<Dead>>, Vec<usize>) {
     assert!(alg.k == 5, "the game is for algebras with four diversity atoms");
-    assert!((5..=8).contains(&pebbles), "the game is for 5 to 8 pebbles");
-    let (d, want_sparse) = if pebbles == 8 { (6, true) } else { (pebbles - 1, false) };
+    assert!((5..=9).contains(&pebbles), "the game is for 5 to 9 pebbles");
+    let (d, want_sparse) = if pebbles >= 8 { (6, pebbles - 7) } else { (pebbles - 1, 0) };
     let threads = threads.max(1);
     let t = Tables::new(alg);
     let perms: Vec<Vec<[u8; 8]>> = (0..=d).map(permutations).collect();
     let mut alive = consistent(&t, d);
     let reps: Vec<Vec<u64>> =
         (0..=d).map(|m| if m == 0 { Vec::new() } else { representatives(&t, m, &alive[m], &perms[m]) }).collect();
-    // the sparse level: the classes, and for each whether it is alive (0), contains a dead
-    // network (1), or is dead by a cycle (2)
-    let mut classes: Vec<u64> = Vec::new();
-    let mut status: Vec<u8> = Vec::new();
-    let mut dead = DeadSet::new();
-    let mut sparse = false;
+    let mut sparse: Vec<Sparse> = Vec::new();
     let mut found: Vec<Dead> = Vec::new();
     let mut round = 0u32;
+    // `CERTGEN_PROGRESS` prints the deaths of every level of every round as the game goes
+    let progress = std::env::var_os("CERTGEN_PROGRESS").is_some();
+    // `CERTGEN_COUNT_TOP` stops when the top sparse level is listed, after printing its size;
+    // `CERTGEN_SAMPLE=k` then lists it only from every k-th class below (an estimate)
+    let count_top = std::env::var_os("CERTGEN_COUNT_TOP").is_some();
+    let sample: usize = std::env::var("CERTGEN_SAMPLE").ok().and_then(|x| x.parse().ok()).unwrap_or(1);
+    let start = std::time::Instant::now();
     loop {
         round += 1;
         let mut total = 0usize;
         let mut changed = [false; 8];
-        let top = if sparse { d + 1 } else { d };
+        let top = d + sparse.len();
         for level in (1..=top).rev() {
-            let shared = Shared { t: &t, d, alive: &alive, dead: &dead, sparse };
-            // the indices of the classes of the level that die, and for the sparse level also
+            // the indices of the classes of the level that die, and for a sparse level also
             // those that contain a dead network
             let mut dying: Vec<usize> = Vec::new();
-            if level == d + 1 {
-                let results = parallel(
-                    threads,
-                    classes.len(),
-                    2048,
-                    || (Work::new(), Vec::new(), Vec::new()),
-                    |range, (work, dying, contained): &mut (Work, Vec<usize>, Vec<usize>)| {
-                        for x in range {
-                            if status[x] != 0 {
-                                continue;
-                            }
-                            let n = d + 1;
-                            work.m = decode_with(&t.conv, n, classes[x]);
-                            let dead_part = (0..n).any(|q| {
-                                let mut pts = [0u8; 8];
-                                let mut k = 0;
-                                for y in 0..n {
-                                    if y != q {
-                                        pts[k] = y as u8;
-                                        k += 1;
-                                    }
+            if level > d {
+                let results = {
+                    let shared = Shared { t: &t, d, alive: &alive, dead: sparse.iter().map(|x| &x.dead).collect() };
+                    let sp = &sparse[level - d - 1];
+                    let (classes, status) = (&sp.classes, &sp.status);
+                    parallel(
+                        threads,
+                        classes.len(),
+                        2048,
+                        || (Work::new(), Vec::new(), Vec::new()),
+                        |range, (work, dying, contained): &mut (Work, Vec<usize>, Vec<usize>)| {
+                            for x in range {
+                                if status[x] != 0 {
+                                    continue;
                                 }
-                                !get(&shared.alive[d], code_of(&work.m, &pts, d))
-                            });
-                            if dead_part {
-                                contained.push(x);
-                            } else if work.check(&shared, n, classes[x]) {
-                                dying.push(x);
+                                let n = level;
+                                work.m = decode_with(&t.conv, n, classes[x]);
+                                if shared.contains_dead(&work.m, n) {
+                                    contained.push(x);
+                                } else if work.check(&shared, n, classes[x]) {
+                                    dying.push(x);
+                                }
                             }
-                        }
-                    },
-                );
+                        },
+                    )
+                };
+                let status = &mut sparse[level - d - 1].status;
                 for (_, d1, contained) in results {
                     dying.extend(d1);
                     for x in contained {
@@ -809,6 +881,7 @@ pub fn play(alg: &Algebra, pebbles: usize, threads: usize) -> Option<Vec<Dead>> 
                     }
                 }
             } else {
+                let shared = Shared { t: &t, d, alive: &alive, dead: sparse.iter().map(|x| &x.dead).collect() };
                 let level_reps = &reps[level];
                 let results = parallel(
                     threads,
@@ -835,6 +908,14 @@ pub fn play(alg: &Algebra, pebbles: usize, threads: usize) -> Option<Vec<Dead>> 
             // apply the deaths of this level, in the order of the classes
             dying.sort_unstable();
             total += dying.len();
+            if progress {
+                let kind = if level > d { "sparse" } else { "dense" };
+                eprintln!(
+                    "game: round {round}, {level} points ({kind}): {} classes die, {:.0} s",
+                    dying.len(),
+                    start.elapsed().as_secs_f64()
+                );
+            }
             for &x in &dying {
                 if level <= d {
                     let code = reps[level][x];
@@ -845,10 +926,11 @@ pub fn play(alg: &Algebra, pebbles: usize, threads: usize) -> Option<Vec<Dead>> 
                     changed[level] = true;
                     found.push(Dead { round, n: level, code });
                 } else {
-                    let code = classes[x];
-                    status[x] = 2;
+                    let sp = &mut sparse[level - d - 1];
+                    let code = sp.classes[x];
+                    sp.status[x] = 2;
                     let net = decode_with(&t.conv, level, code);
-                    dead.insert(code, t.fingerprint(level, &net, &ID));
+                    sp.dead.insert(code, t.fingerprint(level, &net, &ID));
                     found.push(Dead { round, n: level, code });
                 }
             }
@@ -862,51 +944,80 @@ pub fn play(alg: &Algebra, pebbles: usize, threads: usize) -> Option<Vec<Dead>> 
             }
         }
         if total == 0 {
-            if !sparse && want_sparse {
-                // a fixed point of the game on the dense levels: list the classes of the networks
-                // on one more point all of whose subnetworks are alive
-                let shared = Shared { t: &t, d, alive: &alive, dead: &dead, sparse: false };
-                let top_reps = &reps[d];
-                let results = parallel(
-                    threads,
-                    top_reps.len(),
-                    64,
-                    || (Work::new(), Vec::new()),
-                    |range, (work, codes): &mut (Work, Vec<u64>)| {
-                        for r in range {
-                            let code = top_reps[r];
-                            if !get(&shared.alive[d], code) {
-                                continue;
-                            }
-                            work.m = decode_with(&t.conv, d, code);
-                            work.leaves(&shared, d, code);
-                            for q in 0..work.leaf.len() {
-                                let mut idx = work.leaf[q];
-                                for k in (0..d).rev() {
-                                    let l = (idx & 3) as u8 + 1;
-                                    idx >>= 2;
-                                    work.m[k][d] = l;
-                                    work.m[d][k] = t.conv[l as usize];
+            if sparse.len() < want_sparse {
+                // a fixed point of the game on the levels so far: list the classes of the
+                // networks on one more point all of whose subnetworks are alive
+                let n = d + sparse.len();
+                let codes = {
+                    let shared = Shared { t: &t, d, alive: &alive, dead: sparse.iter().map(|x| &x.dead).collect() };
+                    // the networks on `n` points that are alive, as codes
+                    let below: Vec<u64> = match sparse.last() {
+                        None => reps[d].iter().copied().filter(|&c| get(&alive[d], c)).collect(),
+                        Some(sp) => (0..sp.classes.len()).filter(|&x| sp.status[x] == 0).map(|x| sp.classes[x]).collect(),
+                    };
+                    let below: Vec<u64> = if sparse.is_empty() { below } else { below.into_iter().step_by(sample).collect() };
+                    let results = parallel(
+                        threads,
+                        below.len(),
+                        64,
+                        || (Work::new(), Vec::new()),
+                        |range, (work, codes): &mut (Work, Vec<u64>)| {
+                            for r in range {
+                                let code = below[r];
+                                work.m = decode_with(&t.conv, n, code);
+                                work.leaves(&shared, n, code);
+                                for q in 0..work.leaf.len() {
+                                    let mut idx = work.leaf[q];
+                                    for k in (0..n).rev() {
+                                        work.e[k] = (idx & 3) as u8 + 1;
+                                        idx >>= 2;
+                                    }
+                                    if n == d {
+                                        for k in 0..n {
+                                            work.m[k][n] = work.e[k];
+                                            work.m[n][k] = t.conv[work.e[k] as usize];
+                                        }
+                                        work.m[n][n] = 0;
+                                        codes.push(canon(n + 1, &work.m, &ID));
+                                    } else if !work.found_dead(&shared, n) {
+                                        // every class is listed from its networks in which the
+                                        // new point can come last in a canonical order
+                                        let (c, last) = canon_last(n + 1, &work.m, &ID);
+                                        if last >> n & 1 == 1 {
+                                            codes.push(c);
+                                        }
+                                    }
                                 }
-                                work.m[d][d] = 0;
-                                codes.push(canon(d + 1, &work.m, &ID));
                             }
-                        }
-                    },
-                );
-                classes = results.into_iter().flat_map(|(_, codes)| codes).collect();
+                        },
+                    );
+                    let mut codes: Vec<u64> = Vec::with_capacity(results.iter().map(|r| r.1.len()).sum());
+                    for (_, c) in results {
+                        codes.extend_from_slice(&c);
+                    }
+                    codes
+                };
+                let mut classes = codes;
                 classes.sort_unstable();
                 classes.dedup();
                 classes.shrink_to_fit();
-                status = vec![0; classes.len()];
-                sparse = true;
+                if progress || count_top {
+                    eprintln!("game: {} classes on {} points, {:.0} s", classes.len(), n + 1, start.elapsed().as_secs_f64());
+                }
+                let status = vec![0; classes.len()];
+                sparse.push(Sparse { classes, status, dead: DeadSet::new() });
+                if count_top && sparse.len() == want_sparse {
+                    return (None, Vec::new());
+                }
                 round -= 1;
                 continue;
             }
-            return None;
+            let mut counts: Vec<usize> = (0..=d).map(|m| reps[m].iter().filter(|&&c| get(&alive[m], c)).count()).collect();
+            counts.extend(sparse.iter().map(|sp| sp.status.iter().filter(|&&x| x == 0).count()));
+            return (None, counts);
         }
         if !get(&alive[1], 0) {
-            return Some(found);
+            return (Some(found), Vec::new());
         }
     }
 }

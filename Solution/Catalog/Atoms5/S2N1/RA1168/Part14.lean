@@ -1,0 +1,105 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Base
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part0
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part2
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part3
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part6
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part7
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part8
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part11
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part12
+public import Solution.Catalog.Atoms5.S2N1.RA1168.Part13
+
+/-!
+# The refutation of $1168_{1316}$, part 14
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace RACatalog.S2N1.RA1168
+
+open Cslib.RelationAlgebra
+
+/-- The lemmas of part 14. -/
+def lemmas14 : List CycleCode.ChunkLemma :=
+  [⟨7, 0o134121010222130420233403220242012420120214310401432230, 0, 1, 2, 2, [0o01607643251,
+    0o10400073614], [0, 1]⟩,
+   ⟨7, 0o314321040223340120221303220242044220120241310401342230, 0, 1, 2, 2, [0o21607653241,
+    0o10400073615], [0, 1]⟩,
+   ⟨7, 0o222233020442210230341202340221022320210421220404121130, 0, 1, 2, 2, [0o31300637015,
+    0o40100016270], [0, 1, 0, 1]⟩,
+   ⟨7, 0o322244040311120240322102140221021220210312220303211140, 0, 1, 2, 2, [0o50100506274,
+    0o40100061270, 0o61200641750, 0o30300637014, 0o40100061370], [0, 1, 2, 3, 4]⟩,
+   ⟨7, 0o132124010232120420221402420331012240320211440103231210, 0, 1, 2, 4, [0o70300007520,
+    0o100305317206, 0o111400372506, 0o31000023647], [0, 1, 2, 3]⟩,
+   ⟨7, 0o322244040313120240242102120221024320210312220303211140, 0, 1, 2, 2, [0o30300647012,
+    0o40100061270, 0o50100506372, 0o40100061370, 0o61200621750], [0, 1, 2, 3, 4]⟩,
+   ⟨7, 0o322244040311210240241202120212021320120321110403122230, 0, 1, 2, 2, [0o30300647102,
+    0o40100060271, 0o50100516374, 0o40100060371, 0o61200640751], [0, 1, 2, 3, 4]⟩,
+   ⟨7, 0o243142020324340340223104220221013220210344220402311130, 0, 1, 2, 2, [0o120300057216,
+    0o130200651734, 0o41200051734], [0, 1, 2, 2]⟩,
+   ⟨7, 0o414133030332320140323203440332012240120444410304222240, 0, 1, 2, 2, [0o140506723045,
+    0o150500735046, 0o161501720564, 0o170400176450], [0, 1, 2, 3]⟩,
+   ⟨7, 0o221324020212230220424201130442042230340223340103422310, 0, 1, 2, 3, [0o200000136547,
+    0o210500720364, 0o70300007654, 0o220501740562, 0o230500724130, 0o40300047061, 0o40300047503],
+    [0, 1, 2, 3, 0, 4, 5, 6]⟩]
+
+/-- The networks of the lemmas of part 14 are well formed and occur in no representation. -/
+theorem dead14 : ∀ p ∈ lemmas14.map (fun l => (l.n, l.code)), code.Good p :=
+  IntegralAtom.dead_of_checkChunk _
+    (auts := auts)
+    (prev :=
+      [lemmas0.map (fun l => (l.n, l.code)),
+       lemmas2.map (fun l => (l.n, l.code)),
+       lemmas3.map (fun l => (l.n, l.code)),
+       lemmas6.map (fun l => (l.n, l.code)),
+       lemmas7.map (fun l => (l.n, l.code)),
+       lemmas8.map (fun l => (l.n, l.code)),
+       lemmas11.map (fun l => (l.n, l.code)),
+       lemmas12.map (fun l => (l.n, l.code)),
+       lemmas13.map (fun l => (l.n, l.code))])
+    (refs :=
+      [(4, 2), (8, 0), (4, 3), (8, 1), (5, 1), (6, 18), (1, 4), (1, 0), (0, 27), (0, 2), (3, 18),
+       (8, 2), (2, 10), (7, 12), (7, 3), (8, 4), (6, 19), (3, 20), (6, 11), (8, 3)])
+    (imports :=
+      [(7, 0o313412040431120130242404420223031320210112220102234110),
+       (5, 0o432100030342000440230002320400012430),
+       (7, 0o313412040434120130242404420223033320210112220102234110),
+       (6, 0o214420020312400140224003120410032230200233120),
+       (5, 0o422400030223000220310002240200034120),
+       (6, 0o241330020312100340212001120320042140300412240),
+       (6, 0o231430020233100420214001420420034130200413220), (4, 0o222000020220000220200002220),
+       (7, 0o314221040313120140341203140221024320210211220301221140),
+       (6, 0o143120010342100340221004320210012220400211130),
+       (6, 0o321320040143200210424001330210044220300223140),
+       (6, 0o243340020312300340224004120410042230200343120),
+       (7, 0o114314010422220130422203230244042220220122320403223230),
+       (6, 0o232210020424300430233002220240023420100144310),
+       (7, 0o214333020324140140221203220232043220440411430104322310),
+       (6, 0o244430020233200320143003410420034330200424220),
+       (6, 0o322340040113400210221002120210044220400331130),
+       (6, 0o123430010434200230232004420130033410200422420),
+       (7, 0o431224030222440420222201220433022230220232420303324240),
+       (6, 0o433320030233400420442004430310044340200232120)])
+    (CycleCode.dead_cons dead0 <|
+      CycleCode.dead_cons dead2 <|
+      CycleCode.dead_cons dead3 <|
+      CycleCode.dead_cons dead6 <|
+      CycleCode.dead_cons dead7 <|
+      CycleCode.dead_cons dead8 <|
+      CycleCode.dead_cons dead11 <|
+      CycleCode.dead_cons dead12 <|
+      CycleCode.dead_cons dead13 <|
+      CycleCode.dead_nil)
+    (by decide +kernel)
+
+end RACatalog.S2N1.RA1168

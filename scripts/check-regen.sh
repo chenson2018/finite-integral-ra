@@ -6,7 +6,7 @@
 #   * the catalog: compute again the types of `certgen/catalog.json` that are enumerated, search
 #     again for the certificates of representability, apply `certgen/literature.json` again,
 #     compare the table of progress of `certgen/README.md`, and regenerate the catalog under
-#     `Catalog/` and the proofs about it under `Solution/Catalog/`.
+#     `Catalog/`, its proofs under `Solution/Catalog/`, and its challenges and Comparator configs.
 #
 #   usage: scripts/check-regen.sh [--counts | --catalog] [types...]
 #     --counts    check only the counts
@@ -50,6 +50,8 @@ for ty in ${types[@]+"${types[@]}"}; do
 done
 if [ $catalog -eq 1 ]; then
   cp certgen/catalog.json "$tmp/catalog.json"
+  # the certificates in chunks are in files of their own, named in the catalog
+  cp -r certgen/catalog.chunks "$tmp/catalog.chunks"
   cp certgen/schemes.json "$tmp/schemes.json"
   if certgen/target/release/certgen enumerate "$tmp/catalog.json" > /dev/null 2>&1; then
     echo "catalog enumeration: the computed types are as stored in certgen/catalog.json"
@@ -58,14 +60,16 @@ if [ $catalog -eq 1 ]; then
     status=1
   fi
   certgen/target/release/certgen certify --redo "$tmp/catalog.json" > /dev/null
-  if cmp -s "$tmp/catalog.json" certgen/catalog.json; then
+  if cmp -s "$tmp/catalog.json" certgen/catalog.json &&
+      diff -r "$tmp/catalog.chunks" certgen/catalog.chunks > /dev/null; then
     echo "catalog certificates: identical to certgen/catalog.json"
   else
     echo "catalog certificates: DIFFER from certgen/catalog.json"
     status=1
   fi
   if certgen/target/release/certgen literature "$tmp/catalog.json" > /dev/null 2>&1 &&
-      cmp -s "$tmp/catalog.json" certgen/catalog.json; then
+      cmp -s "$tmp/catalog.json" certgen/catalog.json &&
+      diff -r "$tmp/catalog.chunks" certgen/catalog.chunks > /dev/null; then
     echo "catalog literature: identical to certgen/catalog.json"
   else
     echo "catalog literature: DIFFERS from certgen/catalog.json"
@@ -92,5 +96,13 @@ if [ $catalog -eq 1 ]; then
     echo "catalog proofs: DIFFER from Solution/Catalog"
     status=1
   fi
+  for dir in Challenges/Catalog comparator_configs/Catalog; do
+    if diff -r "$tmp/$dir" "$dir" > /dev/null; then
+      echo "catalog: identical to $dir"
+    else
+      echo "catalog: DIFFERS from $dir"
+      status=1
+    fi
+  done
 fi
 exit $status

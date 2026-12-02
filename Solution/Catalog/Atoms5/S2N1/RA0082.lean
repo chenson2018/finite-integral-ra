@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms5.S2N1.RA0082
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $82_{1316}$ is representable
@@ -28,18 +28,20 @@ theorem mask_ra82 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra82)⟩⟧ 0x22c1102891044101111101145041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $82_{1316}$ is representable: the table is a representation on 8 points, which comes
-from a colouring of the group `Z8`. -/
+/-- The table of $82_{1316}$, a representation on 8 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra82Table : List (List (List ℕ)) :=
+  [[[0x44], [0x88], [0x11], [0x22], [0x44], [0x88], [0x11], [0x22]],
+   [[0x10], [0x20], [0x40], [0x80], [0x1], [0x2], [0x4], [0x8]],
+   [[0x22], [0x44], [0x88], [0x11], [0x22], [0x44], [0x88], [0x11]],
+   [[0x88], [0x11], [0x22], [0x44], [0x88], [0x11], [0x22], [0x44]]]
+
+/-- The algebra $82_{1316}$ is representable: the table `ra82Table` is a representation on 8 points,
+which comes from a colouring of the group `Z8`. -/
 theorem representable_ra82 : Representable (ComplexAlgebra ra82) :=
-  IntegralAtom.representable_of_table
-    [[0, 3, 1, 4, 2, 3, 1, 4],
-     [4, 0, 3, 1, 4, 2, 3, 1],
-     [1, 4, 0, 3, 1, 4, 2, 3],
-     [3, 1, 4, 0, 3, 1, 4, 2],
-     [2, 3, 1, 4, 0, 3, 1, 4],
-     [4, 2, 3, 1, 4, 0, 3, 1],
-     [1, 4, 2, 3, 1, 4, 0, 3],
-     [3, 1, 4, 2, 3, 1, 4, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x22c1102891044101111101145041041 8
+    ra82Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S2N1

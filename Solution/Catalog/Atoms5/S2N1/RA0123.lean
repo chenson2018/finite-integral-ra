@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms5.S2N1.RA0123
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $123_{1316}$ is representable
@@ -28,22 +28,24 @@ theorem mask_ra123 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra123)⟩⟧ 0x209110088904109f211102045041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $123_{1316}$ is representable: the table is a representation on 12 points, which
-comes from a colouring of the group `Z12`. -/
+/-- The table of $123_{1316}$, a representation on 12 points: entry `c - 1` lists the rows of the
+atom `c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom
+from `x` to `y`. -/
+noncomputable def ra123Table : List (List (List ℕ)) :=
+  [[[0x40], [0x80], [0x100], [0x200], [0x400], [0x800], [0x1], [0x2], [0x4], [0x8], [0x10],
+    [0x20]],
+   [[0xdb6], [0xb6d], [0x6db], [0xdb6], [0xb6d], [0x6db], [0xdb6], [0xb6d], [0x6db], [0xdb6],
+    [0xb6d], [0x6db]],
+   [[0x8], [0x10], [0x20], [0x40], [0x80], [0x100], [0x200], [0x400], [0x800], [0x1], [0x2],
+    [0x4]],
+   [[0x200], [0x400], [0x800], [0x1], [0x2], [0x4], [0x8], [0x10], [0x20], [0x40], [0x80],
+    [0x100]]]
+
+/-- The algebra $123_{1316}$ is representable: the table `ra123Table` is a representation on 12
+points, which comes from a colouring of the group `Z12`. -/
 theorem representable_ra123 : Representable (ComplexAlgebra ra123) :=
-  IntegralAtom.representable_of_table
-    [[0, 2, 2, 3, 2, 2, 1, 2, 2, 4, 2, 2],
-     [2, 0, 2, 2, 3, 2, 2, 1, 2, 2, 4, 2],
-     [2, 2, 0, 2, 2, 3, 2, 2, 1, 2, 2, 4],
-     [4, 2, 2, 0, 2, 2, 3, 2, 2, 1, 2, 2],
-     [2, 4, 2, 2, 0, 2, 2, 3, 2, 2, 1, 2],
-     [2, 2, 4, 2, 2, 0, 2, 2, 3, 2, 2, 1],
-     [1, 2, 2, 4, 2, 2, 0, 2, 2, 3, 2, 2],
-     [2, 1, 2, 2, 4, 2, 2, 0, 2, 2, 3, 2],
-     [2, 2, 1, 2, 2, 4, 2, 2, 0, 2, 2, 3],
-     [3, 2, 2, 1, 2, 2, 4, 2, 2, 0, 2, 2],
-     [2, 3, 2, 2, 1, 2, 2, 4, 2, 2, 0, 2],
-     [2, 2, 3, 2, 2, 1, 2, 2, 4, 2, 2, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x209110088904109f211102045041041 12
+    ra123Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S2N1

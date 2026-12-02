@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms4.S3N0.RA0015
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $15_{65}$ is representable
@@ -28,20 +28,19 @@ theorem mask_ra15 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra15)⟩⟧ 0x78a88124a2d28421 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $15_{65}$ is representable: the table is a representation on 10 points, which comes
-from a colouring of the group `Z10`. -/
+/-- The table of $15_{65}$, a representation on 10 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra15Table : List (List (List ℕ)) :=
+  [[[0x252], [0xa5], [0x14a], [0x294], [0x129], [0x252], [0xa5], [0x14a], [0x294], [0x129]],
+   [[0x20], [0x40], [0x80], [0x100], [0x200], [0x1], [0x2], [0x4], [0x8], [0x10]],
+   [[0x18c], [0x318], [0x231], [0x63], [0xc6], [0x18c], [0x318], [0x231], [0x63], [0xc6]]]
+
+/-- The algebra $15_{65}$ is representable: the table `ra15Table` is a representation on 10 points,
+which comes from a colouring of the group `Z10`. -/
 theorem representable_ra15 : Representable (ComplexAlgebra ra15) :=
-  IntegralAtom.representable_of_table
-    [[0, 1, 3, 3, 1, 2, 1, 3, 3, 1],
-     [1, 0, 1, 3, 3, 1, 2, 1, 3, 3],
-     [3, 1, 0, 1, 3, 3, 1, 2, 1, 3],
-     [3, 3, 1, 0, 1, 3, 3, 1, 2, 1],
-     [1, 3, 3, 1, 0, 1, 3, 3, 1, 2],
-     [2, 1, 3, 3, 1, 0, 1, 3, 3, 1],
-     [1, 2, 1, 3, 3, 1, 0, 1, 3, 3],
-     [3, 1, 2, 1, 3, 3, 1, 0, 1, 3],
-     [3, 3, 1, 2, 1, 3, 3, 1, 0, 1],
-     [1, 3, 3, 1, 2, 1, 3, 3, 1, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x78a88124a2d28421 10
+    ra15Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S3N0

@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms4.S1N1.RA0018
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $18_{37}$ is representable
@@ -28,14 +28,19 @@ theorem mask_ra18 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra18)⟩⟧ 0x2148128448128421 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $18_{37}$ is representable: the table is a representation on 4 points, which comes
-from a colouring of the group `Z4`. -/
+/-- The table of $18_{37}$, a representation on 4 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra18Table : List (List (List ℕ)) :=
+  [[[0x4], [0x8], [0x1], [0x2]],
+   [[0x2], [0x4], [0x8], [0x1]],
+   [[0x8], [0x1], [0x2], [0x4]]]
+
+/-- The algebra $18_{37}$ is representable: the table `ra18Table` is a representation on 4 points,
+which comes from a colouring of the group `Z4`. -/
 theorem representable_ra18 : Representable (ComplexAlgebra ra18) :=
-  IntegralAtom.representable_of_table
-    [[0, 2, 1, 3],
-     [3, 0, 2, 1],
-     [1, 3, 0, 2],
-     [2, 1, 3, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x2148128448128421 4
+    ra18Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S1N1

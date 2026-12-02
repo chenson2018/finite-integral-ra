@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Counts.Atoms7.Symm4Nsymm1",
+  "solution_module": "Solution.Counts.Atoms7.Symm4Nsymm1",
+  "theorem_names": [
+    "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofSymmNsymm_four_one"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Counts.Atoms3.Symm2Nsymm0",
+  "solution_module": "Solution.Counts.Atoms3.Symm2Nsymm0",
+  "theorem_names": [
+    "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofSymmNsymm_two_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -64,43 +64,43 @@ status:
     file: "Solution/Counts/Atoms1/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms1/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_two"
     file: "Solution/Counts/Atoms2/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms2/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_three"
     file: "Solution/Counts/Atoms3/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms3/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_four"
     file: "Solution/Counts/Atoms4/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms4/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_five"
     file: "Solution/Counts/Atoms5/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms5/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_six"
     file: "Solution/Counts/Atoms6/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms6/Total.json"
     literature_dependencies: []
   - declaration: "Cslib.RelationAlgebra.IntegralAtom.IsoClass.card_ofAtoms_seven"
     file: "Solution/Counts/Atoms7/Total.lean"
     sorry_count: 0
     axioms: ["propext", "Classical.choice", "Quot.sound"]
-    comparator_config: "comparator.json"
+    comparator_config: "comparator_configs/Counts/Atoms7/Total.json"
     literature_dependencies: []
 
 # how it was produced

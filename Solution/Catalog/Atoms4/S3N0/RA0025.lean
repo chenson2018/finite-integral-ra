@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms4.S3N0.RA0025
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $25_{65}$ is representable
@@ -28,14 +28,19 @@ theorem mask_ra25 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra25)⟩⟧ 0x1248218448128421 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $25_{65}$ is representable: the table is a representation on 4 points, which comes
-from a colouring of the group `Z2xZ2`. -/
+/-- The table of $25_{65}$, a representation on 4 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra25Table : List (List (List ℕ)) :=
+  [[[0x2], [0x1], [0x8], [0x4]],
+   [[0x4], [0x8], [0x1], [0x2]],
+   [[0x8], [0x4], [0x2], [0x1]]]
+
+/-- The algebra $25_{65}$ is representable: the table `ra25Table` is a representation on 4 points,
+which comes from a colouring of the group `Z2xZ2`. -/
 theorem representable_ra25 : Representable (ComplexAlgebra ra25) :=
-  IntegralAtom.representable_of_table
-    [[0, 1, 2, 3],
-     [1, 0, 3, 2],
-     [2, 3, 0, 1],
-     [3, 2, 1, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x1248218448128421 4
+    ra25Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S3N0

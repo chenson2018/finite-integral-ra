@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms4.S3N0.RA0039
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $39_{65}$ is representable
@@ -28,17 +28,19 @@ theorem mask_ra39 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra39)⟩⟧ 0x5a68a3c46c928421 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $39_{65}$ is representable: the table is a representation on 7 points, which comes
-from a colouring of the group `Z7`. -/
+/-- The table of $39_{65}$, a representation on 7 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra39Table : List (List (List ℕ)) :=
+  [[[0x42], [0x5], [0xa], [0x14], [0x28], [0x50], [0x21]],
+   [[0x18], [0x30], [0x60], [0x41], [0x3], [0x6], [0xc]],
+   [[0x24], [0x48], [0x11], [0x22], [0x44], [0x9], [0x12]]]
+
+/-- The algebra $39_{65}$ is representable: the table `ra39Table` is a representation on 7 points,
+which comes from a colouring of the group `Z7`. -/
 theorem representable_ra39 : Representable (ComplexAlgebra ra39) :=
-  IntegralAtom.representable_of_table
-    [[0, 1, 3, 2, 2, 3, 1],
-     [1, 0, 1, 3, 2, 2, 3],
-     [3, 1, 0, 1, 3, 2, 2],
-     [2, 3, 1, 0, 1, 3, 2],
-     [2, 2, 3, 1, 0, 1, 3],
-     [3, 2, 2, 3, 1, 0, 1],
-     [1, 3, 2, 2, 3, 1, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x5a68a3c46c928421 7
+    ra39Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S3N0

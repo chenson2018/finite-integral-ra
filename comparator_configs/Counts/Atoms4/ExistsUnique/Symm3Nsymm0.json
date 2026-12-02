@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Counts.Atoms4.ExistsUnique.Symm3Nsymm0",
+  "solution_module": "Solution.Catalog.Atoms4.Symm3Nsymm0",
+  "theorem_names": [
+    "RACatalog.S3N0.existsUnique_cls"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

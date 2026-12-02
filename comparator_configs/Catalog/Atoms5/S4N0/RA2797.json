@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Catalog.Atoms5.S4N0.RA2797",
+  "solution_module": "Solution.Catalog.Atoms5.S4N0.RA2797",
+  "theorem_names": [
+    "RACatalog.S4N0.not_representable_ra2797"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

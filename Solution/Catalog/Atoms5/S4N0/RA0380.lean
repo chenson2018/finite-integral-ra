@@ -8,9 +8,10 @@ module
 
 public import Catalog.Atoms5.S4N0.RA0380
 public import Solution.Theory.Distinct
+public import Solution.Theory.MarkedUltrametric
 
 /-!
-# The integral relation algebra $380_{3013}$
+# The integral relation algebra $380_{3013}$ is representable
 -/
 
 @[expose] public section
@@ -26,5 +27,13 @@ theorem mask_ra380 :
       [31, 62, 93, 124, 37, 56, 43, 81, 49, 106, 68, 87, 74, 112, 99, 118, 38, 39, 44, 69]
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra380)⟩⟧ 0x1fc4ad0c7dce449cbf12cef7c5041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+/-- The algebra $380_{3013}$ is representable: the list gives the roles of its atoms in a marked
+ultrametric space, a representation on the natural numbers in which the hue of a pair is given by
+the distance of its points and one hue is split into a marked and an unmarked atom, so that no
+triangle has three hues; a triangle with two marked edges has no third marked edge if the first flag
+holds, and no third edge of the role `4` if the second does. -/
+theorem representable_ra380 : Representable (ComplexAlgebra ra380) :=
+  IntegralAtom.representable_of_markedUltrametric [0, 1, 2, 3, 4] true true (by decide +kernel)
 
 end RACatalog.S4N0

@@ -18,22 +18,42 @@
 //! table of Maddux's book (see `catalog.rs`), and `certgen literature [catalog.json]
 //! [literature.json]` records what the literature says about representability (see
 //! `literature.rs`). `certgen status [catalog.json]` prints the table of progress of the README.
+//! `certgen refine ...` and its variants search for refinements with a local strategy of a given
+//! split of the atoms (see `refine.rs`).
 
 mod catalog;
+mod cayley;
 mod certify;
 mod contract;
 mod game;
 mod leaf;
 mod lean;
 mod literature;
+mod named;
+mod factor_cycles;
+mod factor_polar;
+mod patches;
+mod quads;
 mod pebbles;
+mod slowgame;
 mod problem;
+mod refine;
+mod slow;
 mod row;
 mod symm;
 mod sys;
 mod tree;
 
 use std::path::PathBuf;
+
+/// The arguments without a last one that names a file `catalog.json`, and the catalog file: that
+/// one, or the default.
+fn split_catalog(args: &[String]) -> (Vec<String>, PathBuf) {
+    match args.last() {
+        Some(last) if last.ends_with("catalog.json") => (args[..args.len() - 1].to_vec(), PathBuf::from(last)),
+        _ => (args.to_vec(), catalog::default_path()),
+    }
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -64,9 +84,133 @@ fn main() {
         literature::run(&path, &sources);
         return;
     }
+    if args.len() >= 8 && args[1] == "gametest" {
+        slowgame::test(&args[2..]);
+        return;
+    }
+    if args.len() >= 6 && args[1] == "game" {
+        pebbles::one(&args[2..]);
+        return;
+    }
     if args.len() >= 3 && args[1] == "pebbles" {
         let path = args.get(3).map(PathBuf::from).unwrap_or_else(catalog::default_path);
         pebbles::survey(&path, args[2].parse().unwrap());
+        return;
+    }
+    if args.len() >= 6 && args[1] == "refine" {
+        let (rest, path) = split_catalog(&args[2..]);
+        refine::main_one(&rest, &path);
+        return;
+    }
+    if args.len() >= 6 && args[1] == "refine-brute" {
+        let (rest, path) = split_catalog(&args[2..]);
+        refine::main_brute(&rest, &path);
+        return;
+    }
+    if args.len() >= 6 && args[1] == "refine-splits" {
+        let (rest, path) = split_catalog(&args[2..]);
+        refine::main_splits(&rest, &path);
+        return;
+    }
+    if args.len() >= 5 && args[1] == "refine-lean" {
+        let (rest, path) = split_catalog(&args[2..]);
+        refine::main_lean(&rest, &path);
+        return;
+    }
+    if args.len() >= 8 && args[1] == "refine-sweep" {
+        let (rest, path) = split_catalog(&args[2..]);
+        refine::main_sweep(&rest, &path);
+        return;
+    }
+    if args.len() >= 5 && args[1] == "patches" {
+        // `certgen patches <s> <n> <index> [most] [skip] [catalog.json]`: the search for patches of
+        // `patches.rs` for one algebra, printed as an entry of `patches.json`
+        let (args, path) = split_catalog(&args);
+        let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
+        let most = args.get(5).map_or(3, |x| x.parse().unwrap());
+        let skipping = args.get(6).is_some_and(|x| x == "skip");
+        let catalog = catalog::Catalog::load(&path);
+        let entry = catalog.types.iter().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+        let alg = catalog::Algebra::new(&entry.symm, &entry.nsymm, &entry.algebras[index - 1].cycles);
+        // `CERTGEN_PATCH_HARD=cab,cab,...`: demands kept witnessed from the start (experiments)
+        let hard = std::env::var("CERTGEN_PATCH_HARD")
+            .map(|v| {
+                v.split(',')
+                    .map(|w| {
+                        let d: Vec<usize> = w.chars().map(|ch| ch.to_digit(36).unwrap() as usize).collect();
+                        (d[0], d[1], d[2])
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match patches::search_from(&alg, most, 12, skipping, true, hard) {
+            Some(cert) => println!("{}", patches::entry_json(s, n, index, &cert)),
+            None => println!("none"),
+        }
+        return;
+    }
+    if args.len() >= 5 && args[1] == "quads" {
+        // `certgen quads <s> <n> <index> [rounds] [catalog.json]`: the search of `quads.rs` for one
+        // algebra, printed as a catalog certificate
+        let (args, path) = split_catalog(&args);
+        let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
+        let rounds = args.get(5).map_or(slow::QUADS_ROUNDS, |x| x.parse().unwrap());
+        let catalog = catalog::Catalog::load(&path);
+        let entry = catalog.types.iter().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+        let alg = catalog::Algebra::new(&entry.symm, &entry.nsymm, &entry.algebras[index - 1].cycles);
+        match quads::search(&alg, rounds) {
+            Some(catalog::Cert::Quads { description, quartets, rules }) => println!(
+                "{}",
+                serde_json::json!({"symm": s, "nsymm": n, "index": index, "kind": "quads",
+                    "certificate": {"description": description, "quartets": quartets, "rules": rules}})
+            ),
+            _ => println!("none"),
+        }
+        return;
+    }
+    if args.len() >= 3 && args[1] == "patches-check" {
+        // `certgen patches-check <certificates.json> [catalog.json]`: the Rust check of each
+        // certificate of kind `patches` of a file in the format of `patches.json`
+        let (args, path) = split_catalog(&args);
+        let catalog = catalog::Catalog::load(&path);
+        let text = std::fs::read_to_string(&args[2]).expect("certificates file");
+        let entries: Vec<serde_json::Value> = serde_json::from_str(&text).expect("a JSON list");
+        for e in entries {
+            if e["kind"] != "patches" {
+                continue;
+            }
+            let (s, n, index) = (e["symm"].as_u64().unwrap() as usize, e["nsymm"].as_u64().unwrap() as usize, e["index"].as_u64().unwrap() as usize);
+            let entry = catalog.types.iter().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+            let alg = catalog::Algebra::new(&entry.symm, &entry.nsymm, &entry.algebras[index - 1].cycles);
+            let cert = catalog::patches_cert(e["certificate"].clone());
+            println!("{s} {n} {index}: {}", patches::explain(&alg, &cert));
+        }
+        return;
+    }
+    if args.len() >= 5 && args[1] == "patches-adapt" {
+        // `certgen patches-adapt <s> <n> <index> [catalog.json]`: the certificates of
+        // `patches.json` of the same type, under the automorphisms of the atoms, adapted to one
+        // algebra (`patches::adapt`)
+        let (args, path) = split_catalog(&args);
+        let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
+        let catalog = catalog::Catalog::load(&path);
+        let entry = catalog.types.iter().find(|t| t.symm.len() == s && t.nsymm.len() == n).expect("no such type");
+        let alg = catalog::Algebra::new(&entry.symm, &entry.nsymm, &entry.algebras[index - 1].cycles);
+        for (s2, n2, i2, source, cert) in patches::stored(&catalog) {
+            if (s2, n2) != (s, n) {
+                continue;
+            }
+            for perm in catalog::automorphisms(s, n) {
+                match patches::adapt(&alg, &source, &cert, &perm) {
+                    Some(c) => {
+                        println!("{}", patches::entry_json(s, n, index, &c));
+                        return;
+                    }
+                    None => eprintln!("from {i2} by {perm:?}: no"),
+                }
+            }
+        }
+        println!("none");
         return;
     }
     if args.len() >= 2 && args[1] == "certify" {
@@ -80,7 +224,12 @@ fn main() {
         eprintln!(
             "usage: certgen gen <s> <n> <repo-root> [bmax]\n       certgen plan <s> <n> <bmin> <bmax>\n       \
              certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
-             certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]\n       certgen pebbles <pebbles> [catalog.json]"
+             certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]\n       certgen pebbles <pebbles> [catalog.json]\n       \
+             certgen refine <s> <n> <index> <split> [--seconds T] [--out file] [catalog.json]\n       \
+             certgen refine-splits <s> <n> <index> <atoms> [catalog.json]\n       \
+             certgen refine-brute <s> <n> <index> <split> [catalog.json]\n       \
+             certgen refine-sweep <list> <dmin> <dmax> <seconds> <log> <certs.json> [catalog.json]\n       \
+             certgen refine-lean <certs.json> <position> <out.lean> [catalog.json]"
         );
         std::process::exit(2);
     }

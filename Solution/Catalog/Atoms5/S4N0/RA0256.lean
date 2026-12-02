@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms5.S4N0.RA0256
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $256_{3013}$ is representable
@@ -28,22 +28,24 @@ theorem mask_ra256 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra256)⟩⟧ 0x19818d08044441851c10c4c445041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $256_{3013}$ is representable: the table is a representation on 12 points, which
-comes from a colouring of the group `Z6xZ2`. -/
+/-- The table of $256_{3013}$, a representation on 12 points: entry `c - 1` lists the rows of the
+atom `c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom
+from `x` to `y`. -/
+noncomputable def ra256Table : List (List (List ℕ)) :=
+  [[[0x406], [0x809], [0x19], [0x26], [0x64], [0x98], [0x190], [0x260], [0x640], [0x980],
+    [0x901], [0x602]],
+   [[0x260], [0x190], [0x980], [0x640], [0x602], [0x901], [0x809], [0x406], [0x26], [0x19],
+    [0x98], [0x64]],
+   [[0x80], [0x40], [0x200], [0x100], [0x800], [0x400], [0x2], [0x1], [0x8], [0x4], [0x20],
+    [0x10]],
+   [[0x918], [0x624], [0x462], [0x891], [0x189], [0x246], [0x624], [0x918], [0x891], [0x462],
+    [0x246], [0x189]]]
+
+/-- The algebra $256_{3013}$ is representable: the table `ra256Table` is a representation on 12
+points, which comes from a colouring of the group `Z6xZ2`. -/
 theorem representable_ra256 : Representable (ComplexAlgebra ra256) :=
-  IntegralAtom.representable_of_table
-    [[0, 1, 1, 4, 4, 2, 2, 3, 4, 2, 1, 4],
-     [1, 0, 4, 1, 2, 4, 3, 2, 2, 4, 4, 1],
-     [1, 4, 0, 1, 1, 4, 4, 2, 2, 3, 4, 2],
-     [4, 1, 1, 0, 4, 1, 2, 4, 3, 2, 2, 4],
-     [4, 2, 1, 4, 0, 1, 1, 4, 4, 2, 2, 3],
-     [2, 4, 4, 1, 1, 0, 4, 1, 2, 4, 3, 2],
-     [2, 3, 4, 2, 1, 4, 0, 1, 1, 4, 4, 2],
-     [3, 2, 2, 4, 4, 1, 1, 0, 4, 1, 2, 4],
-     [4, 2, 2, 3, 4, 2, 1, 4, 0, 1, 1, 4],
-     [2, 4, 3, 2, 2, 4, 4, 1, 1, 0, 4, 1],
-     [1, 4, 4, 2, 2, 3, 4, 2, 1, 4, 0, 1],
-     [4, 1, 2, 4, 3, 2, 2, 4, 4, 1, 1, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0x19818d08044441851c10c4c445041041 12
+    ra256Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S4N0

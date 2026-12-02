@@ -8,7 +8,7 @@ module
 
 public import Catalog.Atoms4.S3N0.RA0005
 public import Solution.Theory.Distinct
-public import Solution.Theory.FiniteRep
+public import Solution.Theory.FastTable
 
 /-!
 # The integral relation algebra $5_{65}$ is representable
@@ -28,22 +28,22 @@ theorem mask_ra5 :
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra5)⟩⟧ 0xf888834484128421 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
 
-/-- The algebra $5_{65}$ is representable: the table is a representation on 12 points, which comes
-from a colouring of the group `Z12`. -/
+/-- The table of $5_{65}$, a representation on 12 points: entry `c - 1` lists the rows of the atom
+`c`, where row `x` is the number (`FastRef.words`) whose bit `y` is set when `c` is the atom from
+`x` to `y`. -/
+noncomputable def ra5Table : List (List (List ℕ)) :=
+  [[[0x40], [0x80], [0x100], [0x200], [0x400], [0x800], [0x1], [0x2], [0x4], [0x8], [0x10],
+    [0x20]],
+   [[0x208], [0x410], [0x820], [0x41], [0x82], [0x104], [0x208], [0x410], [0x820], [0x41],
+    [0x82], [0x104]],
+   [[0xdb6], [0xb6d], [0x6db], [0xdb6], [0xb6d], [0x6db], [0xdb6], [0xb6d], [0x6db], [0xdb6],
+    [0xb6d], [0x6db]]]
+
+/-- The algebra $5_{65}$ is representable: the table `ra5Table` is a representation on 12 points,
+which comes from a colouring of the group `Z12`. -/
 theorem representable_ra5 : Representable (ComplexAlgebra ra5) :=
-  IntegralAtom.representable_of_table
-    [[0, 3, 3, 2, 3, 3, 1, 3, 3, 2, 3, 3],
-     [3, 0, 3, 3, 2, 3, 3, 1, 3, 3, 2, 3],
-     [3, 3, 0, 3, 3, 2, 3, 3, 1, 3, 3, 2],
-     [2, 3, 3, 0, 3, 3, 2, 3, 3, 1, 3, 3],
-     [3, 2, 3, 3, 0, 3, 3, 2, 3, 3, 1, 3],
-     [3, 3, 2, 3, 3, 0, 3, 3, 2, 3, 3, 1],
-     [1, 3, 3, 2, 3, 3, 0, 3, 3, 2, 3, 3],
-     [3, 1, 3, 3, 2, 3, 3, 0, 3, 3, 2, 3],
-     [3, 3, 1, 3, 3, 2, 3, 3, 0, 3, 3, 2],
-     [2, 3, 3, 1, 3, 3, 2, 3, 3, 0, 3, 3],
-     [3, 2, 3, 3, 1, 3, 3, 2, 3, 3, 0, 3],
-     [3, 3, 2, 3, 3, 1, 3, 3, 2, 3, 3, 0]]
-    (by decide +kernel)
+  IntegralAtom.representable_of_fastTable 0xf888834484128421 12
+    ra5Table (by decide +kernel) (by decide +kernel)
+    (FastTable.covered_of_checkRows (by decide +kernel))
 
 end RACatalog.S3N0

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenges.Counts.Atoms2.ExistsUnique.Total",
+  "solution_module": "Solution.Catalog.Atoms2.Total",
+  "theorem_names": [
+    "RACatalog.Atoms2.existsUnique_cls"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

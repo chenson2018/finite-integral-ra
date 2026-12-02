@@ -3,8 +3,9 @@
 //!
 //! `certgen certify [--redo] [catalog.json]` stores a certificate in the catalog for every algebra
 //! that has none yet. `--redo` first discards the certificates already in the file, except those
-//! of the algebras with a field `pebbles`, whose search takes long: these are discarded by
-//! `--redo-all`. The search
+//! of the algebras with a field `pebbles` or `search`, whose search takes long: these are
+//! discarded by `--redo-all`. For an algebra with a field `search`, the search that it names (see
+//! `slow.rs`) is run before all others. The search
 //! goes in the direction that the literature gives: a certificate of representability for an
 //! algebra that is representable, and of non-representability for one that is not. For an algebra
 //! that the literature does not settle it goes in both directions, representability first. An algebra for which nothing
@@ -29,7 +30,8 @@
 //!   The refinements that are tried describe pairs of points of a dense linear order whose points
 //!   are divided into classes, or of a dense subset of a circle. `symm`, `nsymm` and `cycles` give
 //!   the refinement in the format of the catalog, `map` lists the images of its atoms, and `rows`
-//!   is its local strategy.
+//!   is its local strategy. The search `refine` of the field `search` (see `slow.rs` and
+//!   `refine.rs`) finds refinements of a given shape with arbitrary cycles by a SAT solver.
 //! * `valuation`: a representation on the sequences of digits modulo `base`, indexed by the
 //!   integers, that vanish below some index. The atom of a pair of sequences that first differ at
 //!   the index `n` is in row `n % period` of `rows`, in the column of the digit of the difference
@@ -57,14 +59,81 @@
 //!   first node has the smaller level, with `0` for a combination that does not occur. The last
 //!   row and column stand for the end of a node. The tables with at most 5 digits are found with
 //!   a SAT solver.
+//! * `table` again, last of all: Comer's construction with more cosets, over the integers
+//!   modulo a prime `p` below 200, by unions of the cosets of the subgroup of index `m <= 24` of
+//!   the units where `m > 12` or `p > 100` (the cases that `find_large_table` does not try), found
+//!   with a SAT solver on the cosets (`find_cyclotomic_sat`, `cayley::orbit_sat`). `cayley.rs` also
+//!   has slower searches of finite representations that an algebra can name in its `search`
+//!   field: `cayley <group>`, `orbit Z<n> <u>[,<v>]` and `orbit GF<q> <index>`.
 //! * `circle`: a tree of circles, which is a tree of tables with infinitely many digits: the
 //!   digits are the points of a dense subset of a circle whose circumference is the length of
 //!   `atoms`, and the atom of two digits is the entry of `atoms` at the integer part of their
 //!   clockwise distance. The circles with at most 12 sectors are tried.
-//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. The only one is
-//!   `weighted-tree`, the model of `Solution/Theory/WeightedTree.lean` for the algebra number 32
-//!   of type ⟨1, 0, 2⟩, which has no table of the three kinds above: the nodes have infinitely
-//!   many children, and the depth below a child is weighted by a power of two.
+//! * `classes`: a dense linear order divided into dense classes, one for each row of `rows`:
+//!   between two points there is a point of every class, and the atom of a point of the class `i`
+//!   and a greater point of the class `j` is the entry of `rows` at row `i` and column `j`. The
+//!   matrices with at most 9 classes are found with a SAT solver, and with more by the search
+//!   `classes <n>` of the field `search`, which tries exactly `n` classes.
+//! * `orders`: two independent dense linear orders, with their points divided into dense
+//!   classes, one for each row of `rows`: every box of the two orders contains a point of every
+//!   class, and no two points are equal in either order. For a point of the class `i` and a
+//!   point of the class `j` that is greater in the first order, the entry of `rows` at row `i`
+//!   and column `2 * j` is the atom of the pair when the second point is also greater in the
+//!   second order, and column `2 * j + 1` when it is smaller there. All matrices with at most 5
+//!   classes are tried, then those with at most 10 that are invariant under the cyclic group of
+//!   the classes, with a SAT solver; others by the search `orders <n> [<group>]` of the field
+//!   `search`, which tries exactly `n` classes.
+//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. There are three:
+//!   * `weighted-tree`, the model of `Solution/Theory/WeightedTree.lean` for the algebra number 32
+//!     of type ⟨1, 0, 2⟩, which has no table of the three kinds above: the nodes have infinitely
+//!     many children, and the depth below a child is weighted by a power of two.
+//!   * `product-depth-tree`, the model of `Solution/Theory/ProductDepthTree.lean` for the algebra
+//!     number 231 of type ⟨1, 2, 1⟩: the nodes of the same tree, with `r` for the tree order, and
+//!     `a` or `b` for two unrelated nodes according as the product of their depths below the
+//!     place where they part is larger or smaller than a fixed cut.
+//!   * `triangle-free-split`, the construction of `Solution/Theory/TriangleFreeSplit.lean` for the
+//!     algebra number 443 of type ⟨1, 2, 1⟩, which is the algebra number 17 of type ⟨1, 1, 1⟩
+//!     with its symmetric atom split into `a` and `b`, where every triple with `b` in place of `a`
+//!     is a cycle except `bbb`. A representation is built one point at a time from the valuation
+//!     representation of the smaller algebra with the period 2 and the base 3, by fresh witnesses
+//!     whose edges are labelled `b` only towards the two points of the cycle they witness.
+//! * `ultrametric`: a marked ultrametric space, for an algebra with four symmetric diversity
+//!   atoms. Each atom has a *role* in `roles`: `1` and `2` are the unmarked and the marked half of
+//!   one hue, and `3` and `4` are two other hues. A triangle is a cycle when its hues are not all
+//!   different and, if two of its edges are marked, its third edge is not marked when `triangle`
+//!   holds and not of the role `4` when `wedge` holds. The points are those of a finite
+//!   ultrametric space, grown one witness at a time, in which the hue of a pair is a function of
+//!   its distance; only the edges from a new point to the two points of the cycle it witnesses
+//!   are marked (`Solution/Theory/MarkedUltrametric.lean`). Every assignment of roles is tried.
+//! * `patches`, last of all: a representation on the natural numbers built one step at a time by
+//!   attaching finite patches of new points to a network of *fine atoms*, so that every cycle on
+//!   every pair gets a witness. `fine` (optional) gives the fine atoms as an atom structure in the
+//!   format of the catalog with the atom `map` of the algebra of each, which need only be lawful
+//!   (without it the fine atoms are the atoms of the algebra); `witnessed` lists the demands
+//!   `cab` that every network keeps witnessed (every pair labelled by the fine atom `c` has a
+//!   witness of the atoms `a`, `b` of the algebra); a patch of `tiles` is attached to a pair with
+//!   the fine atom `chord`, with the fine atoms `inside` among its new points, and digit
+//!   `p * m + q` of row `i` of `rows` is the fine atom from its new point `i` to an old point with
+//!   the fine atoms `p` and `q` from the two ends of the pair; `seeds` lists the admitted triples
+//!   `cpq` of a pair labelled `c` and a third point; and a plan `[c, p, q, a, b, k, x, y, ...]`
+//!   attaches the patches `k, ...` to the pairs `(x, y), ...` of the frame of that seed (`x`,
+//!   `y`, the third point, then the new points) until a point witnesses `(a, b)`. See
+//!   `patches.rs`. A patch skips the pairs `(p, q)` whose digit in its first row is `0`, which only
+//!   the first patch of a plan may do, for pairs of old witnesses of its cycle. The certificates
+//!   are taken from `patches.json`, which is compiled into the program and holds certificates
+//!   found by hand or by other programs, or else found by `patches::search`: one patch for each
+//!   cycle on the atoms of the algebra, attached to the pair of the cycle, with the demands to
+//!   keep witnessed found by iteration, first of at most three points that skip nothing, then of
+//!   at most eight points that may skip the pairs of witnesses. The search `patches <n> [skip]`
+//!   of the field `search` tries patches of at most `n` points.
+//! * `quads`, after `patches`: a representation on a countable set built one point at a time,
+//!   where a cycle without a witness gets a new point whose atom to an old point depends only on
+//!   the atoms to it from the two ends of the pair, and every four points form an admitted
+//!   quartet. `quartets` lists the admitted quartets of four distinct points up to relabelling
+//!   (strings of the atoms `xy xz yz xw yw zw`), and `rules` the rules, a string `cab` followed
+//!   by the `k * k` atoms for the pairs of atoms from the two ends (see `quads.rs`). They are
+//!   found by `quads::search`, a SAT search with lazily added conditions on the new point and up
+//!   to three old points.
 //! * `subalgebra`: a proof that there is no representation, by a subalgebra with fewer atoms
 //!   that has a certificate of non-representability: `symm`, `nsymm` and `index` give that
 //!   algebra, and `map` lists the atom of it that each atom is below. This is tried before the
@@ -81,11 +150,12 @@
 //!   a copy of the network of the earlier lemma number `e`. The last lemma is the network on a
 //!   single point. The points of each network are numbered so that the edge to witness comes
 //!   first, which shortens the enumeration of the extensions in the Lean checker.
-//! * `chunks`: a refutation by lemmas with networks of six or seven points, for an algebra with
-//!   `"pebbles": 7` or `"pebbles": 8`. It is found by the game of `game.rs`, which keeps the
-//!   networks of seven points as a list of isomorphism classes, and `pebbles.rs` chooses the cycle
-//!   of every lemma so that the refutation is short. The lemmas are checked in chunks by separate
-//!   Lean theorems:
+//! * `chunks`: a refutation by lemmas with networks of six, seven or eight points, for an algebra
+//!   with `"pebbles": 7`, `8` or `9`. It is found by the game of `game.rs`, which keeps the
+//!   networks of seven and eight points as lists of isomorphism classes, and `pebbles.rs` chooses
+//!   the cycle of every lemma so that the refutation is short. The lemmas are checked in chunks by
+//!   separate Lean theorems (a chunk with a lemma on eight points by `Solution/Theory/Chunks9.lean`,
+//!   since the points of its extensions need four bits):
 //!   `sizes` are the numbers of lemmas of the chunks. An entry `[e, u, x0, x1, ...]` of `by` is
 //!   the lemma number `e` of the whole list, which is in an earlier chunk, the number `u` of an
 //!   automorphism of the atoms in `automorphisms`, and the points of the extended network that
@@ -101,9 +171,12 @@
 //! `Solution/Theory/Refinement.lean`, `Solution/Theory/Valuation.lean`,
 //! `Solution/Theory/TreeTable.lean`, `Solution/Theory/NodeTable.lean`,
 //! `Solution/Theory/LevelTable.lean`, `Solution/Theory/CircleTable.lean`,
-//! `Solution/Theory/WeightedTree.lean`,
-//! `Solution/Theory/Extension.lean`, `Solution/Theory/Refutation.lean` and
-//! `Solution/Theory/Chunks.lean`.
+//! `Solution/Theory/ClassOrder.lean`, `Solution/Theory/TwoOrders.lean`,
+//! `Solution/Theory/WeightedTree.lean`, `Solution/Theory/ProductDepthTree.lean`,
+//! `Solution/Theory/TriangleFreeSplit.lean`, `Solution/Theory/MarkedUltrametric.lean`,
+//! `Solution/Theory/Patches.lean`, `Solution/Theory/Quads.lean`,
+//! `Solution/Theory/Extension.lean`, `Solution/Theory/Refutation.lean`,
+//! `Solution/Theory/Chunks.lean` and `Solution/Theory/Chunks9.lean`.
 
 use crate::catalog::{automorphisms, permutations, Algebra, Catalog, Cert, Lemma, Literature, Status};
 use crate::literature::{canonical as canonical_cycles, extensions, subalgebras, Part};
@@ -111,8 +184,10 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 use std::rc::Rc;
 
-fn digits(row: &[usize]) -> String {
-    row.iter().map(|x| x.to_string()).collect()
+/// A row of atoms as a string of digits; atoms from 10 on, which only occur in refinements with
+/// more than ten atoms, are the letters `a`, `b`, ... (digits in base 36).
+pub(crate) fn digits(row: &[usize]) -> String {
+    row.iter().map(|&x| char::from_digit(x as u32, 36).unwrap()).collect()
 }
 
 // -------------------------------------------------------------------------------------------
@@ -428,11 +503,44 @@ fn find_large_table(alg: &Algebra) -> Option<Cert> {
     Some(Cert::Table { group, rows: table.iter().map(|r| digits(r)).collect() })
 }
 
+/// Comer's construction with more cosets than `find_large_table` tries: a colouring of the
+/// integers modulo a prime `p` below `CYCLOTOMIC_MAX` by unions of the cosets of the subgroup of
+/// index `m` of the units, for `m` up to `CYCLOTOMIC_COSETS`, where `m > 12` or `p > 100`, found
+/// with a SAT solver on the cosets (`cayley::orbit_sat`).
+const CYCLOTOMIC_MAX: usize = 200;
+const CYCLOTOMIC_COSETS: usize = 24;
+
+pub(crate) fn find_cyclotomic_sat(alg: &Algebra) -> Option<Cert> {
+    for p in (29..CYCLOTOMIC_MAX).filter(|&p| (2..p).all(|d| p % d != 0)) {
+        let order = |g: usize| {
+            let (mut x, mut e) = (g, 1);
+            while x != 1 {
+                x = x * g % p;
+                e += 1;
+            }
+            e
+        };
+        let g = (2..p).find(|&g| order(g) == p - 1)?;
+        for m in (alg.k - 1..=CYCLOTOMIC_COSETS).filter(|m| (p - 1) % m == 0 && (*m > 12 || p > 100)) {
+            // the subgroup of index `m` is generated by `g^m`
+            let u = (0..m).fold(1, |acc, _| acc * g % p);
+            let auto: Vec<usize> = (0..p).map(|x| x * u % p).collect();
+            let tab = cyclic(p);
+            if let Some(f) = crate::cayley::orbit_sat(alg, &tab, &[auto]) {
+                let table = table_of(&tab, &f);
+                assert!(is_table(alg, &table));
+                return Some(Cert::Table { group: format!("Z{p}"), rows: table.iter().map(|r| digits(r)).collect() });
+            }
+        }
+    }
+    None
+}
+
 // -------------------------------------------------------------------------------------------
 // Local strategies
 
 /// The rows of a local strategy.
-fn strategy_rows(alg: &Algebra) -> Option<Vec<String>> {
+pub(crate) fn strategy_rows(alg: &Algebra) -> Option<Vec<String>> {
     let k = alg.k;
     let mut rows = vec![vec![0; k * k]; k * k * k];
     for c in 0..k {
@@ -489,6 +597,45 @@ fn strategy_rows(alg: &Algebra) -> Option<Vec<String>> {
         }
     }
     Some(rows.iter().map(|r| digits(r)).collect())
+}
+
+/// Whether the rows are a local strategy: the check `CycleCode.checkStrategy` of
+/// `Solution/Theory/Strategy.lean`.
+pub(crate) fn is_strategy(alg: &Algebra, rows: &[String]) -> bool {
+    let k = alg.k;
+    let table: Vec<Vec<usize>> =
+        rows.iter().map(|r| r.chars().map(|c| c.to_digit(36).unwrap() as usize).collect()).collect();
+    if table.len() != k * k * k || table.iter().any(|r| r.len() != k * k) {
+        return false;
+    }
+    let side = |c: usize, a: usize, b: usize, p: usize, q: usize| p > 0 && q > 0 && alg.ok(p, q, c) && (p, q) != (a, b);
+    (0..k).all(|c| {
+        alg.div().all(|a| {
+            alg.div().all(|b| {
+                let row = &table[(c * k + a) * k + b];
+                !alg.ok(a, b, c)
+                    || (0..k).all(|p| {
+                        (0..k).all(|q| {
+                            let s = row[p * k + q];
+                            !side(c, a, b, p, q)
+                                || (s > 0
+                                    && s < k
+                                    && alg.ok(a, s, p)
+                                    && alg.ok(b, alg.conv[q], s)
+                                    && (0..k).all(|p2| {
+                                        (0..k).all(|q2| {
+                                            !side(c, a, b, p2, q2)
+                                                || alg.div().all(|r| {
+                                                    !(alg.ok(p, r, p2) && alg.ok(r, q2, q))
+                                                        || alg.ok(s, r, row[p2 * k + q2])
+                                                })
+                                        })
+                                    }))
+                        })
+                    })
+            })
+        })
+    })
 }
 
 fn find_strategy(alg: &Algebra) -> Option<Cert> {
@@ -589,7 +736,7 @@ fn atom_structure(st: &Structure) -> (Algebra, Vec<String>, Vec<String>, Vec<Str
     (Algebra::new(&symm, &nsymm, &cycles), symm, nsymm, cycles)
 }
 
-fn is_quotient(b: &Algebra, a: &Algebra, pi: &[usize]) -> bool {
+pub(crate) fn is_quotient(b: &Algebra, a: &Algebra, pi: &[usize]) -> bool {
     let rng = 0..b.k;
     pi[0] == 0
         && pi[1..].iter().all(|&x| x != 0)
@@ -1315,12 +1462,476 @@ fn find_circle(alg: &Algebra) -> Option<Cert> {
 }
 
 // -------------------------------------------------------------------------------------------
+// Dense classes of a dense linear order
+
+/// The three positions of a third point `z` of the class `l` with respect to a pair `x < y` of
+/// the classes `i` and `j`: below `x`, between them, above `y`. For each, the class pairs and
+/// whether the atom is the converse of the entry, for `(x, z)` and then for `(z, y)`.
+fn class_shapes(i: usize, j: usize, l: usize) -> [((usize, usize, bool), (usize, usize, bool)); 3] {
+    [((l, i, true), (l, j, false)), ((i, l, false), (l, j, false)), ((i, l, false), (j, l, true))]
+}
+
+/// A matrix of the atoms of a point of one class and a greater point of another, for a dense
+/// linear order divided into dense classes: the conditions of `CycleCode.IsClassOrder` in
+/// `Solution/Theory/ClassOrder.lean`.
+fn is_class_order(alg: &Algebra, t: &Table) -> bool {
+    let (m, k) = (t.len(), alg.k);
+    let at = |(u, v, c): (usize, usize, bool)| if c { alg.conv[t[u][v]] } else { t[u][v] };
+    m > 0
+        && t.iter().all(|row| row.len() == m && row.iter().all(|&c| c != 0 && c < k))
+        && (0..m).all(|i| {
+            (0..m).all(|j| {
+                (0..m).all(|l| class_shapes(i, j, l).iter().all(|&(p, q)| alg.ok(at(p), at(q), t[i][j])))
+            })
+        })
+        && (0..m).all(|i| alg.div().all(|a| (0..m).any(|l| t[i][l] == a || alg.conv[t[l][i]] == a)))
+        && (0..m).all(|i| {
+            (0..m).all(|j| {
+                alg.div().all(|a| {
+                    alg.div().all(|b| {
+                        !alg.ok(a, b, t[i][j])
+                            || (0..m).any(|l| class_shapes(i, j, l).iter().any(|&(p, q)| at(p) == a && at(q) == b))
+                    })
+                })
+            })
+        })
+}
+
+/// A matrix of `m` dense classes, found with a SAT solver. Of the numberings of the classes,
+/// only those are allowed that an exchange of two consecutive classes does not make
+/// lexicographically smaller.
+fn class_matrix(alg: &Algebra, m: usize) -> Option<Table> {
+    use varisat::{ExtendFormula, Lit, Solver};
+    let k = alg.k;
+    let mut count = 0isize;
+    let mut fresh = || {
+        count += 1;
+        Lit::from_dimacs(count)
+    };
+    // `x[i][j][a]`: the entry `(i, j)` is the atom `a`
+    let x: Vec<Vec<Vec<Lit>>> = (0..m).map(|_| (0..m).map(|_| (0..k).map(|_| fresh()).collect()).collect()).collect();
+    let at = |(u, v, c): (usize, usize, bool), a: usize| x[u][v][if c { alg.conv[a] } else { a }];
+    let mut solver = Solver::new();
+    let clause = |lits: &[Lit], solver: &mut Solver| {
+        let mut lits = lits.to_vec();
+        lits.sort();
+        lits.dedup();
+        solver.add_clause(&lits);
+    };
+    for i in 0..m {
+        for j in 0..m {
+            clause(&alg.div().map(|a| x[i][j][a]).collect::<Vec<_>>(), &mut solver);
+            clause(&[!x[i][j][0]], &mut solver);
+            for a in alg.div() {
+                for b in a + 1..k {
+                    clause(&[!x[i][j][a], !x[i][j][b]], &mut solver);
+                }
+            }
+        }
+    }
+    // symmetry breaking: the entries, the diagonal first and then row by row, are
+    // lexicographically at most those after the exchange of two consecutive classes
+    let order: Vec<(usize, usize)> =
+        (0..m).map(|i| (i, i)).chain((0..m).flat_map(|i| (0..m).filter(move |&j| j != i).map(move |j| (i, j)))).collect();
+    for i in 1..m {
+        let swap = |u: usize| if u == i - 1 { i } else if u == i { i - 1 } else { u };
+        // `equal`: the entries before the current position agree with their images
+        let mut equal: Option<Lit> = None;
+        for &(u, v) in &order {
+            let (u2, v2) = (swap(u), swap(v));
+            if (u2, v2) == (u, v) {
+                continue;
+            }
+            let guard: Vec<Lit> = equal.iter().map(|&e| !e).collect();
+            for a in alg.div() {
+                for b in 1..a {
+                    let mut lits = guard.clone();
+                    lits.extend([!x[u][v][a], !x[u2][v2][b]]);
+                    clause(&lits, &mut solver);
+                }
+            }
+            let next = fresh();
+            for a in alg.div() {
+                let mut lits = guard.clone();
+                lits.extend([!x[u][v][a], !x[u2][v2][a], next]);
+                clause(&lits, &mut solver);
+            }
+            equal = Some(next);
+        }
+    }
+    for i in 0..m {
+        for j in 0..m {
+            for l in 0..m {
+                for (p, q) in class_shapes(i, j, l) {
+                    for a in alg.div() {
+                        for b in alg.div() {
+                            for c in alg.div() {
+                                if !alg.ok(a, b, c) {
+                                    clause(&[!at(p, a), !at(q, b), !x[i][j][c]], &mut solver);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for i in 0..m {
+        for a in alg.div() {
+            let lits: Vec<Lit> = (0..m).flat_map(|l| [x[i][l][a], x[l][i][alg.conv[a]]]).collect();
+            clause(&lits, &mut solver);
+        }
+    }
+    // the cycles on a pair, with a third point as a witness
+    for i in 0..m {
+        for j in 0..m {
+            for a in alg.div() {
+                for b in alg.div() {
+                    let cs: Vec<usize> = alg.div().filter(|&c| alg.ok(a, b, c)).collect();
+                    if cs.is_empty() {
+                        continue;
+                    }
+                    let mut witnesses = Vec::new();
+                    for l in 0..m {
+                        for (p, q) in class_shapes(i, j, l) {
+                            let y = fresh();
+                            clause(&[!y, at(p, a)], &mut solver);
+                            clause(&[!y, at(q, b)], &mut solver);
+                            witnesses.push(y);
+                        }
+                    }
+                    for c in cs {
+                        let mut lits = witnesses.clone();
+                        lits.push(!x[i][j][c]);
+                        clause(&lits, &mut solver);
+                    }
+                }
+            }
+        }
+    }
+    if !solver.solve().expect("the SAT solver failed") {
+        return None;
+    }
+    let model: HashSet<Lit> = solver.model().unwrap().into_iter().collect();
+    Some((0..m).map(|i| (0..m).map(|j| alg.div().find(|&a| model.contains(&x[i][j][a])).unwrap()).collect()).collect())
+}
+
+/// A dense linear order divided into at most `most` dense classes. A matrix for `m` classes
+/// gives one for `m + 1`, by a copy of a class, so the largest number is tried first.
+pub fn find_classes(alg: &Algebra, most: usize) -> Option<Cert> {
+    class_matrix(alg, most)?;
+    (1..=most).find_map(|m| find_classes_exactly(alg, m))
+}
+
+/// A dense linear order divided into exactly `m` dense classes.
+pub fn find_classes_exactly(alg: &Algebra, m: usize) -> Option<Cert> {
+    let table = class_matrix(alg, m)?;
+    assert!(is_class_order(alg, &table));
+    Some(Cert::Classes { rows: table.iter().map(|r| digits(r)).collect() })
+}
+
+// -------------------------------------------------------------------------------------------
+// Dense classes of two independent dense orders
+
+/// The largest number of classes of two orders that `certify` tries for every algebra, and the
+/// largest with a matrix invariant under the cyclic group of the classes.
+const ORDERS: (usize, usize) = (5, CYCLIC);
+const CYCLIC: usize = 10;
+
+/// The matrix of two orders: `t[i][j][q]` is the atom of a point of the class `i` and a point of
+/// the class `j` that is greater in the first order, and greater in the second exactly when `q`.
+type OrderTable = Vec<Vec<[usize; 2]>>;
+
+/// Whether three comparisons of three distinct points of a linear order are consistent, as
+/// `Fits` in `Solution/Theory/TwoOrders.lean`: `b` says that the first point is below the
+/// second, `p` that the first is below the third, and `q` that the third is below the second.
+fn fits(b: bool, p: bool, q: bool) -> bool {
+    p != q || p == b
+}
+
+/// The positions of a third point relative to a pair whose comparison in the second order is
+/// `q`: the comparisons `(p1, q1)` in the first order and `(p2, q2)` in the second.
+fn order_positions(q: bool) -> Vec<(bool, bool, bool, bool)> {
+    let bools = [false, true];
+    let mut out = Vec::new();
+    for p1 in bools {
+        for q1 in bools {
+            for p2 in bools {
+                for q2 in bools {
+                    if fits(true, p1, q1) && fits(q, p2, q2) {
+                        out.push((p1, q1, p2, q2));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The entry of a pair of the classes `i` and `j` with the comparisons `p` and `q`, as `twoLab`:
+/// the class pair, the comparison in the second order and whether the atom is the converse.
+fn order_entry(i: usize, j: usize, p: bool, q: bool) -> (usize, usize, bool, bool) {
+    if p { (i, j, q, false) } else { (j, i, !q, true) }
+}
+
+/// A matrix of the atoms of the pairs of points of dense classes of two independent dense
+/// orders: the conditions of `CycleCode.IsTwoOrders` in `Solution/Theory/TwoOrders.lean`.
+fn is_two_orders(alg: &Algebra, t: &OrderTable) -> bool {
+    let (m, k) = (t.len(), alg.k);
+    let lab = |i: usize, j: usize, p: bool, q: bool| {
+        let (u, v, s, c) = order_entry(i, j, p, q);
+        let a = t[u][v][s as usize];
+        if c { alg.conv[a] } else { a }
+    };
+    let bools = [false, true];
+    m > 0
+        && t.iter().all(|row| row.len() == m && row.iter().all(|e| e.iter().all(|&c| c != 0 && c < k)))
+        && (0..m).all(|i| {
+            (0..m).all(|j| {
+                bools.iter().all(|&q| {
+                    let c = t[i][j][q as usize];
+                    (0..m).all(|l| {
+                        order_positions(q).iter().all(|&(p1, q1, p2, q2)| alg.ok(lab(i, l, p1, p2), lab(l, j, q1, q2), c))
+                    }) && alg.div().all(|a| {
+                        alg.div().all(|b| {
+                            !alg.ok(a, b, c)
+                                || (0..m).any(|l| {
+                                    order_positions(q)
+                                        .iter()
+                                        .any(|&(p1, q1, p2, q2)| lab(i, l, p1, p2) == a && lab(l, j, q1, q2) == b)
+                                })
+                        })
+                    })
+                })
+            })
+        })
+        && (0..m).all(|i| {
+            alg.div().all(|a| (0..m).any(|l| bools.iter().any(|&p| bools.iter().any(|&q| lab(i, l, p, q) == a))))
+        })
+}
+
+/// A matrix of `m` dense classes of two orders, found with a SAT solver. Of the numberings of
+/// the classes, only those are allowed that an exchange of two consecutive classes does not make
+/// lexicographically smaller.
+fn orders_matrix(alg: &Algebra, m: usize, group: Option<&[usize]>) -> Option<OrderTable> {
+    use varisat::{ExtendFormula, Lit, Solver};
+    let k = alg.k;
+    let mut count = 0isize;
+    let mut fresh = || {
+        count += 1;
+        Lit::from_dimacs(count)
+    };
+    // `x[i][j][q][a]`: the entry `(i, j, q)` is the atom `a`; with a group, the classes are its
+    // elements, in mixed radix, and the entry depends only on the difference `j - i`
+    let diff = |i: usize, j: usize| -> usize {
+        let group = group.unwrap();
+        let (mut i, mut j, mut d, mut unit) = (i, j, 0, 1);
+        for &n in group.iter().rev() {
+            d += (j % n + n - i % n) % n * unit;
+            unit *= n;
+            i /= n;
+            j /= n;
+        }
+        d
+    };
+    let x: Vec<Vec<Vec<Vec<Lit>>>> = match group {
+        None => (0..m).map(|_| (0..m).map(|_| (0..2).map(|_| (0..k).map(|_| fresh()).collect()).collect()).collect()).collect(),
+        Some(_) => {
+            let base: Vec<Vec<Vec<Lit>>> = (0..m).map(|_| (0..2).map(|_| (0..k).map(|_| fresh()).collect()).collect()).collect();
+            (0..m).map(|i| (0..m).map(|j| base[diff(i, j)].clone()).collect()).collect()
+        }
+    };
+    // the rows whose conditions are encoded: with a group, the others are translates of row `0`
+    let rows: Vec<usize> = if group.is_some() { vec![0] } else { (0..m).collect() };
+    let lab = |i: usize, j: usize, p: bool, q: bool, a: usize| {
+        let (u, v, s, c) = order_entry(i, j, p, q);
+        x[u][v][s as usize][if c { alg.conv[a] } else { a }]
+    };
+    let mut solver = Solver::new();
+    let clause = |lits: &[Lit], solver: &mut Solver| {
+        let mut lits = lits.to_vec();
+        lits.sort();
+        lits.dedup();
+        solver.add_clause(&lits);
+    };
+    for i in 0..m {
+        for j in 0..m {
+            for q in 0..2 {
+                let e = &x[i][j][q];
+                clause(&alg.div().map(|a| e[a]).collect::<Vec<_>>(), &mut solver);
+                clause(&[!e[0]], &mut solver);
+                for a in alg.div() {
+                    for b in a + 1..k {
+                        clause(&[!e[a], !e[b]], &mut solver);
+                    }
+                }
+            }
+        }
+    }
+    // symmetry breaking: the entries, those within a class first and then row by row, are
+    // lexicographically at most those after the exchange of two consecutive classes
+    let order: Vec<(usize, usize)> =
+        (0..m).map(|i| (i, i)).chain((0..m).flat_map(|i| (0..m).filter(move |&j| j != i).map(move |j| (i, j)))).collect();
+    for i in (1..m).filter(|_| group.is_none()) {
+        let swap = |u: usize| if u == i - 1 { i } else if u == i { i - 1 } else { u };
+        let mut equal: Option<Lit> = None;
+        for &(u, v) in &order {
+            let (u2, v2) = (swap(u), swap(v));
+            if (u2, v2) == (u, v) {
+                continue;
+            }
+            for q in 0..2 {
+                let guard: Vec<Lit> = equal.iter().map(|&e| !e).collect();
+                for a in alg.div() {
+                    for b in 1..a {
+                        let mut lits = guard.clone();
+                        lits.extend([!x[u][v][q][a], !x[u2][v2][q][b]]);
+                        clause(&lits, &mut solver);
+                    }
+                }
+                let next = fresh();
+                for a in alg.div() {
+                    let mut lits = guard.clone();
+                    lits.extend([!x[u][v][q][a], !x[u2][v2][q][a], next]);
+                    clause(&lits, &mut solver);
+                }
+                equal = Some(next);
+            }
+        }
+    }
+    let bools = [false, true];
+    for &i in &rows {
+        for j in 0..m {
+            for q in bools {
+                let c_of = |c: usize| x[i][j][q as usize][c];
+                let positions = order_positions(q);
+                for l in 0..m {
+                    for &(p1, q1, p2, q2) in &positions {
+                        for a in alg.div() {
+                            for b in alg.div() {
+                                for c in alg.div() {
+                                    if !alg.ok(a, b, c) {
+                                        clause(&[!lab(i, l, p1, p2, a), !lab(l, j, q1, q2, b), !c_of(c)], &mut solver);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // the cycles on such a pair, with a third point as a witness
+                for a in alg.div() {
+                    for b in alg.div() {
+                        let cs: Vec<usize> = alg.div().filter(|&c| alg.ok(a, b, c)).collect();
+                        if cs.is_empty() {
+                            continue;
+                        }
+                        let mut witnesses = Vec::new();
+                        for l in 0..m {
+                            for &(p1, q1, p2, q2) in &positions {
+                                let y = fresh();
+                                clause(&[!y, lab(i, l, p1, p2, a)], &mut solver);
+                                clause(&[!y, lab(l, j, q1, q2, b)], &mut solver);
+                                witnesses.push(y);
+                            }
+                        }
+                        for c in cs {
+                            let mut lits = witnesses.clone();
+                            lits.push(!c_of(c));
+                            clause(&lits, &mut solver);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for &i in &rows {
+        for a in alg.div() {
+            let mut lits = Vec::new();
+            for l in 0..m {
+                for p in bools {
+                    for q in bools {
+                        lits.push(lab(i, l, p, q, a));
+                    }
+                }
+            }
+            clause(&lits, &mut solver);
+        }
+    }
+    if !solver.solve().expect("the SAT solver failed") {
+        return None;
+    }
+    let model: HashSet<Lit> = solver.model().unwrap().into_iter().collect();
+    let entry = |e: &Vec<Lit>| alg.div().find(|&a| model.contains(&e[a])).unwrap();
+    Some((0..m).map(|i| (0..m).map(|j| [entry(&x[i][j][0]), entry(&x[i][j][1])]).collect()).collect())
+}
+
+/// Dense classes of two independent dense orders, at most `most` of them, and then matrices
+/// with up to `cyclic` classes that are invariant under the translations of the cyclic group
+/// of the classes. A matrix for `m` classes gives one for `m + 1`, by a copy of a class, so the
+/// largest number is tried first.
+pub fn find_orders(alg: &Algebra, most: usize, cyclic: usize) -> Option<Cert> {
+    let plain = orders_matrix(alg, most, None)
+        .and_then(|_| (1..=most).find_map(|m| find_orders_exactly(alg, m, None)));
+    plain.or_else(|| (most + 1..=cyclic).find_map(|m| find_orders_exactly(alg, m, Some(&[m]))))
+}
+
+/// Dense classes of two independent dense orders, exactly `m` of them. With a `group`, a list of
+/// orders of cyclic groups whose product is `m`, only the matrices that are invariant under the
+/// translations of the product group are tried, which is much faster.
+pub fn find_orders_exactly(alg: &Algebra, m: usize, group: Option<&[usize]>) -> Option<Cert> {
+    assert!(group.is_none_or(|g| g.iter().product::<usize>() == m), "the group must have {m} elements");
+    let table = orders_matrix(alg, m, group)?;
+    assert!(is_two_orders(alg, &table));
+    // the row of a class: for each class, the entry for a pair that is greater in the second
+    // order, and then the entry for a pair that is smaller there
+    Some(Cert::Orders { rows: table.iter().map(|r| r.iter().map(|e| format!("{}{}", e[1], e[0])).collect()).collect() })
+}
+
+// -------------------------------------------------------------------------------------------
 // Models of single algebras
 
 /// The models that a Lean file gives for one algebra each: the name of the model, the converses
 /// of the atoms of the algebra and its cycles, as the bits `(a * k + b) * k + c` of a number.
-const MODELS: [(&str, &[usize], u128); 1] =
-    [("weighted-tree", &[0, 2, 1, 4, 3], 22332982735165336346680368478290186305)];
+const MODELS: [(&str, &[usize], u128); 3] = [
+    ("weighted-tree", &[0, 2, 1, 4, 3], 22332982735165336346680368478290186305),
+    ("product-depth-tree", &[0, 1, 2, 4, 3], 22332982735165338644128531081261748289),
+    ("triangle-free-split", &[0, 1, 2, 4, 3], 33218633119214656474495678021019897921),
+];
+
+/// Whether a triangle of roles `(a, b, c)` is allowed in a marked ultrametric space: the role
+/// `2` is the marked half of the hue `1`, and `MarkedUltrametric.Legal` is the same condition.
+fn ultrametric_legal(triangle: bool, wedge: bool, a: usize, b: usize, c: usize) -> bool {
+    if a == 0 || b == 0 || c == 0 {
+        return (a == 0 && b == c) || (b == 0 && a == c) || (c == 0 && a == b);
+    }
+    let fuse = |x: usize| if x == 2 { 1 } else { x };
+    let wedge_ok = |x: usize, y: usize, z: usize| !(x == 2 && y == 2 && ((wedge && z == 4) || (triangle && z == 2)));
+    (fuse(a) == fuse(b) || fuse(a) == fuse(c) || fuse(b) == fuse(c))
+        && wedge_ok(a, b, c)
+        && wedge_ok(a, c, b)
+        && wedge_ok(b, c, a)
+}
+
+/// A marked ultrametric space for an algebra with four symmetric diversity atoms: the first
+/// assignment of roles and flags under which the cycles are the allowed triangles.
+fn find_ultrametric(alg: &Algebra) -> Option<Cert> {
+    if alg.k != 5 || (0..5).any(|a| alg.conv[a] != a) {
+        return None;
+    }
+    for perm in permutations(4) {
+        let roles: Vec<usize> = std::iter::once(0).chain(perm.iter().map(|&r| r + 1)).collect();
+        for (triangle, wedge) in [(true, true), (false, true), (true, false), (false, false)] {
+            let fits = (0..125).all(|i| {
+                let (a, b, c) = (i / 25, i / 5 % 5, i % 5);
+                alg.ok(a, b, c) == ultrametric_legal(triangle, wedge, roles[a], roles[b], roles[c])
+            });
+            if fits {
+                return Some(Cert::Ultrametric { roles, triangle, wedge });
+            }
+        }
+    }
+    None
+}
 
 /// A model of `MODELS` for this algebra.
 fn find_model(alg: &Algebra) -> Option<Cert> {
@@ -1331,6 +1942,22 @@ fn find_model(alg: &Algebra) -> Option<Cert> {
     let mask = alg.triples().iter().fold(0u128, |m, &(a, b, c)| m | 1 << ((a * k + b) * k + c));
     let (name, _, _) = MODELS.iter().find(|(_, conv, cycles)| alg.conv == *conv && mask == *cycles)?;
     Some(Cert::Model { name: name.to_string() })
+}
+
+/// The number of points of the patches of `patches::search`, without and with skipped pairs.
+const PATCH_POINTS: usize = 3;
+const PATCH_SKIP_POINTS: usize = 8;
+
+/// A certificate of patches of `patches.json` for this algebra, or else one found by
+/// `patches::search` with patches of at most `PATCH_POINTS` points that skip nothing, or else of
+/// at most `PATCH_SKIP_POINTS` points that may skip the pairs of witnesses.
+fn find_patches(alg: &Algebra, known: &Known) -> Option<Cert> {
+    known
+        .patches
+        .get(&(alg.conv.clone(), alg.triples()))
+        .cloned()
+        .or_else(|| crate::patches::search(alg, PATCH_POINTS, 12, false, false))
+        .or_else(|| crate::patches::search(alg, PATCH_SKIP_POINTS, 12, true, false))
 }
 
 // -------------------------------------------------------------------------------------------
@@ -1762,7 +2389,7 @@ fn find_lemmas(alg: &Algebra, most: usize) -> Option<Cert> {
 
 /// What a search can refer to.
 #[derive(Default)]
-struct Known {
+pub(crate) struct Known {
     /// The non-representable algebras of the catalog that already have a certificate, by type
     /// and canonical form: the position in the type, and the cycles.
     refuted: HashMap<(usize, usize), HashMap<Cycles, (usize, Cycles)>>,
@@ -1771,6 +2398,9 @@ struct Known {
     /// The association schemes of `schemes.json`, by type and canonical form of their algebra:
     /// the name, the algebra and the table.
     schemes: HashMap<(usize, usize), HashMap<Cycles, (String, Algebra, Table)>>,
+    /// The certificates of patches of `patches.json`, by the converses and the cycles of their
+    /// algebras.
+    patches: crate::patches::Stock,
 }
 
 type Cycles = Vec<(usize, usize, usize)>;
@@ -1903,13 +2533,13 @@ pub fn run(path: &Path, redo: bool, all: bool) {
     if redo {
         for entry in &mut catalog.types {
             for alg in &mut entry.algebras {
-                if all || alg.pebbles.is_none() {
+                if all || (alg.pebbles.is_none() && alg.search.is_none()) {
                     alg.cert = None;
                 }
             }
         }
     }
-    let positive: [(&str, Finder); 12] = [
+    let positive: [(&str, Finder); 18] = [
         ("table", |alg, _, _| find_table(alg)),
         ("strategy", |alg, _, _| find_strategy(alg)),
         ("refinement", |alg, _, _| find_refinement(alg)),
@@ -1921,7 +2551,13 @@ pub fn run(path: &Path, redo: bool, all: bool) {
         ("node", |alg, _, _| find_node(alg)),
         ("level", |alg, _, _| find_level(alg)),
         ("circle", |alg, _, _| find_circle(alg)),
+        ("classes", |alg, _, _| find_classes(alg, 9)),
+        ("orders", |alg, _, _| find_orders(alg, ORDERS.0, ORDERS.1)),
         ("model", |alg, _, _| find_model(alg)),
+        ("ultrametric", |alg, _, _| find_ultrametric(alg)),
+        ("table", |alg, _, _| find_cyclotomic_sat(alg)),
+        ("patches", |alg, known, _| find_patches(alg, known)),
+        ("quads", |alg, _, _| crate::quads::search(alg, crate::slow::QUADS_ROUNDS)),
     ];
     let negative: [(&str, Finder); 3] = [
         ("subalgebra", |alg, known, _| find_subalgebra(alg, known)),
@@ -1950,6 +2586,7 @@ pub fn run(path: &Path, redo: bool, all: bool) {
             refuted: HashMap::new(),
             represented: HashMap::new(),
             schemes: load_schemes(&path.with_file_name("schemes.json")),
+            patches: crate::patches::load(&catalog),
         };
         for entry in &catalog.types {
             let (s, n) = (entry.symm.len(), entry.nsymm.len());
@@ -1967,7 +2604,8 @@ pub fn run(path: &Path, redo: bool, all: bool) {
             }
         }
         // the algebras to search for, in the order of the catalog
-        let mut tasks: Vec<(usize, usize, Algebra, &[(&str, Finder)], usize, usize, usize)> = Vec::new();
+        #[allow(clippy::type_complexity)]
+        let mut tasks: Vec<(usize, usize, Algebra, &[(&str, Finder)], usize, usize, usize, Option<String>)> = Vec::new();
         for (t, entry) in catalog.types.iter().enumerate() {
             if 1 + entry.symm.len() + 2 * entry.nsymm.len() != size {
                 continue;
@@ -1983,7 +2621,8 @@ pub fn run(path: &Path, redo: bool, all: bool) {
                 };
                 let (s, n) = (entry.symm.len(), entry.nsymm.len());
                 let pebbles = alg.pebbles.unwrap_or(6);
-                tasks.push((t, i, Algebra::new(&entry.symm, &entry.nsymm, &alg.cycles), finders, s, n, pebbles));
+                let alg_ = Algebra::new(&entry.symm, &entry.nsymm, &alg.cycles);
+                tasks.push((t, i, alg_, finders, s, n, pebbles, alg.search.clone()));
             }
         }
         // the searches are independent, and their results do not depend on the number of threads;
@@ -2000,13 +2639,20 @@ pub fn run(path: &Path, redo: bool, all: bool) {
                 scope.spawn(|| {
                     loop {
                         let j = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                        let Some((s, n, i, alg, finders, pebbles)) =
-                            tasks.get(j).map(|t| (t.4, t.5, t.1, &t.2, t.3, t.6))
+                        let Some((s, n, i, alg, finders, pebbles, search)) =
+                            tasks.get(j).map(|t| (t.4, t.5, t.1, &t.2, t.3, t.6, &t.7))
                         else {
                             break;
                         };
-                        let mut result = None;
+                        // the search named by the catalog comes first
+                        let mut result = search
+                            .as_ref()
+                            .and_then(|search| crate::slow::find(alg, search, &known))
+                            .map(|cert| (crate::slow::kind(&cert), cert));
                         for (kind, find) in finders {
+                            if result.is_some() {
+                                break;
+                            }
                             let start = std::time::Instant::now();
                             let cert = find(alg, &known, pebbles);
                             if times {

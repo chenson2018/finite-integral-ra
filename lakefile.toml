@@ -14,13 +14,17 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib"
-rev = "chenson2018/int-elab"
+rev = "05d2871d4f49bf3cfc5b0a85f9846175311c3f44"
 
 [[lean_lib]]
 name = "Catalog"
 
 [[lean_lib]]
 name = "Challenge"
+
+[[lean_lib]]
+name = "Challenges"
+globs = ["Challenges.+"]
 
 [[lean_lib]]
 name = "Solution"

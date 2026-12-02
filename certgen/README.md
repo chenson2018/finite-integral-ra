@@ -14,6 +14,14 @@ target/release/certgen enumerate [catalog.json]           # compute the types li
 target/release/certgen literature [catalog.json] [literature.json]  # record what the literature says
 target/release/certgen status [catalog.json]              # print the table of progress on representability
 target/release/certgen pebbles <pebbles> [catalog.json]   # play the game on the algebras without a certificate
+target/release/certgen refine <s> <n> <index> <split> [--seconds T] [--out file] [catalog.json]
+                                                          # search for a refinement of a given split
+target/release/certgen refine-sweep <list> <dmin> <dmax> <seconds> <log> <certs.json> [catalog.json]
+                                                          # the same for a list of algebras and all splits
+target/release/certgen refine-splits <s> <n> <index> <atoms> [catalog.json]  # the splits that the sweep tries
+target/release/certgen refine-brute <s> <n> <index> <split> [catalog.json]   # decide a small split by enumeration
+target/release/certgen refine-lean <certs.json> <position> <out.lean> [catalog.json]
+                                                          # scratch Lean file of a certificate of the sweep
 ```
 
 `<s>` is the number of symmetric diversity atoms, `<n>` the number of pairs of nonsymmetric atoms,
@@ -221,11 +229,14 @@ recorded as open.
 as `index`. For the algebras that a source gives both by their number in the book and by their
 cycles, the two agree.
 
-* `certgen catalog <repo-root>` writes two things. The library `Catalog` holds only definitions:
+* `certgen catalog <repo-root>` generates the catalog, its proofs, and its representability challenges.
+  The library `Catalog` holds only definitions:
   one file per algebra, `Catalog/Atoms<k>/S<s>N<n>/RA<iiii>.lean`, with the atom structure and its
   `LawfulAtomStructure` instance, and for each type and each number of atoms a module that
   collects the algebras and lists their isomorphism classes as `cls` (`Catalog/Atoms<k>/S<s>N<n>.lean`
-  and `Catalog/Atoms<k>.lean`). `Challenge.lean` imports this library and nothing from `Solution`.
+  and `Catalog/Atoms<k>.lean`). Each certified algebra has a corresponding theorem statement under
+  `Challenges/Catalog/` and a Comparator config at the same relative path under
+  `comparator_configs/Catalog/` with a `.json` extension.
   The proofs go under `Solution/Catalog/`. For each algebra, a file with the same path as its
   definition computes the mask of its cycles (`mask_ra<i>`) and, when the algebra has a
   certificate, proves `representable_ra<i>` or `not_representable_ra<i>`. `Symm<s>Nsymm<n>.lean`
@@ -245,10 +256,19 @@ cycles, the two agree.
   a finite representation on an abelian group of order 25 to 48 or on the integers modulo a
   prime below 100 by Comer's construction, an association scheme of `schemes.json`, a tree of
   tables with at most 10 digits, a tree of tables on its nodes with at most 8 digits, a tree
-  of tables with levels with at most 5 digits, a tree of circles with at most 12 sectors, and
+  of tables with levels with at most 5 digits, a tree of circles with at most 12 sectors, a
+  dense linear order divided into at most 9 dense classes, two independent dense orders
+  divided into at most 5 dense classes, and
   a model that a Lean file gives for the one
-  algebra (only `Solution/Theory/WeightedTree.lean` for $32_{83}$). For
-  non-representability it tries a subalgebra with fewer atoms that has a certificate of
+  algebra (`Solution/Theory/WeightedTree.lean` for $32_{83}$, `ProductDepthTree.lean` for
+  $231_{1316}$ and `TriangleFreeSplit.lean` for $443_{1316}$), a marked ultrametric space for
+  an algebra with four symmetric diversity atoms, and last Comer's construction
+  with more cosets, on the integers modulo a prime below 200 with at most 24 cosets, in the cases
+  that the earlier search of tables leaves out (more than 12 cosets or a prime above 100), found
+  with a SAT solver on the cosets (`src/cayley.rs`), then patches (`src/patches.rs`): a
+  certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
+  keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
+  For non-representability it tries a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
@@ -272,7 +292,9 @@ cycles, the two agree.
   new lemmas, and one lemma for the four images of a network under the automorphisms of the
   atoms (the exchange of `a` and `b`, and of `r` and its converse), it has 10,013. The game takes
   about seven minutes on six threads and less than 1 GiB, and the choice of the cycles three
-  minutes. Such a refutation is a certificate `chunks`: the lemmas are cut into chunks of at
+  minutes. Such a refutation is a certificate `chunks`, which is kept in a file of its own,
+  `certgen/catalog.chunks/S<s>N<n>/<index>.json`, named by the field `chunks` of the algebra in
+  `catalog.json`, because these certificates are most of the data: the lemmas are cut into chunks of at
   most 128, by the round of the game and the number of points, and
   `Solution/Theory/Chunks.lean` checks every chunk in a theorem of its own, which assumes the
   lemmas of earlier chunks that it uses. The 91 chunks of $1311_{1316}$ are the modules
@@ -281,13 +303,58 @@ cycles, the two agree.
   and number of points do not depend on each other and are checked in parallel. The checker
   is written for the kernel, as its file explains: with the list functions of the library the
   same refutation takes three times as long.
+  With `"pebbles": 9` the game is first played with 8 pebbles to its fixed point, and then with a
+  second sparse level: the isomorphism classes of the networks of eight points all of whose
+  subnetworks of seven points survive it, listed once each by keeping an extension of a class
+  of seven points only when the new point can come last in a canonical order. Lemmas on eight
+  points have extensions of nine points, whose points need four bits: a chunk with such a lemma
+  is checked by `Solution/Theory/Chunks9.lean`, which is `Chunks.lean` with copies in base 16 and
+  uses the same notion of a dead network, so that both kinds of chunks use each other's lemmas.
+  `certgen game <s> <n> <index> <pebbles> [--out certificate.json]` plays the game on one
+  algebra, and `certgen gametest` compares the game with a slow implementation
+  (`src/slowgame.rs`) on random sets of cycles. The level of eight points is small only for the
+  algebras whose game with 8 pebbles is fast: about 2 to 3 million classes for those that take
+  a few minutes, 167 million for $380_{3013}$ of type ⟨1, 4, 0⟩, and more for the rest.
+  An algebra with a field `"search"` in `catalog.json` is first searched by the search that the
+  field names, one that takes too long to be tried on every algebra (`src/slow.rs`); as with
+  `pebbles`, `--redo` keeps its certificate and `--redo-all` searches for it again, with the same
+  result. With `"refine <split>"` the search is for a refinement with a local strategy of that
+  shape: the split gives, for each symmetric diversity atom and each pair of nonsymmetric atoms,
+  how many symmetric atoms and how many pairs of nonsymmetric atoms of the refinement lie below
+  it, as `s.n` (a symmetric atom can be refined by a pair `x`, `x~`). The cycles of the
+  refinement are found by `src/refine.rs` with a SAT solver: a candidate set of cycles that maps
+  onto the cycles of the algebra is proposed, the row of the strategy of every defect is solved
+  exactly, and the conditions on the sides of a row that has no solution are added to the
+  problem, until a refinement with a strategy is found or the problem is unsatisfiable, which
+  proves that the split has none. Words `key=value` after the split set options of the search
+  (`maxcores=1` makes the main problem smaller, which is faster on some slow searches). `certgen
+  refine-sweep` runs the search on a list of algebras for every split with a given number of
+  atoms, up to the automorphisms, each in a process with a time limit: this is how the algebras
+  with the field were found. `certgen refine-brute` decides a small split by enumerating every
+  cycle set, independently of the SAT encoding, to validate it. A sweep of this kind found, for
+  many of the algebras that are still unproved, that no split into at most eight diversity atoms
+  has a refinement with a local strategy; this is a result of the SAT solver, which is not checked
+  in Lean. With `"cayley <group>"` the search
+  is for a colouring of a group of the list of `src/cayley.rs` (abelian, metacyclic and dicyclic
+  groups, products, and some others), with `"orbit Z<n> <u>[,<v>]"` for a colouring of the
+  integers modulo `n` that is constant on the orbits of multiplication by the units `u` and `v`,
+  and with `"orbit GF<q> <index>"` for a colouring of the field of order `q` by unions of cosets
+  of the subgroup of that index of its units, all with a SAT solver; the last two generalize
+  Comer's construction to composite moduli and prime powers. The searches `classes` and `orders`
+  are described below.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
-  described in `src/certify.rs`, and the Lean checkers are `Solution/Theory/FiniteRep.lean`,
-  `Strategy.lean`, `Refinement.lean`, `Valuation.lean`, `Extension.lean`, `TreeTable.lean`,
-  `NodeTable.lean`, `LevelTable.lean`, `CircleTable.lean`, `WeightedTree.lean`,
-  `Refutation.lean` and `Chunks.lean`. In a tree of tables the points are
+  described in `src/certify.rs`, and the Lean checkers are `Solution/Theory/FastTable.lean`,
+  `FastRefinement.lean` (for local strategies and refinements), `Valuation.lean`,
+  `Extension.lean`, `TreeTable.lean`, `NodeTable.lean`, `LevelTable.lean`, `CircleTable.lean`,
+  `ClassOrder.lean`, `TwoOrders.lean`, `WeightedTree.lean`, `ProductDepthTree.lean`,
+  `TriangleFreeSplit.lean`, `MarkedUltrametric.lean`, `Refutation.lean` and `Chunks.lean`. The
+  theorems of the first two
+  have the conclusions of those of `FiniteRep.lean`, `Strategy.lean` and `Refinement.lean`, whose
+  checks are written for readability and which the generated files no longer use (see
+  [Design notes for kernel reduction](#design-notes-for-kernel-reduction)). In a tree of tables
+  the points are
   the branches of a tree, as sequences of digits with finite support, and a finite table gives
   the atom of two branches from their digits where they part. In a tree of tables on its nodes
   the points are the nodes of a tree with levels in the rational numbers, and the table has one
@@ -298,7 +365,88 @@ cycles, the two agree.
   The three kinds of tables are found with a SAT solver (the crate `varisat`). A tree of circles
   is a tree of tables with infinitely many digits, the points `q * √2` of the circle of the real
   numbers modulo 1 for the rational numbers `q`, where the atom of two digits is given by the
-  sector of their clockwise distance.
+  sector of their clockwise distance. In a dense linear order divided into dense classes the
+  points are the numbers `q + i * √2` for the rational numbers `q` and the classes `i`, and a
+  matrix gives the atom of a point and a greater point from their classes; the witnesses of a
+  cycle lie below, between or above the two points, so the conditions are finite. A matrix for
+  some number of classes gives one for more, by a copy of a class, so the SAT solver first tries
+  the largest number and stops there when it has no solution, which is the usual case. With two
+  independent dense orders the points are the pairs of rational numbers `(a, b)` at
+  `(a + b * √2, a - b * √2)`, in the class given by the 2-adic valuation of `b`, and the atom of a
+  pair also depends on its comparison in the second order. Up to 5 classes all matrices are
+  tried, and up to 10 those that are invariant under the cyclic group of the classes, which are
+  much faster to search and represent most of the algebras found this way. The kernel checks
+  such a matrix by comparing, for each entry, the set of pairs of atoms of the triangles on it
+  with the set of pairs with a cycle on it, both as numbers. More classes of either kind are
+  tried only for the algebras with a field `search` (`classes <n>`, or `orders <n>` with an
+  optional group such as `14` or `3x6`, for exactly `n` classes).
+  Three models are proved in Lean for one algebra each, and `certgen` only recognizes the
+  algebra by its cycles. The weighted tree of $32_{83}$ is described below. The tree with
+  products of depths of $231_{1316}$ has the points of the same tree, the order of the tree as
+  the atom `r`, and `a` or `b` for two unrelated nodes according as the product of their depths
+  below the place where they part is larger or smaller than a cut, a positive real number that is
+  no such product. The triangle-free split of $443_{1316}$ starts from the valuation
+  representation of $17_{37}$, the algebra with `a` and `b` merged, and builds a representation
+  on the natural numbers one point at a time: each new point is a witness of a cycle on two
+  earlier points that differs from all earlier points at a digit far beyond their first
+  differences with it, and only its edges to these two points may be labelled `b`. Every triple
+  with `b` in place of `a` is a cycle of $443_{1316}$ except `bbb`, and a triangle of `b` would
+  have been the cycle `bbb` on an edge labelled `b`.
+  A marked ultrametric space (`Solution/Theory/MarkedUltrametric.lean`) gives roles to the four
+  symmetric atoms: two halves of one hue, of which one is *marked*, and two more hues. The cycles
+  are the triangles whose hues are not all different, except, among the triangles with two
+  marked edges, those whose third edge is marked or of a given hue, according to two flags. The
+  points are those of a finite ultrametric space, in which the hue of a pair is a function of its
+  distance, grown one witness at a time: a witness of two atoms of the same hue is placed beyond
+  all distances, and one of two hues just below the distance of the pair, so that the new
+  distance is painted with the hue of the first edge; only the two edges of the witness to the
+  pair may be marked. This proves $380_{3013}$ and $382_{3013}$, which have no finite
+  representation by an argument of Gallai's kind (in a finite complete graph without a triangle of
+  three colours, the three colours cannot all span connected graphs), and it applies to two more
+  algebras that have local strategies.
+  A certificate of patches (`Solution/Theory/Patches.lean`) also builds a representation on the
+  natural numbers one step at a time. Its networks are labelled by *fine atoms*, an atom
+  structure that need only be lawful, with a map onto the atoms of the algebra, and they keep
+  some demands witnessed at all times: every pair with a given fine atom has a witness of a given
+  pair of atoms. A step attaches a *patch* of a few new points to a pair of old points with a
+  given fine atom; the fine atom from a new point to an old point depends only on the fine atoms
+  from the two ends of the pair to the old point, as in a local strategy, and that every network
+  stays a network is a finite check on the patch, which looks at two old points at a time and may
+  use the witnesses that the network keeps. To witness a cycle on a pair, a *plan* attaches
+  patches one after the other to pairs of a *frame* that starts with the pair and a third point,
+  until a point of the frame is a witness; the frame is a finite table, so each plan is checked
+  once for all networks. The certificates of $764_{1316}$, $772_{1316}$, $1166_{1316}$ and
+  $1176_{1316}$, with up to eight fine atoms and plans of up to three patches, come from
+  constructions by hand (trees of three-point lines with a cyclic order on each line, and
+  oriented pentagons of a triangle-free graph) and are stored in `patches.json`, as are those
+  of another agent for the oriented `d`-triangles of $2702_{3013}$, $2819_{3013}$, $2821_{3013}$
+  and $2969_{3013}$ (with seven fine atoms), the triangle-free `b`-graph of $1690_{3013}$ and
+  the `b`-triangles of $1692_{3013}$ (with seventeen), and the two joined eight-point lines of
+  $1872_{3013}$, found by another agent's search with patches of up to thirteen points. The
+  *witness bundles* of $1120_{3013}$, $1124_{3013}$, $1216_{3013}$, $1694_{3013}$,
+  $1696_{3013}$, $1698_{3013}$ and $1886_{3013}$ are found again by the search `factor-cycles` of
+  their field `search` (`src/factor_cycles.rs`), from circular pieces of up to ten points. A
+  bundle for a cycle `(a, b)` is a patch that *skips* the pairs of the old points that would
+  witness `(a, b)`: it says nothing about such a point and is used only when there is none. For
+  the other algebras `certify` searches for patches on the atoms of the algebra, attached to the
+  pair of the cycle, with a SAT problem for each atom of the pair; the demands to keep witnessed
+  start empty and grow by those that have no patch, until none is missing or a demand on the
+  identity would have to be kept. With at most three points and no skipped pairs this finds
+  $1472_{3013}$, $1476_{3013}$ and $1528_{3013}$ (and $764$, $772$ and $1166$ of 1316 again);
+  with at most eight points that may skip the pairs of witnesses it finds $1868_{3013}$ (and
+  five of the bundles again).
+  A certificate of quads (`Solution/Theory/Quads.lean`) also adds one point at a time, but only
+  for cycles that have no witness yet, so a rule need not say anything about an old point with
+  the atoms of a witness, and its networks keep a class of *admitted quartets*: every four points
+  form one of them. The atom from the new point to an old point is a function of the atoms from
+  the two ends of the pair to it, as in a local strategy, and whether a rule keeps the admitted
+  quartets is a finite check on the new point and three old points together with the two ends;
+  the kernel checks it for all labels among the three old points at once, as one comparison of
+  numbers with a field for each third old point. The search, by another agent, chooses the
+  admitted quartets and the rules with a SAT solver and adds the conditions on up to three old
+  points that a solution violates as clauses. It finds $736_{1316}$ (113 of the 118 quartets of
+  four distinct points whose triangles are cycles, and 57 rules), and nothing for the other
+  algebras that were unproved; most of them fail already with three old points.
 
 These commands are deterministic, and `scripts/check-regen.sh` verifies that they reproduce the
 committed `catalog.json` and Lean files (`scripts/check-regen.sh --catalog` runs only this check,
@@ -306,27 +454,37 @@ and `--counts` only the check of the count certificates).
 
 ## Progress on representability
 
-The table counts the algebras of each type by what the literature says and by whether the
-catalog has a Lean proof. *Settled* means that `literature` is `"representable"` or
-`"non-representable"`, *open* that a source says that the question is unresolved, and *not-found*
-that no statement was found. *Proved* means that `Solution/Catalog/` has a theorem
-`representable_ra<i>` or `not_representable_ra<i>` for the algebra, generated from a certificate
-in `catalog.json`. The table is printed by `certgen status`, and `scripts/check-regen.sh` checks
-that it is up to date.
+The table counts the algebras of each type that have a Lean proof and those that do not, and
+the list below it names the algebras that do not. *Proved* means that `Solution/Catalog/` has a
+theorem `representable_ra<i>` or `not_representable_ra<i>` for the algebra, generated from a
+certificate in `catalog.json`. The table and the list are printed by `certgen status`, and
+`scripts/check-regen.sh` checks that they are up to date.
+
+[`PROVING-RUN.md`](PROVING-RUN.md) records the session of 30 November and 1 December 2026 in
+which most of the algebras with five atoms were settled: the agents and what they proved, the
+build times, and what is known about the algebras in the list below, in particular $79_{83}$.
 
 <!-- status:begin -->
-| Type | Algebras | settled, proved | settled, unproved | open, proved | open, unproved | not-found, proved | not-found, unproved |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| ⟨1, 0, 0⟩ | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 1, 0⟩ | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 0, 1⟩ | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 2, 0⟩ | 7 | 7 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 1, 1⟩ | 37 | 37 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 3, 0⟩ | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
-| ⟨1, 0, 2⟩ | 83 | 68 | 0 | 14 | 1 | 0 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1073 | 0 | 0 | 1 | 179 | 63 |
-| ⟨1, 4, 0⟩ | 3013 | 2636 | 0 | 1 | 0 | 276 | 100 |
-| **All** | **4527** | **3892** | **0** | **15** | **2** | **455** | **163** |
+| Type | Algebras | Proved | Unproved |
+|---|---:|---:|---:|
+| ⟨1, 0, 0⟩ | 1 | 1 | 0 |
+| ⟨1, 1, 0⟩ | 2 | 2 | 0 |
+| ⟨1, 0, 1⟩ | 3 | 3 | 0 |
+| ⟨1, 2, 0⟩ | 7 | 7 | 0 |
+| ⟨1, 1, 1⟩ | 37 | 37 | 0 |
+| ⟨1, 3, 0⟩ | 65 | 65 | 0 |
+| ⟨1, 0, 2⟩ | 83 | 82 | 1 |
+| ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
+| ⟨1, 4, 0⟩ | 3013 | 2985 | 28 |
+| **All** | **4527** | **4472** | **55** |
+
+The algebras without a proof, by their numbers in their types:
+
+* ⟨1, 0, 2⟩, 1 of 83: 79.
+* ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
+  1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
+* ⟨1, 4, 0⟩, 28 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1891, 1893, 1895, 2747, 2752, 2777,
+  2781, 2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2963, 2965, 2967, 2990, 2997, 3003.
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was
@@ -336,15 +494,13 @@ points, with a SAT solver. The proof here is different: a refutation by lemmas w
 at most seven points, so that no step of it looks at more than eight points. No refutation
 with networks of at most six points exists.
 
-Of the 635 five-atom algebras that the recorded literature does not settle, 470 are proved here:
-248 are representable and 222 are not. Of the 222, 67 have a refutation with networks of six
-points and no shorter one, and 11 have one with networks of seven points. The other 165 are one
-algebra of type ⟨1, 0, 2⟩, namely $79_{83}$, 64 of type ⟨1, 2, 1⟩ and 100 of type ⟨1, 4, 0⟩.
-None of them has a refutation with networks of at most six points, and none of the
-certificates of representability is found for them. $79_{83}$, whose only forbidden triangles
-are the transitive triangle of `r` and the cyclic triangle of `s`, has no refutation with
-networks of seven points either. For comparison, the slide of Jipsen cited above counts
-15, 235 and 485 algebras of these types as unknown.
+The recorded literature does not settle 635 of the algebras with five atoms. All of them
+except those in the list above are proved here to be representable or to be not representable.
+None of the algebras in the list has a refutation with networks of at most six points, and none
+of the certificates of representability is found for it. $79_{83}$, whose only forbidden
+triangles are the transitive triangle of `r` and the cyclic triangle of `s`, has no refutation
+with networks of seven points either. For comparison, the slide of Jipsen cited above counts
+15, 235 and 485 algebras of the types ⟨1, 0, 2⟩, ⟨1, 2, 1⟩ and ⟨1, 4, 0⟩ as unknown.
 
 ### Possibly new results
 
@@ -362,6 +518,27 @@ literature was not exhaustive, so each of them may be known.
   Alm, Andrews and Levet (arXiv:1905.11914v7), who show that it has no representation by Comer's
   method over a prime field and ask, as Problem 8.6, whether it is representable by another
   method.
+* $1308_{1316}$ is representable (`RACatalog.S2N1.representable_ra1308`, by a refinement with a
+  local strategy of the split `0.1,0.1,0.2`, which gives a representation on a countable set).
+  Its only forbidden diversity triangles are those of `a`, those of `b` and the cyclic triangle of
+  `r`. Alm (*Monk algebras and representability*, arXiv:2501.07332; Algebra Universalis, 2026,
+  doi:10.1007/s00012-026-00927-w) discusses two algebras of Problem 1 of Kramer and Maddux and
+  settles one of them. Both are now decided in Lean here: $1311_{1316}$, whose forbidden
+  diversity triangles are those of `a`, those of `b` and the transitive triangle of `r`,
+  negatively, as Alm proved (`RACatalog.S2N1.not_representable_ra1311`), and $1308_{1316}$
+  positively, which was open. Which of the two is Problem 1.1 and which is Problem 1.3 was not
+  checked against the paper of Kramer and Maddux: the arXiv version v1 of Alm's paper has
+  $1308_{1316}$ as Problem 1.3 and $1311_{1316}$ as Problem 1.1. The
+  refinement has eight diversity atoms: `a` and `b` are each refined by a pair of nonsymmetric
+  atoms, and `r` by two pairs. The work that found it describes the representation by hand as
+  follows (this description is not checked here): every point has a part in Z3, each part is
+  linearly ordered with `r` from a point to a greater one, an edge from the part `i` to the part
+  `i + 1` is labelled `a`, `b` or `r` in that direction, and no triangle with one point in each
+  part has three equal labels. Unlike for $1311_{1316}$, no Ramsey bound applies: every set of
+  points in a linear order with `r` from each point to the greater ones is a network, of any
+  size. Whether $1308_{1316}$ has a finite representation is not known; the same work reports,
+  by counting arguments, SAT and integer certificates partly checked in a scratch Lean file
+  outside this repository, that a finite representation would have at least 28 points.
 * $45_{83}$, $56_{83}$, $59_{83}$ and $63_{83}$ are representable
   (`RACatalog.S0N2.representable_ra45` and so on, by valuation colourings with the bases 3, 15, 5
   and 13, on a countable set), and $40_{83}$, $65_{83}$ and $69_{83}$ are not representable
@@ -384,9 +561,41 @@ literature was not exhaustive, so each of them may be known.
   two nodes part are weighted by powers of two, with infinitely many children of every node
   (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
   the search finds no table with finitely many digits.
-* The 377 algebras of the columns *not-found, proved* of the table: 137 of type ⟨1, 2, 1⟩ and 240
-  of type ⟨1, 4, 0⟩, of which 236 are representable and 141 are not. No statement about them was
-  found.
+* The algebras of the columns *not-found, proved* of the table, of which 292 are representable
+  and 225 are not. No statement about them was found. Most have a local strategy (219) or a
+  refutation by lemmas with networks of at most five points (124), as a tree of steps (17), or in
+  chunks with networks of six or seven points (84), and a few have a valuation colouring, a finite
+  table or a refinement of the fixed family that `certify` tries. The following were left
+  unproved by a first pass of `certify` and found later, with the searches and kinds of
+  certificates added for them and with the game with 8 pebbles:
+  * 40 refinements with a local strategy found by the search `refine`, with 6 to 9 diversity
+    atoms, such as `RACatalog.S4N0.representable_ra2054` (split `0.1,0.1,0.1,0.1`) and
+    `representable_ra2926` (split `2.0,1.1,2.0,2.0`);
+  * finite tables: $193_{1316}$ on the group S3 x Z5 of order 30 (`cayley Z3:2Z10`), $295_{3013}$
+    on Z50 (`orbit Z50 49`), $3006_{3013}$, $3000_{3013}$ and $1700_{3013}$ by Comer's
+    construction with 13, 15 and 15 cosets over Z53, Z61 and Z181
+    (`RACatalog.S4N0.representable_ra1700`), $1658_{3013}$ on 45 points, whose atoms are,
+    according to the work that found the table, the distances in the line graph of Tutte's
+    8-cage, and $2706_{3013}$ on Z156, coloured by orbits of a subgroup of the units
+    (`factor-polar`);
+  * dense linear orders divided into 6, 8 and 11 classes for $275_{3013}$, $301_{3013}$ and
+    $304_{3013}$ (`RACatalog.S4N0.representable_ra275` and so on), and two independent dense
+    orders for $1181_{1316}$, $1236_{1316}$, $2908_{3013}$, $2992_{3013}$ and $2993_{3013}$, with
+    9, 4, 5, 14 and 10 classes (`RACatalog.S2N1.representable_ra1181` and so on);
+  * the models of $231_{1316}$ and $443_{1316}$ (`RACatalog.S2N1.representable_ra231` and
+    `representable_ra443`);
+  * patches for $764_{1316}$, $772_{1316}$, $1166_{1316}$, $1176_{1316}$, the witness bundles
+    of $1120_{3013}$, $1124_{3013}$, $1216_{3013}$, $1694_{3013}$, $1696_{3013}$, $1698_{3013}$
+    and $1886_{3013}$, and $1690_{3013}$, $1692_{3013}$, $1872_{3013}$, $2702_{3013}$,
+    $2819_{3013}$, $2821_{3013}$ and $2969_{3013}$ (from `patches.json`), and for $1472_{3013}$,
+    $1476_{3013}$,
+    $1528_{3013}$ and $1868_{3013}$ (by the search of patches;
+    `RACatalog.S4N0.representable_ra1472` and so on);
+  * rules that keep a class of four-point networks for $736_{1316}$
+    (`RACatalog.S2N1.representable_ra736`);
+  * refutations with networks of seven points, by the game with 8 pebbles, of $1158_{1316}$ and
+    of $671_{3013}$, $1875_{3013}$, $1889_{3013}$, $2627_{3013}$ and $2739_{3013}$
+    (`RACatalog.S2N1.not_representable_ra1158` and so on).
 
 ### The open algebras of type ⟨1, 0, 2⟩, one by one
 
@@ -496,6 +705,40 @@ general theorem of `Solution/Theory/` turns a certificate into a proof by `decid
   In a 12-job sample, a (6,0) segment with 160-leaf theorems and shared columns used about
   4 GiB at peak.
   The shared (6,0) definitions module used about 11 GiB while building.
+* The same principles make the catalog's certificates of local strategies, refinements and finite
+  tables cheap to check. The checks of `Strategy.lean`, `Refinement.lean` and `FiniteRep.lean`
+  are written for readability: they loop over triples of points or over the sides of a strategy
+  with type-class operations, read the strategy by shifting one number with `k^5` digits, and
+  build the atom structure of a refinement and check its associativity. `FastRefinement.lean`
+  takes a refinement as a code (the number of atoms, the converses and the mask of the cycles)
+  that need only be lawful, not associative; it checks the strategy in one theorem for each label
+  of an edge, so that the kernel drops its cache between them, and for each row and side of the
+  strategy it checks the conditions on all other sides and all atoms by one comparison of numbers
+  with a 16-bit field for each side, two of which depend only on the side's label and are shared
+  between the rows. `FastTable.lean` takes a table as one bit matrix for each diversity atom and
+  checks, for each point `x` and atom `a`, by a handful of operations on long numbers, that for
+  every atom `b` and point `y` some point `z` has `a` from `x` and `b˘` from `y` exactly when
+  `(a, b, c)` is a cycle for the atom `c` from `x` to `y`. A table whose cost `k^2 * N^3` exceeds a
+  budget is checked in ranges of rows, each in a theorem of its own. Measured with `lake env
+  lean` on single files, on a loaded machine where a file that only imports the theory takes
+  about 3.7 s and 1 GB: the refinement of $2054_{3013}$ with 9 atoms took 229 s and 17.7 GB
+  before and 9.2 s and 1.2 GB after, a local strategy of $1098_{3013}$ 10.2 s and 1.7 GB before
+  and 5.5 s and 1.1 GB after, the 73-point table of $2961_{3013}$ 450 s and 17.6 GB before and
+  4.4 s and 1.1 GB after, and the 181-point table of $1700_{3013}$, which did not finish before
+  (in 195 s and 23 GB), 4.9 s and 1.2 GB after. Below about 40 points a table is at the cost of
+  the imports.
+* `Patches.lean` checks each patch in a theorem of its own, the plans in batches of 16, each a
+  theorem, and the cover of all cycles by the keys of the plans (one number with a bit for each
+  key) in one more. In the check of a patch, the condition on two old points with the pairs
+  `(p, q)` and `(u, v)` and every label `h` between them is one comparison of two numbers with a
+  field of `m` bits for each `(u, v)` (`Tile.between` and `Tile.allowed`), and so is the
+  condition on an old witness; the rows are read from numbers built once (`Data.pack`), and
+  labels computed on the way are made literals (`FastRef.force`) so that the kernel's cache
+  recognises them. Before this, the condition on two old points was a loop over `(u, v, h)` and
+  the plans were one theorem, which cost 508 s and 5.9 GB for $1690_{3013}$ (17 fine atoms, 196
+  plans) and over 50 minutes and 13 GB for $1692_{3013}$ (a single patch of seven points took
+  367 s and 13.4 GB); now they take 79 s and 1.5 GB, and 252 s and 2.1 GB for 47 theorems, each
+  below about 15 s, and the other patch certificates 7 to 47 s and at most 1.3 GB per file.
 
 ## Status
 

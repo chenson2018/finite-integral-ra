@@ -8,9 +8,10 @@ module
 
 public import Catalog.Atoms5.S4N0.RA0275
 public import Solution.Theory.Distinct
+public import Solution.Theory.ClassOrder
 
 /-!
-# The integral relation algebra $275_{3013}$
+# The integral relation algebra $275_{3013}$ is representable
 -/
 
 @[expose] public section
@@ -26,5 +27,18 @@ theorem mask_ra275 :
       [31, 62, 93, 124, 37, 56, 43, 81, 49, 106, 68, 87, 74, 112, 99, 118, 38, 39, 44, 69]
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra275)⟩⟧ 0x9818d0824c6418dbf10c6f745041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+/-- The algebra $275_{3013}$ is representable: the matrix gives a representation on a dense linear
+order divided into dense classes, where the atom of a point and a greater point is the entry of the
+matrix at their classes. -/
+theorem representable_ra275 : Representable (ComplexAlgebra ra275) :=
+  IntegralAtom.representable_of_classOrder
+    [[3, 1, 1, 2, 2, 4],
+     [2, 3, 4, 1, 1, 2],
+     [2, 4, 3, 1, 1, 2],
+     [1, 2, 2, 3, 4, 1],
+     [1, 2, 2, 4, 3, 1],
+     [4, 1, 1, 2, 2, 3]]
+    (by decide +kernel)
 
 end RACatalog.S4N0
