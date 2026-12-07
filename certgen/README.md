@@ -404,8 +404,8 @@ cycles, the two agree.
   representation by an argument of Gallai's kind (in a finite complete graph without a triangle of
   three colours, the three colours cannot all span connected graphs), and it applies to two more
   algebras that have local strategies.
-  A certificate of patches (`Solution/Theory/Patches.lean`) also builds a representation on the
-  natural numbers one step at a time. Its networks are labelled by *fine atoms*, an atom
+  A certificate of patches (`Solution/Theory/Patches.lean`) also builds a representation one
+  step at a time. Its networks are labelled by *fine atoms*, an atom
   structure that need only be lawful, with a map onto the atoms of the algebra, and they keep
   some demands witnessed at all times: every pair with a given fine atom has a witness of a given
   pair of atoms. A step attaches a *patch* of a few new points to a pair of old points with a

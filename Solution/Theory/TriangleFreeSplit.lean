@@ -7,6 +7,7 @@ Authors: Chris Henson
 module
 
 public import Solution.Theory.Valuation
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Splitting off a triangle-free atom
@@ -128,6 +129,12 @@ end TriangleFreeSplit
 namespace CycleCode
 
 open TriangleFreeSplit
+
+/-- The cycle to witness at step `m`: every tuple `(i, j, a, b)` occurs at infinitely many
+steps. -/
+def defectAt (m : ℕ) : ℕ × ℕ × ℕ × ℕ :=
+  (m.unpair.1.unpair.1.unpair.1, m.unpair.1.unpair.1.unpair.2, m.unpair.1.unpair.2.unpair.1,
+    m.unpair.1.unpair.2.unpair.2)
 
 variable (C : CycleCode) (t s : ℕ)
 

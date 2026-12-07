@@ -11,10 +11,17 @@ weak.linter.style.header = false
 weak.linter.longDeclaration = false
 maxSynthPendingDepth = 3
 
+# cslib-frontier builds on cslib; `rev` below for cslib must equal the one cslib-frontier pins
+# at its own `rev` (and `lean-toolchain` must equal theirs), or its build cache will not match.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "a3efa19ef7354078f2978ee39781ebd2fe435eb2"
+
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib"
-rev = "05d2871d4f49bf3cfc5b0a85f9846175311c3f44"
+rev = "63e8565ceb0f89a64f8323371b8d014c39eadd7a"
 
 [[lean_lib]]
 name = "Catalog"

@@ -476,21 +476,20 @@ space: `τ` is the inverse of `σ`. -/
 def tab {n : ℕ} (τ : ℕ → ℕ) (E : Index X n) (H : Space triangle wedge X) : Patches.Table :=
   ⟨n, fun i j => τ (H.lab (E.v i) (E.v j))⟩
 
-/-- An algebra whose atoms have the roles `σ`, with the inverse `τ`, has a representation on the
-natural numbers. -/
-theorem exists_rep (C : CycleCode) (hk : C.k = 5) (σ τ : ℕ → ℕ)
+/-- An algebra whose atoms have the roles `σ`, with the inverse `τ`, has a representation. -/
+theorem exists_rep (C : CycleCode) (hC : C.Lawful) (hk : C.k = 5) (σ τ : ℕ → ℕ)
     (hσ : ∀ a < 5, σ a < 5 ∧ τ (σ a) = a) (hτ : ∀ a < 5, τ a < 5 ∧ σ (τ a) = a)
     (h0 : σ 0 = 0)
     (law : ∀ a < 5, ∀ b < 5, ∀ c < 5,
       C.cyc a b c = decide (Legal triangle wedge (σ a) (σ b) (σ c))) :
-    Nonempty (C.Rep ℕ) := by
+    ∃ X : Type, Nonempty X ∧ Nonempty (C.Rep X) := by
   classical
   have hτ0 : τ 0 = 0 := by
     have := (hσ 0 (by decide)).2
     rwa [h0] at this
   let G (S : Patches.Table) :=
     ∃ (X : Type) (H : Space triangle wedge X) (E : Index X S.size), S = tab τ E H
-  apply Patches.exists_rep_of_extensions C G
+  apply Patches.exists_rep_of_extensions C hC G
   · let E : Index Unit 1 := ⟨fun _ => (), by omega, fun _ => ⟨0, by decide, rfl⟩⟩
     exact ⟨tab τ E (one triangle wedge), ⟨Unit, one triangle wedge, E, rfl⟩, Nat.one_pos⟩
   · rintro S ⟨X, H, E, hS⟩
@@ -525,7 +524,7 @@ theorem exists_rep (C : CycleCode) (hk : C.k = 5) (σ τ : ℕ → ℕ)
       · obtain ⟨P⟩ := exists_placement H (E.v 0)
         exact ⟨P, fun e => (h e).elim⟩
     obtain ⟨P, pick⟩ := pick
-    refine ⟨tab τ E.grow P.next, ⟨Option X, P.next, E.grow, rfl⟩, Nat.lt_succ_self _,
+    refine ⟨tab τ E.grow P.next, ⟨Option X, P.next, E.grow, rfl⟩,
       ⟨Nat.le_succ _, fun u hu v hv => ?_⟩, fun hi hj al bl cy => ?_⟩
     · change τ (P.next.lab (E.grow.v u) (E.grow.v v)) = S.lab u v
       simp [Index.grow, hu, hv, P.keep, hl]
@@ -581,8 +580,9 @@ theorem representable_of_markedUltrametric {g : Finset (Cycle (Fin s) (Fin n))}
     (h : decide ((cycleCode g).IsMarkedUltrametric roles triangle wedge) = true) :
     Representable (ComplexAlgebra (ofCycles (g : Set (Cycle (Fin s) (Fin n))))) := by
   obtain ⟨hk, h0, hσ, hτ, law⟩ := of_decide_eq_true h
-  obtain ⟨R⟩ := MarkedUltrametric.exists_rep _ hk _ _ hσ hτ h0 law
-  exact (cycleCodeSound g).representable_iff.mpr ⟨ℕ, inferInstance, ⟨R⟩⟩
+  obtain ⟨X, hX, hR⟩ :=
+    MarkedUltrametric.exists_rep _ (cycleCodeSound g).lawful hk _ _ hσ hτ h0 law
+  exact (cycleCodeSound g).representable_iff.mpr ⟨X, hX, hR⟩
 
 end IntegralAtom
 

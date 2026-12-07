@@ -38,7 +38,7 @@ theorem nonempty_equiv_iff (T T' : {T : Set (Cycle (Fin s) (Fin n)) // IsLawfulC
     obtain ⟨e, -, hconv, hid, hcyc⟩ := ComplexAlgebra.exists_equiv_of_relationAlgebraEquiv f
     exact ⟨⟨e, mem_aut_iff.mpr ⟨(hid one).mpr rfl, hconv⟩⟩, smul_eq_iff.mpr hcyc⟩
   · rintro ⟨σ, rfl⟩
-    exact ⟨ComplexAlgebra.congr σ.val (Aut.apply_conv σ) fun _ _ _ => apply_mem_smul_iff.symm⟩
+    exact ⟨ComplexAlgebra.congr σ.val fun _ _ _ => apply_mem_smul_iff.symm⟩
 
 /-- The lawful cycle sets fixed by `σ`, as a plain subtype of cycle sets. -/
 def fixedByEquiv (σ : Aut s n) :
