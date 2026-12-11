@@ -137847,7 +137847,11 @@
         {
           "cycles": ["abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "abc", "abd", "acd", "bcd"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "search": "bounded S4N0/2997",
+          "bounded": {
+            "data": "S4N0/2997"
+          }
         },
         {
           "cycles": ["aaa", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "abc", "abd", "acd", "bcd"],

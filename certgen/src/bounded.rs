@@ -1597,9 +1597,8 @@ def pages{size} : Bank (List ℕ) :=
   {tree}
 
 /-- The certificates of the extensions of the graphs on {p} vertices are correct. -/
-theorem pages{size}_ok : ∀ i, i < {prev} → allN (2 ^ {p}) (fun m =>
-    branchCheckSym graphs{size} {count} {p} (graphs{p}.read (i + 0)) m ((pages{size}.read i).getD m 0)) =
-      true := by
+theorem pages{size}_ok : ∀ i, i < {prev} →
+    pageCheck graphs{size} {count} {p} (graphs{p}.read (i + 0)) (pages{size}.read i) = true := by
   decide +kernel
 
 /-- The census on {size} vertices. -/
@@ -1662,9 +1661,8 @@ def pages{size}_{q} : Bank (List ℕ) :=
   {tree}
 
 /-- The certificates of the extensions of the graphs {a} to {last} on {p} vertices are correct. -/
-theorem pages{size}_{q}_ok : ∀ i, i < {b} → allN (2 ^ {p}) (fun m =>
-    branchCheckSym graphs{size} {count} {p} (graphs{p}.read (i + {a})) m ((pages{size}_{q}.read i).getD m 0)) =
-      true := by
+theorem pages{size}_{q}_ok : ∀ i, i < {b} →
+    pageCheck graphs{size} {count} {p} (graphs{p}.read (i + {a})) (pages{size}_{q}.read i) = true := by
   decide +kernel
 
 end {ns}

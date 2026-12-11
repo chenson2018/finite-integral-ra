@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Solution.Catalog.Atoms5.S4N0.RA2997.Graphs
+
+/-!
+# A part of the census of far graphs on 7 vertices for $2997_{3013}$
+
+The certificates of the extensions of the graphs 30 to 31 of the census on 6 vertices, for
+each set of neighbours of a new vertex.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace RACatalog.S4N0.RA2997
+
+open Cslib.RelationAlgebra Bounded
+
+/-- A part of `pages7_3`. -/
+def pages7_3_0 : Bank (List ℕ) :=
+  .fork
+      (.leaf [0x44000054632102, 0x3a000032016452, 0x3d000032564102, 0x3b000032014652,
+      0x2c000035641202, 0x2d000030214652, 0x30000035642102, 0x2e000036542102, 0x2c000025641302,
+      0x2d000020314652, 0x30000025643102, 0x2e000026543102, 0x5000056413202, 0x8000006143252,
+      0x4000065432102, 0x321061, 0x3d000032016542, 0x6400, 0x3e000032654102, 0x6400,
+      0x30000030612452, 0x6400, 0x2f000036542102, 0x6400, 0x30000020613452, 0x6400,
+      0x2f000026543102, 0x6400, 0x4000060132452, 0x6400, 0x432161, 0x6400, 0x3a000032546102,
+      0x6500, 0x6510, 0x6500, 0x2d000035241602, 0x6500, 0x6510, 0x6500, 0x2d000025341602, 0x6500,
+      0x6510, 0x6500, 0x8000056413202, 0x6500, 0x6510, 0x6500, 0x3b000032541602, 0x6400, 0x6510,
+      0x6400, 0x2e000036012452, 0x6400, 0x6510, 0x6400, 0x2e000026013452, 0x6400, 0x6510, 0x6400,
+      0x543261, 0x6400, 0x6510, 0x6400])
+      (.leaf [0x45000054632102, 0x3b000032016542, 0x3b000032106542, 0x3c000032106542,
+      0x31000035461022, 0x32000030125462, 0x32000031025462, 0x34000036542102, 0x31000025461032,
+      0x32000020135462, 0x32000021035462, 0x34000026543102, 0x10000056432102, 0x12000001654322,
+      0x12000010654322, 0x321061, 0x3b000032456102, 0x6400, 0x6410, 0x6400, 0x32000034521062,
+      0x6400, 0x6410, 0x6400, 0x32000024531062, 0x6400, 0x6410, 0x6400, 0x12000045610322, 0x6400,
+      0x6410, 0x6400, 0x3b000032546102, 0x6500, 0x6510, 0x6500, 0x32000035421062, 0x6500, 0x6510,
+      0x6500, 0x32000025431062, 0x6500, 0x6510, 0x6500, 0x12000054610322, 0x6500, 0x6510, 0x6500,
+      0x3c000032546102, 0x6400, 0x6410, 0x6400, 0x34000036102542, 0x6400, 0x6410, 0x6400,
+      0x34000026103542, 0x6400, 0x6410, 0x6400, 0x543261, 0x6400, 0x6410, 0x6400])
+
+/-- The certificates of the extensions of the graphs 30 to 31 on 6 vertices. -/
+def pages7_3 : Bank (List ℕ) :=
+  pages7_3_0
+
+/-- The certificates of the extensions of the graphs 30 to 31 on 6 vertices are correct. -/
+theorem pages7_3_ok : ∀ i, i < 2 →
+    pageCheck graphs7 70 6 (graphs6.read (i + 30)) (pages7_3.read i) = true := by
+  decide +kernel
+
+end RACatalog.S4N0.RA2997

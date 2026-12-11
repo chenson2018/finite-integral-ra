@@ -355,7 +355,19 @@ cycles, the two agree.
   rule that justifies each and the learned clauses (`Solution/Theory/Bounded.lean`). `certgen`
   finds again, for each learned clause, the earlier clauses that give it by unit propagation, by
   watched literals as a SAT solver would, and the kernel replays these steps; the refutations
-  were found with a SAT solver by another agent of this project.
+  were found with a SAT solver by another agent of this project. For $2997_{3013}$
+  (`Solution/Theory/Bounded2997.lean`) the census goes up to ten vertices, checked in parts
+  (`Solution/Theory/FarCensus.lean`), and the boards leave a few *hard* charts that are not
+  refuted; instead, a point with a hard chart forces a representation to have 28, 30, 32 or 34
+  points, with known numbers of points at each atom and bounds on the intersection numbers of
+  each pair. The trace part (`Solution/Theory/TraceCertificate.lean`, data in
+  `catalog.bounded/S4N0/2997.traces.json`, `src/traces.rs`) proves that no labelling of that many
+  points with these numbers exists: each pair of points gets a score from its intersection
+  table, a combination of terms that add up to zero over all pairs (degrees, edge balances and
+  differences of two counts of the same closed walks of length four), so that the total score is
+  at least the number of points times a norm; but every table that a pair can have, checked in
+  the kernel for each pair of profiles, has so small a score that the total is smaller. The
+  weights were found by linear programming by another agent of this project.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
@@ -489,16 +501,16 @@ build times, and what is known about the algebras in the list below, in particul
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 82 | 1 |
 | ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
-| ⟨1, 4, 0⟩ | 3013 | 2987 | 26 |
-| **All** | **4527** | **4474** | **53** |
+| ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
+| **All** | **4527** | **4475** | **52** |
 
 The algebras without a proof, by their numbers in their types:
 
 * ⟨1, 0, 2⟩, 1 of 83: 79.
 * ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
   1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
-* ⟨1, 4, 0⟩, 26 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
-  2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 2997, 3003.
+* ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
+  2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was

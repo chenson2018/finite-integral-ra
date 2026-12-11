@@ -85,13 +85,39 @@ theorem branchCheck_of_sym {next : Bank ℕ} {count n g m cert : ℕ}
 def Pass (old next : Bank ℕ) (total n i : ℕ) : Prop :=
   ∃ c : ℕ → ℕ, allN (2 ^ n) (fun m => branchCheckSym next total n (old.read i) m (c m)) = true
 
+/-- The certificates `l` of the extensions of the graph `g` by the sets of neighbours `m`,
+`m + 1`, ... pass `branchCheckSym`; the list is read once, not by index. -/
+def checkList (next : Bank ℕ) (total n g : ℕ) : ℕ → List ℕ → Bool
+  | _, [] => true
+  | m, c :: r => branchCheckSym next total n g m c && checkList next total n g (m + 1) r
+
+theorem checkList_ok {next : Bank ℕ} {total n g : ℕ} :
+    ∀ (l : List ℕ) (m₀ : ℕ), checkList next total n g m₀ l = true →
+      ∀ k, k < l.length → branchCheckSym next total n g (m₀ + k) (l.getD k 0) = true
+  | [], _, _, k, hk => absurd hk (Nat.not_lt_zero _)
+  | c :: r, m₀, h, k, hk => by
+    simp only [checkList, Bool.and_eq_true] at h
+    cases k with
+    | zero => simpa using h.1
+    | succ k =>
+      have := checkList_ok r (m₀ + 1) h.2 k (by simpa using hk)
+      simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
+
+/-- The certificates `l` of all `2 ^ n` sets of neighbours of a new vertex for the graph `g`. -/
+def pageCheck (next : Bank ℕ) (total n g : ℕ) (l : List ℕ) : Bool :=
+  (l.length == 2 ^ n) && checkList next total n g 0 l
+
 /-- The certificates `pages` of the graphs `a` to `a + b - 1` of `old`. -/
 theorem pass_of {old next : Bank ℕ} {total n : ℕ} (pages : Bank (List ℕ)) (a b : ℕ)
-    (ok : ∀ i, i < b → allN (2 ^ n) (fun m =>
-      branchCheckSym next total n (old.read (i + a)) m ((pages.read i).getD m 0)) = true)
+    (ok : ∀ i, i < b → pageCheck next total n (old.read (i + a)) (pages.read i) = true)
     (i : ℕ) (lo : a ≤ i) (hi : i < a + b) : Pass old next total n i := by
   have e : i - a + a = i := by omega
-  exact ⟨_, e ▸ ok (i - a) (by omega)⟩
+  have h := ok (i - a) (by omega)
+  rw [e] at h
+  simp only [pageCheck, Bool.and_eq_true, beq_iff_eq] at h
+  refine ⟨fun m => (pages.read (i - a)).getD m 0, allN_intro fun m hm => ?_⟩
+  have := checkList_ok _ 0 h.2 m (by omega)
+  simpa using this
 
 /-- `Universal.grow` with certificates for each graph of the level below. -/
 theorem Universal.growPass {old next : Bank ℕ} {cnt total n : ℕ} (prev : Universal old cnt n)

@@ -2197,7 +2197,7 @@
    "0xc0300000000000000000000"
   ]
  ],
- "census_parts": 50,
+ "census_parts": 10,
  "boards": [
   {
    "far": 4,
