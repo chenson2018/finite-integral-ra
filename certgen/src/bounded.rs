@@ -55,8 +55,13 @@ pub struct Data {
     pub theory: String,
     pub code: String,
     pub census: Vec<Vec<String>>,
+    #[serde(default)]
+    pub census_parts: usize,
+    #[serde(default)]
     pub sizes: Vec<(usize, bool)>,
+    #[serde(default)]
     pub types: Vec<TypeCase>,
+    #[serde(default)]
     pub leaves: Vec<(usize, usize, Vec<usize>, Vec<usize>)>,
     pub boards: Vec<BoardData>,
 }
@@ -1404,13 +1409,23 @@ pub fn files(module: &str, namespace: &str, name: &str, index: usize, data_name:
     let data = load(data_name);
     let own = format!("Solution.{module}");
     let ns = format!("{namespace}.RA{index}");
-    let mut files = vec![(format!("{own}.Census"), census_file(&own, &ns, name, &data.census))];
+    let mut files = if data.census_parts > 0 {
+        census_parts_files(&own, &ns, name, &data.census, data.census_parts)
+    } else {
+        vec![(format!("{own}.Census"), census_file(&own, &ns, name, &data.census))]
+    };
     let _ = index;
-    files.push((format!("{own}.Types"), types_file(&ns, name, &data.theory, &data.types)));
+    if !data.types.is_empty() {
+        files.push((format!("{own}.Types"), types_file(&ns, name, &data.theory, &data.types)));
+    }
     for b in &data.boards {
         files.extend(board_files(&own, &ns, name, &data.theory, b));
     }
-    files.push((format!("{own}.Sizes"), sizes_file(&own, &ns, name, &data)));
+    if data.sizes.is_empty() {
+        files.extend(cover_files(&own, &ns, name, &data, data_name));
+    } else {
+        files.push((format!("{own}.Sizes"), sizes_file(&own, &ns, name, &data)));
+    }
     let mut files: Vec<(String, String)> = files.into_iter().map(|(m, t)| (m, wrap_long(&t))).collect();
     files.extend(crate::traces::files(&own, &ns, name, data_name));
     files
@@ -1419,6 +1434,32 @@ pub fn files(module: &str, namespace: &str, name: &str, index: usize, data_name:
 /// The imports and the theorem of non-representability.
 pub fn theorem(module: &str, name: &str, index: usize, data_name: &str) -> (String, String) {
     let data = load(data_name);
+    if data.sizes.is_empty() {
+        let orders: Vec<usize> =
+            crate::traces::load(data_name).expect("trace certificates").orders.iter().map(|o| o.n).collect();
+        let excluded: Vec<String> = orders.iter().map(|n| format!("RA{index}.excluded{n}")).collect();
+        return (
+            format!("Solution.{module}.Charts\npublic import Solution.{module}.Orders"),
+            format!(
+                "
+/-- The algebra {name} is not representable: in a representation, every point has a
+hard chart of its far points (`RA{index}.covered`, by a census of graphs and boards with
+recorded refutations), so that it has {} points, each of which is excluded by a trace
+certificate (`RA{index}.excluded<n>`) (`Solution.Theory.{}`). -/
+theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.not_representable_of_bounded{index} (by decide +kernel) (by decide +kernel)
+    RA{index}.covered {}
+",
+                {
+                    let mut words: Vec<String> = orders.iter().map(|n| n.to_string()).collect();
+                    let last = words.pop().unwrap();
+                    if words.is_empty() { last } else { format!("{} or {last}", words.join(", ")) }
+                },
+                data.theory,
+                excluded.join(" ")
+            ),
+        );
+    }
     let sizes: Vec<String> = data.sizes.iter().map(|(f, _)| format!("RA{index}.size{f}")).collect();
     (
         format!("Solution.{module}.Sizes\npublic import Solution.{module}.Types"),
@@ -1437,4 +1478,460 @@ theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index})
             sizes.join(" ")
         ),
     )
+}
+
+// -------------------------------------------------------------------------------------------
+// The census in parts, and the charts of the far points (algebras without `sizes`)
+
+/// The graphs of the census as numbers.
+fn census_graphs(census: &[Vec<String>]) -> Vec<Vec<u128>> {
+    census
+        .iter()
+        .map(|level| level.iter().map(|g| u128::from_str_radix(g.trim_start_matches("0x"), 16).unwrap()).collect())
+        .collect()
+}
+
+/// The pages of one level, as items of a bank: the certificates of each graph of the level below.
+fn page_items(certs: &[Vec<u64>]) -> Vec<String> {
+    certs
+        .iter()
+        .map(|c| {
+            let items: Vec<String> = c.iter().map(|c| format!("0x{c:x}")).collect();
+            format!("[{}]", items.join(", "))
+        })
+        .collect()
+}
+
+/// The module that names the census of a level: `Census` for the levels whose certificates are
+/// not split, `Census<k>` for the others.
+fn census_module(own: &str, census: &[Vec<String>], parts: usize, size: usize) -> String {
+    if size >= 2 && census[size - 2].len() > parts {
+        format!("{own}.Census{size}")
+    } else {
+        format!("{own}.Census")
+    }
+}
+
+/// The modules of a census whose levels have more than `parts` graphs below them split into
+/// parts of `parts` graphs: `Graphs` (the graphs), `Census` (the levels that are not split),
+/// `Census<k>/Part<p>` (the certificates of the graphs `p * parts` to `(p + 1) * parts - 1` on
+/// `k - 1` vertices) and `Census<k>` (the census on `k` vertices). The certificates are checked by
+/// `Bounded.branchCheckSym` of `Solution/Theory/FarCensus.lean`.
+fn census_parts_files(own: &str, ns: &str, name: &str, census: &[Vec<String>], parts: usize) -> Vec<(String, String)> {
+    let traces = census_traces(census);
+    let mut files = Vec::new();
+    // the graphs
+    let mut text = format!(
+        "{HEADER}
+public import Solution.Theory.FarCensus
+
+/-!
+# The graphs of the census of far graphs for {name}
+
+The graphs on `k` vertices with `GraphLaws` (`Solution.Theory.FarGraphs`), up to isomorphism, for
+`k` from 1 to {}: `graphs<k>` lists them.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded
+",
+        census.len()
+    );
+    for (k, level) in census.iter().enumerate() {
+        let size = k + 1;
+        let mut defs = Vec::new();
+        let tree = bank(level, &format!("graphs{size}"), "ℕ", &mut defs, 64);
+        for d in defs {
+            write!(text, "\n{d}").unwrap();
+        }
+        write!(text, "\n/-- The graphs on {size} vertices. -/\ndef graphs{size} : Bank ℕ :=\n  {tree}\n").unwrap();
+    }
+    write!(text, "\nend {ns}\n").unwrap();
+    files.push((format!("{own}.Graphs"), text));
+    // the levels that are not split
+    let mut text = format!(
+        "{HEADER}
+public import {own}.Graphs
+
+/-!
+# The census of far graphs for {name}
+
+The census on `k` vertices (`census<k>`) for the small `k`, by the certificates `pages<k>` of
+each graph on `k - 1` vertices and each set of neighbours of a new vertex. The larger levels are
+in the modules `Census<k>`.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded
+
+/-- The census on one vertex. -/
+theorem census1 : Universal graphs1 1 1 :=
+  Universal.grow universal_zero (fun _ _ => 2) (fun i hi => by
+    obtain rfl : i = 0 := by omega
+    decide +kernel)
+"
+    );
+    for size in 2..=census.len() {
+        let prev = census[size - 2].len();
+        if prev > parts {
+            break;
+        }
+        let mut defs = Vec::new();
+        let tree = bank(&page_items(&traces[size - 1]), &format!("pages{size}"), "(List ℕ)", &mut defs, 2);
+        for d in defs {
+            write!(text, "\n{d}").unwrap();
+        }
+        write!(
+            text,
+            "
+/-- The certificates of the extensions of the graphs on {p} vertices. -/
+def pages{size} : Bank (List ℕ) :=
+  {tree}
+
+/-- The certificates of the extensions of the graphs on {p} vertices are correct. -/
+theorem pages{size}_ok : ∀ i, i < {prev} → allN (2 ^ {p}) (fun m =>
+    branchCheckSym graphs{size} {count} {p} (graphs{p}.read (i + 0)) m ((pages{size}.read i).getD m 0)) =
+      true := by
+  decide +kernel
+
+/-- The census on {size} vertices. -/
+theorem census{size} : Universal graphs{size} {count} {size} :=
+  Universal.growPass census{p} fun i hi => pass_of pages{size} 0 {prev} pages{size}_ok i (Nat.zero_le _) hi
+",
+            p = size - 1,
+            count = census[size - 1].len()
+        )
+        .unwrap();
+    }
+    write!(text, "\nend {ns}\n").unwrap();
+    files.push((format!("{own}.Census"), text));
+    // the levels in parts
+    for size in 2..=census.len() {
+        let prev = census[size - 2].len();
+        if prev <= parts {
+            continue;
+        }
+        let p = size - 1;
+        let count = census[size - 1].len();
+        let items = page_items(&traces[size - 1]);
+        let mut cases = Vec::new();
+        let mut imports = String::new();
+        let nparts = prev.div_ceil(parts);
+        for q in 0..nparts {
+            let a = q * parts;
+            let b = parts.min(prev - a);
+            let mut defs = Vec::new();
+            let tree = bank(&items[a..a + b], &format!("pages{size}_{q}"), "(List ℕ)", &mut defs, 2);
+            let mut text = format!(
+                "{HEADER}
+public import {own}.Graphs
+
+/-!
+# A part of the census of far graphs on {size} vertices for {name}
+
+The certificates of the extensions of the graphs {a} to {} of the census on {p} vertices, for
+each set of neighbours of a new vertex.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded
+",
+                a + b - 1
+            );
+            for d in defs {
+                write!(text, "\n{d}").unwrap();
+            }
+            write!(
+                text,
+                "
+/-- The certificates of the extensions of the graphs {a} to {last} on {p} vertices. -/
+def pages{size}_{q} : Bank (List ℕ) :=
+  {tree}
+
+/-- The certificates of the extensions of the graphs {a} to {last} on {p} vertices are correct. -/
+theorem pages{size}_{q}_ok : ∀ i, i < {b} → allN (2 ^ {p}) (fun m =>
+    branchCheckSym graphs{size} {count} {p} (graphs{p}.read (i + {a})) m ((pages{size}_{q}.read i).getD m 0)) =
+      true := by
+  decide +kernel
+
+end {ns}
+",
+                last = a + b - 1
+            )
+            .unwrap();
+            let module = format!("{own}.Census{size}.Part{q}");
+            writeln!(imports, "public import {module}").unwrap();
+            files.push((module, text));
+            let pass = format!("pass_of pages{size}_{q} {a} {b} pages{size}_{q}_ok i (by omega) (by omega)");
+            if q + 1 < nparts {
+                cases.push(format!("if h : i < {} then {pass} else", a + b));
+            } else {
+                cases.push(pass);
+            }
+        }
+        let below = census_module(own, census, parts, p);
+        let text = format!(
+            "{HEADER}
+public import {below}
+{imports}
+/-!
+# The census of far graphs on {size} vertices for {name}
+
+The census on {size} vertices, by the certificates of the parts `Census{size}.Part<q>`.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded
+
+/-- The census on {size} vertices. -/
+theorem census{size} : Universal graphs{size} {count} {size} :=
+  Universal.growPass census{p} fun i hi =>
+    {}
+
+end {ns}
+",
+            cases.join("\n    ")
+        );
+        files.push((format!("{own}.Census{size}"), text));
+    }
+    files
+}
+
+/// The graph `g` on `f` vertices satisfies `Bounded2997.Good`.
+fn good(f: usize, g: u128) -> bool {
+    let near = |u: usize| -> Vec<usize> { (0..f).filter(|&v| edge(g, u, v)).collect() };
+    (0..f).all(|u| {
+        let nu = near(u);
+        let common = |v: usize| near(v).iter().filter(|w| nu.contains(w)).count();
+        let miss = (0..f).filter(|&v| v != u && !edge(g, u, v) && common(v) == 0).count();
+        !nu.is_empty() && nu.len() + 3 <= f && nu.len() + miss <= 5 && (0..f).all(|v| v == u || common(v) <= 2)
+    })
+}
+
+/// The modules of the charts of the far points (`Solution/Theory/Bounded2997/Cover.lean`): for each
+/// number `f` of far points, `Charts<f>` shows that every chart by a graph of the census on `f`
+/// vertices is not `Good`, or hard, or impossible by a board; `Charts` collects them. The boards
+/// with `patterns` of the chart `6_3` are combined in `Board6_3`.
+fn cover_files(own: &str, ns: &str, name: &str, data: &Data, data_name: &str) -> Vec<(String, String)> {
+    let theory = &data.theory;
+    let graphs = census_graphs(&data.census);
+    let mut files = Vec::new();
+    let colored: Vec<&BoardData> = data.boards.iter().filter(|b| !b.patterns.is_empty()).collect();
+    if !colored.is_empty() {
+        let mut imports = String::new();
+        let mut cases = Vec::new();
+        let mut ms: Vec<(usize, &str)> = Vec::new();
+        for b in &colored {
+            assert_eq!((b.far, b.index), (6, 3));
+            writeln!(imports, "public import {own}.Board{}", b.name.as_deref().unwrap()).unwrap();
+            for (m, _, _) in &b.patterns {
+                ms.push((*m, b.name.as_deref().unwrap()));
+            }
+        }
+        ms.sort();
+        assert_eq!(ms.iter().map(|x| x.0).collect::<Vec<_>>(), (0..16).collect::<Vec<_>>());
+        for (m, _) in &ms {
+            cases.push(format!("  · exact pattern{m} F hm"));
+        }
+        assert_eq!(graphs[5][3], 0x70030000000000);
+        let text = format!(
+            "{HEADER}
+{imports}
+/-!
+# The chart 6_3 of {name} is impossible
+
+The chart `6_3` gives a shared frame (`{theory}.frames`) with one of the sixteen profiles
+`SixThree.K m` (`SixThree.classify`), each of which is impossible by one of the boards
+{}.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded {theory}
+
+/-- The chart 6_3 is impossible. -/
+theorem absent6_3 {{X : Type}} [Fintype X] {{R : C.Rep X}} {{x : X}}
+    (chart : Chart R x 6 SixThree.g) : False := by
+  classical
+  obtain ⟨h⟩ := select R x chart
+  obtain ⟨s⟩ := selectShared h SixThree.P (by decide +kernel)
+  obtain ⟨_, ⟨F⟩⟩ := frames h s
+  obtain ⟨m, hm⟩ := SixThree.classify F
+  fin_cases m
+{}
+
+end {ns}
+",
+            colored.iter().map(|b| format!("`Board{}`", b.name.as_deref().unwrap())).collect::<Vec<_>>().join(", "),
+            cases.join("\n")
+        );
+        files.push((format!("{own}.Board6_3"), text));
+    }
+    let parts = data.census_parts.max(1);
+    let mut imports = String::new();
+    let mut covers = Vec::new();
+    for f in 4..=data.census.len() {
+        let mut boards: Vec<usize> = data.boards.iter().filter(|b| b.far == f).map(|b| b.index).collect();
+        boards.sort();
+        boards.dedup();
+        let mut head = format!("public import {}\n", census_module(own, &data.census, parts, f));
+        for j in &boards {
+            writeln!(head, "public import {own}.Board{f}_{j}").unwrap();
+        }
+        let mut hard = 0;
+        let mut bad = 0;
+        for (j, &g) in graphs[f - 1].iter().enumerate() {
+            if !good(f, g) {
+                bad += 1;
+            } else if !boards.contains(&j) {
+                hard += 1;
+            }
+        }
+        let list = boards.iter().map(|j| j.to_string()).collect::<Vec<_>>().join(", ");
+        let count = graphs[f - 1].len();
+        let mut cases = Vec::new();
+        for j in &boards {
+            cases.push(format!("      · exact (absent{f}_{j} chart).elim"));
+        }
+        let refute = if boards.is_empty() {
+            "    · simp at q".to_string()
+        } else {
+            format!(
+                "    · rcases q with {}\n{}",
+                vec!["rfl"; boards.len()].join(" | "),
+                cases.join("\n")
+            )
+        };
+        let text = format!(
+            "{HEADER}
+{head}
+/-!
+# The charts of {name} on {f} far points
+
+Of the {count} graphs of the census on {f} vertices, {bad} are not `Good` (`{theory}.goodChart`),
+{hard} are hard charts (`{theory}.charts`), and the charts by the others are impossible by
+boards.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded {theory}
+
+/-- Each graph of the census on {f} vertices is not `Good`, or hard, or refuted by a board. -/
+theorem sorted{f} : allN {count} (fun j => !decide (Good {f} (graphs{f}.read j)) ||
+    charts.contains ({f}, graphs{f}.read j) || [{list}].contains j) = true := by
+  decide +kernel
+
+/-- The points with {f} far points are hard. -/
+theorem covered{f} : Covered {f} :=
+  covered_of census{f} fun j hj {{X}} _ R x chart => by
+    have q := allN_ok sorted{f} hj
+    simp only [decide_eq_true (goodChart R x chart), Bool.not_true, Bool.false_or, Bool.or_eq_true,
+      List.contains_iff_mem, List.mem_cons, List.not_mem_nil, or_false] at q
+    rcases q with q | q
+    · exact ⟨{f}, _, q, ⟨chart⟩⟩
+{refute}
+
+end {ns}
+"
+        );
+        let module = format!("{own}.Charts{f}");
+        writeln!(imports, "public import {module}").unwrap();
+        files.push((module, text));
+        covers.push(format!("  · exact covered{f}"));
+    }
+    let text = format!(
+        "{HEADER}
+{imports}import Mathlib.Tactic.IntervalCases
+
+/-!
+# Every point of a representation of {name} is hard
+
+For each number of far points from 4 to {}, by the modules `Charts<f>`.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded {theory}
+
+/-- The points with any number of far points are hard. -/
+theorem covered : ∀ f, 4 ≤ f → f ≤ {} → Covered f := by
+  intro f lo hi
+  interval_cases f
+{}
+
+end {ns}
+",
+        data.census.len(),
+        data.census.len(),
+        covers.join("\n")
+    );
+    files.push((format!("{own}.Charts"), text));
+    // the orders of the trace certificates, in the form of the theory
+    let orders: Vec<usize> = crate::traces::load(data_name).map(|t| t.orders.iter().map(|o| o.n).collect()).unwrap_or_default();
+    if !orders.is_empty() {
+        let mut imports = String::new();
+        let mut text = String::new();
+        for n in &orders {
+            writeln!(imports, "public import {own}.Trace{n}").unwrap();
+            write!(
+                text,
+                "
+/-- No representation with {n} points. -/
+theorem excluded{n} : TraceExcluded {n} Profiles{n} := fun w size allowed far x =>
+  trace{n} w size allowed (fun y => (far y).imp fun _ h => ⟨hists_sub _ h.1, h.2⟩) x
+"
+            )
+            .unwrap();
+        }
+        let text = format!(
+            "{HEADER}
+public import Solution.Theory.{theory}
+{imports}
+/-!
+# The numbers of points of a representation of {name}
+
+The trace certificates `trace<n>` exclude the representations with `n` points in the form of
+`{theory}.TraceExcluded`: the degree sequences of the hard charts are among the lists of far
+entries `traceHists` of the certificates.
+-/
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Trace {theory}
+
+/-- The degree sequences of the hard charts are lists of far entries of the certificates. -/
+theorem hists_sub : ∀ h ∈ hists, h ∈ traceHists := by
+  decide +kernel
+{text}
+end {ns}
+"
+        );
+        files.push((format!("{own}.Orders"), text));
+    }
+    files
 }

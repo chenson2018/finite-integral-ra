@@ -71,11 +71,17 @@ fn main() {
     }
     if args.len() >= 7 && args[1] == "bounded-boards" {
         // certgen bounded-boards <s> <n> <index> <data-name> <repo-root> [board...]: write the
-        // modules of some boards of a certificate of the kind `bounded`, to measure them alone.
+        // modules of some boards of a certificate of the kind `bounded`, to measure them alone
+        // (with `all`: all its modules).
         let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
         let module = format!("Catalog.Atoms5.S{s}N{n}.RA{index:04}");
         let name = format!("${index}$");
-        for (part, text) in bounded::board_modules(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5], &args[7..]) {
+        let files = if args.get(7).map(|a| a.as_str()) == Some("all") {
+            bounded::files(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5])
+        } else {
+            bounded::board_modules(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5], &args[7..])
+        };
+        for (part, text) in files {
             catalog::write_module(&PathBuf::from(&args[6]), &part, &text);
         }
         return;
