@@ -19,7 +19,9 @@
 //! [literature.json]` records what the literature says about representability (see
 //! `literature.rs`). `certgen status [catalog.json]` prints the table of progress of the README.
 //! `certgen refine ...` and its variants search for refinements with a local strategy of a given
-//! split of the atoms (see `refine.rs`).
+//! split of the atoms (see `refine.rs`). `certgen traces <S<s>N<n>/<index>> <repo-root> [total]`
+//! writes the modules of the trace certificates of one algebra alone (see `traces.rs`); `certgen
+//! catalog` writes them with the other modules of its certificate of the kind `bounded`.
 
 mod bounded;
 mod catalog;
@@ -43,6 +45,7 @@ mod slow;
 mod row;
 mod symm;
 mod sys;
+mod traces;
 mod tree;
 
 use std::path::PathBuf;
@@ -75,6 +78,10 @@ fn main() {
         for (part, text) in bounded::board_modules(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5], &args[7..]) {
             catalog::write_module(&PathBuf::from(&args[6]), &part, &text);
         }
+        return;
+    }
+    if args.len() >= 4 && args[1] == "traces" {
+        traces::main(&args[2..]);
         return;
     }
     if args.len() >= 3 && args[1] == "catalog" {

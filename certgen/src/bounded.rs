@@ -232,7 +232,7 @@ fn bank(items: &[String], name: &str, ty: &str, defs: &mut Vec<String>, split: u
 /// Break the lines of a text that are longer than 100 characters at spaces, with the
 /// continuation lines indented by four more spaces than the line: preferably before a `(` or
 /// after a comma.
-fn wrap_long(text: &str) -> String {
+pub(crate) fn wrap_long(text: &str) -> String {
     let mut out: Vec<String> = Vec::new();
     for line in text.lines() {
         if line.chars().count() <= 100 {
@@ -1411,7 +1411,9 @@ pub fn files(module: &str, namespace: &str, name: &str, index: usize, data_name:
         files.extend(board_files(&own, &ns, name, &data.theory, b));
     }
     files.push((format!("{own}.Sizes"), sizes_file(&own, &ns, name, &data)));
-    files.into_iter().map(|(m, t)| (m, wrap_long(&t))).collect()
+    let mut files: Vec<(String, String)> = files.into_iter().map(|(m, t)| (m, wrap_long(&t))).collect();
+    files.extend(crate::traces::files(&own, &ns, name, data_name));
+    files
 }
 
 /// The imports and the theorem of non-representability.
