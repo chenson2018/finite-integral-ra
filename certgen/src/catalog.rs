@@ -130,6 +130,9 @@ pub enum Cert {
     /// nonsymmetric atoms and its position, and `first_atoms` and `second_atoms` give the atom of
     /// the extension that each of their atoms is.
     Extension { first: [usize; 3], second: [usize; 3], first_atoms: Vec<usize>, second_atoms: Vec<usize> },
+    /// Every representation is small, and finitely many boards with recorded refutations cover
+    /// it (see `bounded.rs`): `data` names the file of the data.
+    Bounded { data: String },
 }
 
 /// The fine atoms of a certificate of patches: an atom structure in the format of the catalog,
@@ -239,7 +242,13 @@ impl Entry {
     /// What the certificate proves in the Lean catalog.
     pub fn lean(&self) -> Status {
         match self.cert {
-            Some(Cert::Refutation { .. } | Cert::Lemmas { .. } | Cert::Chunks { .. } | Cert::Subalgebra { .. }) => {
+            Some(
+                Cert::Refutation { .. }
+                | Cert::Lemmas { .. }
+                | Cert::Chunks { .. }
+                | Cert::Subalgebra { .. }
+                | Cert::Bounded { .. },
+            ) => {
                 Status::NonRepresentable
             }
             Some(_) => Status::Representable,
@@ -338,6 +347,13 @@ struct RawEntry {
     refutation: Option<RawRefutation>,
     lemmas: Option<RawLemmas>,
     chunks: Option<RawChunks>,
+    bounded: Option<RawBounded>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawBounded {
+    data: String,
 }
 
 #[derive(Deserialize)]
@@ -496,6 +512,7 @@ impl From<RawEntry> for Entry {
             raw.refutation.map(|c| Cert::Refutation { steps: c.steps }),
             raw.lemmas.map(|c| Cert::Lemmas { lemmas: c.lemmas }),
             raw.chunks.map(|c| Cert::Chunks { automorphisms: c.automorphisms, sizes: c.sizes, lemmas: c.lemmas }),
+            raw.bounded.map(|c| Cert::Bounded { data: c.data }),
             raw.subalgebra.map(|c| Cert::Subalgebra { symm: c.symm, nsymm: c.nsymm, index: c.index, map: c.map }),
             raw.extension.map(|c| Cert::Extension {
                 first: c.first,
@@ -690,6 +707,7 @@ impl Catalog {
                             ("orders", vec![], "rows", rows.iter().map(|r| quote(r)).collect())
                         }
                         Cert::Model { name } => ("model", vec![format!("\"name\": {}", quote(name))], "", vec![]),
+                        Cert::Bounded { data } => ("bounded", vec![format!("\"data\": {}", quote(data))], "", vec![]),
                         Cert::Ultrametric { roles, triangle, wedge } => (
                             "ultrametric",
                             vec![
@@ -1481,6 +1499,7 @@ end {namespace}.RA{index}
 
 fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
     let (module, theorem): (&str, String) = match cert {
+        Some(Cert::Bounded { data }) => return crate::bounded::theorem(own, name, index, data),
         Some(Cert::Chunks { sizes, lemmas, .. }) => {
             assert!(lemmas.last().is_some_and(|l| l.net.len() == 1), "the last lemma is not the single point");
             assert_eq!(sizes.last(), Some(&1), "the single point is not a chunk of its own");
@@ -2127,7 +2146,7 @@ const NUMBERS: [&str; 10] =
 
 /// The mask of the cycles of an atom structure, as in `IntegralAtom.cycleCode`: bit
 /// `(a * k + b) * k + c` is set when `(a, b, c)` is a cycle.
-fn mask_literal(alg: &Algebra) -> String {
+pub fn mask_literal(alg: &Algebra) -> String {
     let k = alg.k;
     let bit = |i: usize| alg.ok(i / k / k, i / k % k, i % k);
     let digits = (k * k * k).div_ceil(4);
@@ -2791,6 +2810,13 @@ pub fn generate(root: &Path, catalog_path: &Path) {
             count += 1;
             write_module(root, &format!("Solution.{module}"), &algebra_proof_file(entry, index));
             write_challenge(root, s, n, index, &module, alg.lean());
+            if let Some(Cert::Bounded { data }) = &alg.cert {
+                let name = format!("${index}_{{{total}}}$");
+                let namespace = format!("RACatalog.S{s}N{n}");
+                for (part, text) in crate::bounded::files(&module, &namespace, &name, index, data) {
+                    write_module(root, &part, &text);
+                }
+            }
             if let Some(Cert::Chunks { automorphisms, sizes, lemmas }) = &alg.cert {
                 let name = format!("${index}_{{{total}}}$");
                 let namespace = format!("RACatalog.S{s}N{n}");

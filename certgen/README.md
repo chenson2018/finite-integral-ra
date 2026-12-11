@@ -341,7 +341,21 @@ cycles, the two agree.
   and with `"orbit GF<q> <index>"` for a colouring of the field of order `q` by unions of cosets
   of the subgroup of that index of its units, all with a SAT solver; the last two generalize
   Comer's construction to composite moduli and prime powers. The searches `classes` and `orders`
-  are described below.
+  are described below. With `"bounded <name>"` the certificate is read from the data file
+  `catalog.bounded/<name>.json` and kept when its propositional proofs replay (`src/bounded.rs`):
+  a certificate `bounded`, for an algebra whose representations are all small, of a shape that a
+  theory file for the algebra reduces to finitely many finite checks
+  (`Solution/Theory/Bounded2963.lean` for $2963_{3013}$). The data holds a census of the small
+  graphs that can occur (`Solution/Theory/FarGraphs.lean`; its certificates of completeness, a
+  triangle, a vertex of degree four or an isomorphism for every extension by a vertex, are found
+  again by `certgen`), scripts that refute the types of points around a point with four
+  neighbours (`Solution/Theory/StarTypes.lean`), and for each remaining graph a *board*: names
+  that cover a representation, with the atoms allowed between two names, its frame
+  (`Solution/Theory/FarFrames.lean`), and a propositional refutation, the input clauses with the
+  rule that justifies each and the learned clauses (`Solution/Theory/Bounded.lean`). `certgen`
+  finds again, for each learned clause, the earlier clauses that give it by unit propagation, by
+  watched literals as a SAT solver would, and the kernel replays these steps; the refutations
+  were found with a SAT solver by another agent of this project.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
@@ -475,16 +489,16 @@ build times, and what is known about the algebras in the list below, in particul
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 82 | 1 |
 | ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
-| ⟨1, 4, 0⟩ | 3013 | 2985 | 28 |
-| **All** | **4527** | **4472** | **55** |
+| ⟨1, 4, 0⟩ | 3013 | 2986 | 27 |
+| **All** | **4527** | **4473** | **54** |
 
 The algebras without a proof, by their numbers in their types:
 
 * ⟨1, 0, 2⟩, 1 of 83: 79.
 * ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
   1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
-* ⟨1, 4, 0⟩, 28 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1891, 1893, 1895, 2747, 2752, 2777,
-  2781, 2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2963, 2965, 2967, 2990, 2997, 3003.
+* ⟨1, 4, 0⟩, 27 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1891, 1893, 1895, 2747, 2752, 2777,
+  2781, 2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 2997, 3003.
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was

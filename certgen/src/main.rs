@@ -21,6 +21,7 @@
 //! `certgen refine ...` and its variants search for refinements with a local strategy of a given
 //! split of the atoms (see `refine.rs`).
 
+mod bounded;
 mod catalog;
 mod cayley;
 mod certify;
