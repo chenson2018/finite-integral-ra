@@ -80,20 +80,43 @@ pub enum Script {
     Branch { branch: Vec<usize>, cases: Vec<(usize, Script)> },
 }
 
-/// A board with its frame and its propositional proof.
+/// A board with its frame and its propositional proof. The `frame` is `pentagon` (the default,
+/// `Solution/Theory/FarFrames.lean`, with `counts`, `first`, `second`, `tags`, `offsets` and
+/// `hints`), `sketch` (`Solution/Theory/Bounded2997/Sketch.lean`: the `graph` of the chart, `tags`
+/// and `offsets`) or `shared` (`Solution/Theory/Bounded2997/SharedBoard.lean`: the `graph`, the
+/// `pairs` of far points with a shared outside neighbour as two lists, and the `tags` of the
+/// names, `r`, `n<i>`, `f<i>`, `j<s>`, `p<i>.<j>`; or, with `patterns`, a board refuted for the
+/// representations recoloured by `s` with the profile `m` of
+/// `Solution/Theory/Bounded2997/SharedProfile.lean`, one `[m, s, tags]` for each). A `name`
+/// replaces `<far>_<index>` in the names of the modules.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BoardData {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub frame: Option<String>,
     pub far: usize,
     pub index: usize,
     pub n: usize,
     pub cells: String,
     pub stars: String,
+    #[serde(default)]
     pub counts: Vec<usize>,
+    #[serde(default)]
     pub first: Vec<usize>,
+    #[serde(default)]
     pub second: Vec<usize>,
+    #[serde(default)]
+    pub graph: Option<String>,
+    #[serde(default)]
+    pub pairs: Option<(Vec<usize>, Vec<usize>)>,
+    #[serde(default)]
+    pub patterns: Vec<(usize, bool, String)>,
     pub tags: String,
+    #[serde(default)]
     pub offsets: Vec<usize>,
+    #[serde(default)]
     pub hints: String,
     pub epoch: usize,
     pub inputs: usize,
@@ -826,7 +849,7 @@ end {ns}
 /// The modules of a board: the proof, in parts, and the frame.
 fn board_files(module: &str, ns: &str, name: &str, theory: &str, b: &BoardData) -> Vec<(String, String)> {
     let (rows, hints) = proof(b);
-    let tagname = format!("{}_{}", b.far, b.index);
+    let tagname = b.name.clone().unwrap_or_else(|| format!("{}_{}", b.far, b.index));
     let maxlit = rows.iter().flat_map(|r| r.lits.iter()).max().copied().unwrap_or(1);
     let wl = width(maxlit);
     let mut learned = 0;
@@ -963,6 +986,32 @@ end {ns}
         );
         files.push((format!("{base}.Part{p}"), text));
     }
+    let last = parts.len() - 1;
+    let mut good = format!("good_zero M db{tagname} {wl}");
+    for (p, &(_, hi)) in parts.iter().enumerate() {
+        good = format!("({good}).extendTo part{tagname}_{p} (n := {hi}) rfl");
+    }
+    let refuted = format!(
+        "/-- The board {tagname} has no model. -/
+theorem refuted{tagname} {{X : Type}} {{R : C.Rep X}} (M : board{tagname}.Model C R) : False :=
+  false_of_good (last := {})
+    ({good})
+    (by decide +kernel)
+",
+        rows.len() - 1
+    );
+    match b.frame.as_deref() {
+        Some("sketch") => {
+            files.push((base.clone(), sketch_file(&base, ns, name, theory, b, &tagname, last, &refuted)));
+            return files;
+        }
+        Some("shared") => {
+            files.push((base.clone(), shared_file(&base, ns, name, theory, b, &tagname, last, &refuted)));
+            return files;
+        }
+        None | Some("pentagon") => {}
+        Some(other) => panic!("unknown frame {other}"),
+    }
     // the frame and the conclusion
     let tags: Vec<String> = b.tags.split_whitespace().map(tag_term).collect();
     assert_eq!(tags.len(), b.n);
@@ -981,11 +1030,6 @@ end {ns}
     let offsets = bank(&nums(&b.offsets), &format!("offsets{tagname}"), "ℕ", &mut defs, 64);
     let hintbank = bank(&nums(&hints_of), &format!("hints{tagname}"), "ℕ", &mut defs, 64);
     assert_eq!(b.counts.len(), f);
-    let last = parts.len() - 1;
-    let mut good = format!("good_zero M db{tagname} {wl}");
-    for (p, &(_, hi)) in parts.iter().enumerate() {
-        good = format!("({good}).extendTo part{tagname}_{p} (n := {hi}) rfl");
-    }
     let mut text = format!(
         "{HEADER}
 public import {base}.Part{last}
@@ -1033,12 +1077,7 @@ def index{tagname} : Index :=
 def hints{tagname} : Bank ℕ :=
   {}
 
-/-- The board {tagname} has no model. -/
-theorem refuted{tagname} {{X : Type}} {{R : C.Rep X}} (M : board{tagname}.Model C R) : False :=
-  false_of_good (last := {})
-    ({})
-    (by decide +kernel)
-
+{refuted}
 /-- The chart {tagname} is impossible. -/
 theorem absent{tagname} {{X : Type}} [Fintype X] {{R : C.Rep X}} (hfive : Five R) {{x : X}}
     (chart : Chart R x {f} (graphs{f}.read {})) : False := by
@@ -1054,13 +1093,235 @@ end {ns}
         &offsets,
         &tagbank,
         &hintbank,
-        rows.len() - 1,
-        good,
         b.index
     )
     .unwrap();
     files.push((base.clone(), text));
     files
+}
+
+/// The term of a name of a shared frame: `r`, `n<i>`, `f<i>`, `j<s>` or `p<i>.<j>`.
+fn name_term(tag: &str) -> String {
+    if tag == "r" {
+        ".root".to_string()
+    } else if let Some(i) = tag.strip_prefix('n') {
+        format!(".near {i}")
+    } else if let Some(i) = tag.strip_prefix('f') {
+        format!(".far {i}")
+    } else if let Some(i) = tag.strip_prefix('j') {
+        format!(".joint {i}")
+    } else if let Some(rest) = tag.strip_prefix('p') {
+        let (i, j) = rest.split_once('.').unwrap();
+        format!(".privatePt {i} {j}")
+    } else {
+        panic!("bad name {tag}")
+    }
+}
+
+/// The conclusion of a board with a sketch frame (`Solution/Theory/Bounded2997/Sketch.lean`).
+#[allow(clippy::too_many_arguments)]
+fn sketch_file(base: &str, ns: &str, name: &str, theory: &str, b: &BoardData, tagname: &str, last: usize,
+               refuted: &str) -> String {
+    let f = b.far;
+    let graph = b.graph.as_deref().expect("a sketch board has a graph");
+    let tags: Vec<String> = b.tags.split_whitespace().map(tag_term).collect();
+    assert_eq!(tags.len(), b.n);
+    assert_eq!(b.offsets.len(), f);
+    let mut defs = Vec::new();
+    let nums = |v: &[usize]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    let tagbank = bank(&tags, &format!("tags{tagname}"), "Tag", &mut defs, 64);
+    let offsets = bank(&nums(&b.offsets), &format!("offsets{tagname}"), "ℕ", &mut defs, 64);
+    let mut text = format!(
+        "{HEADER}
+public import {base}.Part{last}
+
+/-!
+# The board {tagname} of {name} has no model
+
+The board of the chart {} of the far graphs on {f} vertices has no model, and the chart is
+impossible: it gives a sketch frame (`{theory}.frame`) and the frame gives a model of the board.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded {theory}
+",
+        b.index
+    );
+    for d in defs {
+        write!(text, "\n{d}").unwrap();
+    }
+    write!(
+        text,
+        "
+/-- The first names of the outside neighbours of the far points of the board {tagname}. -/
+def offsets{tagname} : Bank ℕ :=
+  {offsets}
+
+/-- The names of the board {tagname}. -/
+def index{tagname} : Index :=
+  ⟨{tagbank},
+    (· + 1), (· + 6), fun i j => offsets{tagname}.read i + j⟩
+
+{refuted}
+/-- The chart {tagname} is impossible. -/
+theorem absent{tagname} {{X : Type}} [Fintype X] {{R : C.Rep X}} {{x : X}}
+    (chart : Chart R x {f} {graph}) : False := by
+  classical
+  obtain ⟨s⟩ := select R x chart
+  obtain ⟨F⟩ := frame s
+  exact refuted{tagname} (F.model index{tagname} (by decide +kernel) (by decide +kernel)
+    (by decide +kernel))
+
+end {ns}
+"
+    )
+    .unwrap();
+    text
+}
+
+/// The index of a board with a shared frame: the names `tags` of its names, for the pairs `pairs`.
+fn shared_index(tags: &str, n: usize, f: usize, k: usize, pairs: &str, graph: &str, iname: &str,
+                board: &str, doc: &str) -> String {
+    let terms: Vec<String> = tags.split_whitespace().map(name_term).collect();
+    assert_eq!(terms.len(), n);
+    format!(
+        "
+/-- The names of the frame of the names of {doc}. -/
+def tags{iname} : Fin {n} → Name {f} {k} :=
+  ![{}]
+
+/-- The names of {doc}. -/
+def index{iname} : SharedIndex {f} {k} {pairs} {graph} {board} where
+  tag := tags{iname}
+  valid := by
+    change ∀ z : Fin {n}, live {pairs} {graph} (tags{iname} z)
+    decide +kernel
+  onto := by
+    intro t h
+    cases t with
+    | root => exact (by decide +kernel : ∃ z, tags{iname} z = .root)
+    | near i => exact (by decide +kernel : ∀ i : Fin 5, ∃ z, tags{iname} z = .near i) i
+    | far i => exact (by decide +kernel : ∀ i : Fin {f}, ∃ z, tags{iname} z = .far i) i
+    | joint s => exact (by decide +kernel : ∀ s : Fin {k}, ∃ z, tags{iname} z = .joint s) s
+    | privatePt i j =>
+      exact (by decide +kernel : ∀ i : Fin {f}, ∀ j : Fin (privateCount {pairs} {graph} i),
+        ∃ z, tags{iname} z = .privatePt i j) i ⟨j, h⟩
+",
+        terms.join(", ")
+    )
+}
+
+/// The conclusion of a board with a shared frame (`Solution/Theory/Bounded2997/SharedBoard.lean`
+/// and `SharedProfile.lean`).
+#[allow(clippy::too_many_arguments)]
+fn shared_file(base: &str, ns: &str, name: &str, theory: &str, b: &BoardData, tagname: &str, last: usize,
+               refuted: &str) -> String {
+    let f = b.far;
+    let (lo, hi) = b.pairs.as_ref().expect("a shared board has pairs");
+    let k = lo.len();
+    let list = |v: &[usize]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ");
+    let graph = b.graph.as_deref().expect("a shared board has a graph");
+    let colored = !b.patterns.is_empty();
+    let (what, how) = if colored {
+        ("the profiles of the shared frames of the chart `SixThree`",
+         "each profile `SixThree.K m` of a shared frame gives a model of the board, for the representation in \
+          which the atoms `a` and `b` are exchanged or not (`coloredModel`)")
+    } else {
+        ("the chart", "the chart gives a shared frame (`frames`), which gives a model of the board (`rawModel`)")
+    };
+    let mut text = format!(
+        "{HEADER}
+public import {base}.Part{last}
+
+/-!
+# The board {tagname} of {name} has no model
+
+The board {tagname} has no model, and {what} are impossible: {how}.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace {ns}
+
+open Cslib.RelationAlgebra Bounded {theory}
+"
+    );
+    if colored {
+        assert_eq!((f, k, graph), (6, 4, "0x70030000000000"));
+        write!(text, "\n{refuted}").unwrap();
+        for (m, s, tags) in &b.patterns {
+            text.push_str(&shared_index(tags, b.n, f, k, "SixThree.P", "SixThree.g", &format!("{tagname}_{m}"),
+                &format!("board{tagname}"), &format!("the board {tagname} for the profile {m}")));
+            write!(
+                text,
+                "
+/-- The profile {m} of the shared frames of the chart `SixThree` is impossible. -/
+theorem pattern{m} {{X : Type}} {{R : C.Rep X}} {{Q : Profile 6 4}}
+    (F : SharedFrame R SixThree.P SixThree.g Q)
+    (h : ∀ t, live SixThree.P SixThree.g t → Q.color t = (SixThree.K {m}).color t) : False :=
+  refuted{tagname} (coloredModel index{tagname}_{m} F (SixThree.K {m}).color {s} h (by decide +kernel)
+    (by decide +kernel))
+"
+            )
+            .unwrap();
+        }
+    } else {
+        let pairs = format!("pairs{tagname}");
+        write!(
+            text,
+            "
+/-- The pairs of far points of the chart {tagname} with a shared outside neighbour. -/
+abbrev {pairs} : Pairs {f} {k} :=
+  ⟨![{}], ![{}]⟩
+",
+            list(lo),
+            list(hi)
+        )
+        .unwrap();
+        text.push_str(&shared_index(&b.tags, b.n, f, k, &pairs, graph, tagname, &format!("board{tagname}"),
+            &format!("the board {tagname}")));
+        write!(
+            text,
+            "
+{refuted}
+/-- The chart {tagname} is impossible. -/
+theorem absent{tagname} {{X : Type}} [Fintype X] {{R : C.Rep X}} {{x : X}}
+    (chart : Chart R x {f} {graph}) : False := by
+  classical
+  obtain ⟨h⟩ := select R x chart
+  obtain ⟨s⟩ := selectShared h {pairs} (by decide +kernel)
+  obtain ⟨_, ⟨F⟩⟩ := frames h s
+  exact refuted{tagname} (rawModel index{tagname} F (by decide +kernel) (by decide +kernel))
+"
+        )
+        .unwrap();
+    }
+    write!(text, "\nend {ns}\n").unwrap();
+    text
+}
+
+/// The board modules of the boards `only` (all when empty) of a data file, for the algebra with
+/// the module `module`.
+pub fn board_modules(module: &str, namespace: &str, name: &str, index: usize, data_name: &str,
+                     only: &[String]) -> Vec<(String, String)> {
+    let data = load(data_name);
+    let own = format!("Solution.{module}");
+    let ns = format!("{namespace}.RA{index}");
+    let mut files = Vec::new();
+    for b in &data.boards {
+        let tagname = b.name.clone().unwrap_or_else(|| format!("{}_{}", b.far, b.index));
+        if only.is_empty() || only.contains(&tagname) {
+            files.extend(board_files(&own, &ns, name, &data.theory, b));
+        }
+    }
+    files.into_iter().map(|(m, t)| (m, wrap_long(&t))).collect()
 }
 
 /// The module of the excluded numbers of far points.

@@ -66,6 +66,17 @@ fn main() {
         lean::ops(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args.get(5).map(|x| x.parse().unwrap()).unwrap_or(0));
         return;
     }
+    if args.len() >= 7 && args[1] == "bounded-boards" {
+        // certgen bounded-boards <s> <n> <index> <data-name> <repo-root> [board...]: write the
+        // modules of some boards of a certificate of the kind `bounded`, to measure them alone.
+        let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
+        let module = format!("Catalog.Atoms5.S{s}N{n}.RA{index:04}");
+        let name = format!("${index}$");
+        for (part, text) in bounded::board_modules(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5], &args[7..]) {
+            catalog::write_module(&PathBuf::from(&args[6]), &part, &text);
+        }
+        return;
+    }
     if args.len() >= 3 && args[1] == "catalog" {
         let path = args.get(3).map(PathBuf::from).unwrap_or_else(catalog::default_path);
         catalog::generate(&PathBuf::from(&args[2]), &path);
