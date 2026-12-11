@@ -102126,7 +102126,9 @@
         {
           "cycles": ["bbb", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "dcc", "abc", "abd", "acd"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "pebbles": 9,
+          "chunks": "catalog.chunks/S4N0/1891.json"
         },
         {
           "cycles": ["aaa", "bbb", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "dcc", "abc", "abd", "acd"],

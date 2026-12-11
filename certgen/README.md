@@ -489,16 +489,16 @@ build times, and what is known about the algebras in the list below, in particul
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 82 | 1 |
 | ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
-| ⟨1, 4, 0⟩ | 3013 | 2986 | 27 |
-| **All** | **4527** | **4473** | **54** |
+| ⟨1, 4, 0⟩ | 3013 | 2987 | 26 |
+| **All** | **4527** | **4474** | **53** |
 
 The algebras without a proof, by their numbers in their types:
 
 * ⟨1, 0, 2⟩, 1 of 83: 79.
 * ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
   1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
-* ⟨1, 4, 0⟩, 27 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1891, 1893, 1895, 2747, 2752, 2777,
-  2781, 2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 2997, 3003.
+* ⟨1, 4, 0⟩, 26 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
+  2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 2997, 3003.
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was
@@ -614,7 +614,10 @@ literature was not exhaustive, so each of them may be known.
     (`RACatalog.S2N1.representable_ra736`);
   * refutations with networks of seven points, by the game with 8 pebbles, of $1158_{1316}$ and
     of $671_{3013}$, $1875_{3013}$, $1889_{3013}$, $2627_{3013}$ and $2739_{3013}$
-    (`RACatalog.S2N1.not_representable_ra1158` and so on).
+    (`RACatalog.S2N1.not_representable_ra1158` and so on);
+  * a refutation with networks of eight points, as for 9 pebbles, of $1891_{3013}$, found by a
+    guided search of another agent and stored as it was found
+    (`RACatalog.S4N0.not_representable_ra1891`).
 
 ### The open algebras of type ⟨1, 0, 2⟩, one by one
 

@@ -33,7 +33,7 @@ algebra is representable or not.
 The numbers of algebras of each type that are proved representable, that are proved not
 representable, and that have no proof are: ⟨1, 0, 0⟩: 1, 0 and 0; ⟨1, 1, 0⟩: 2, 0 and 0; ⟨1, 0, 1⟩:
 3, 0 and 0; ⟨1, 2, 0⟩: 7, 0 and 0; ⟨1, 1, 1⟩: 26, 11 and 0; ⟨1, 3, 0⟩: 45, 20 and 0; ⟨1, 0, 2⟩: 50,
-32 and 1; ⟨1, 2, 1⟩: 347, 943 and 26; ⟨1, 4, 0⟩: 590, 2396 and 27.
+32 and 1; ⟨1, 2, 1⟩: 347, 943 and 26; ⟨1, 4, 0⟩: 590, 2397 and 26.
 
 Every algebra that is settled in the literature recorded in `certgen/catalog.json` has a proof, and
 the others have none.
