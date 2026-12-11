@@ -3,13 +3,13 @@
 This repository formalizes the number of finite integral relation algebras up to isomorphism through
 7 atoms, a total of 344,814,057,187 relation algebras. It also provides a catalog (see
 [`Catalog`](Catalog/)) of relation algebras through five atoms, for which we prove representability
-or non-representability for all but 55 of 4,527 algebras. This catalog is proven to uniquely
+or non-representability for all but 52 of 4,527 algebras. This catalog is proven to uniquely
 enumerate the isomorphism classes of relation algebras through five atoms.
 
 The fundamental definitions and statements about isomorphism classes were previously reviewed in
 [CSLib](https://github.com/leanprover/cslib/), along with the term elaborator used for constructing
-the catalog. Across two main sessions totaling about 67 hours, Claude Fable 5.2, Claude Opus 5.5,
-Astra 6.2, and other subagents used about 4.21 billion input tokens and 19.3 million output
+the catalog. Across three main sessions totaling about 75 hours, Claude Fable 5.2, Claude Opus 5.5,
+Astra 6.2, and other subagents used about 5.53 billion input tokens and 26.4 million output
 tokens to provide proofs.
 
 For efficiency reasons, these proofs use a certificate system, with the Lean files being generated

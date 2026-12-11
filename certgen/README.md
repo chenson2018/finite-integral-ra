@@ -489,6 +489,8 @@ certificate in `catalog.json`. The table and the list are printed by `certgen st
 [`PROVING-RUN.md`](PROVING-RUN.md) records the session of 30 November and 1 December 2026 in
 which most of the algebras with five atoms were settled: the agents and what they proved, the
 build times, and what is known about the algebras in the list below, in particular $79_{83}$.
+Its addendum records the session of 11 December 2026, in which three algebras of its list were
+settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 
 <!-- status:begin -->
 | Type | Algebras | Proved | Unproved |
@@ -592,13 +594,13 @@ literature was not exhaustive, so each of them may be known.
   two nodes part are weighted by powers of two, with infinitely many children of every node
   (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
   the search finds no table with finitely many digits.
-* The algebras of the columns *not-found, proved* of the table, of which 292 are representable
-  and 225 are not. No statement about them was found. Most have a local strategy (219) or a
+* The algebras of the columns *not-found, proved* of the table, of which 319 are representable
+  and 248 are not. No statement about them was found. Most have a local strategy (219) or a
   refutation by lemmas with networks of at most five points (124), as a tree of steps (17), or in
-  chunks with networks of six or seven points (84), and a few have a valuation colouring, a finite
-  table or a refinement of the fixed family that `certify` tries. The following were left
+  chunks with networks of six or seven points (101), and a few have a valuation colouring, a
+  finite table or a refinement of the fixed family that `certify` tries. The following were left
   unproved by a first pass of `certify` and found later, with the searches and kinds of
-  certificates added for them and with the game with 8 pebbles:
+  certificates added for them and with the games with 8 and 9 pebbles:
   * 40 refinements with a local strategy found by the search `refine`, with 6 to 9 diversity
     atoms, such as `RACatalog.S4N0.representable_ra2054` (split `0.1,0.1,0.1,0.1`) and
     `representable_ra2926` (split `2.0,1.1,2.0,2.0`);
@@ -624,12 +626,25 @@ literature was not exhaustive, so each of them may be known.
     `RACatalog.S4N0.representable_ra1472` and so on);
   * rules that keep a class of four-point networks for $736_{1316}$
     (`RACatalog.S2N1.representable_ra736`);
-  * refutations with networks of seven points, by the game with 8 pebbles, of $1158_{1316}$ and
-    of $671_{3013}$, $1875_{3013}$, $1889_{3013}$, $2627_{3013}$ and $2739_{3013}$
+  * marked ultrametric spaces for $380_{3013}$ and $382_{3013}$
+    (`RACatalog.S4N0.representable_ra380` and `representable_ra382`);
+  * refutations with networks of seven points of 34 algebras, by the game with 8 pebbles or,
+    for twelve of them, by a guided search of another agent whose refutation is stored as it
+    was found: 399, 434, 439, 583, 739, 758, 1017, 1018, 1019, 1158, 1160, 1162, 1168, 1173,
+    1175, 1230, 1259, 1260, 1267 and 1268 of type ⟨1, 2, 1⟩, and 671, 1801, 1802, 1803, 1875,
+    1889, 2627, 2650, 2689, 2739, 2820, 2849, 2936 and 2988 of type ⟨1, 4, 0⟩
     (`RACatalog.S2N1.not_representable_ra1158` and so on);
-  * a refutation with networks of eight points, as for 9 pebbles, of $1891_{3013}$, found by a
-    guided search of another agent and stored as it was found
-    (`RACatalog.S4N0.not_representable_ra1891`).
+  * refutations with networks of eight points: of $584_{1316}$, $2630_{3013}$ and $2690_{3013}$
+    by the game with 9 pebbles, and of $1891_{3013}$ by a guided search of another agent, stored
+    as it was found (`RACatalog.S4N0.not_representable_ra1891`): 78,625 lemmas in 2,669 chunks
+    of at most 32, a file of 20.5 MB, checked in 3.5 hours of processor time (46 minutes with
+    the chunks in parallel). The full game with 9 pebbles was not played to its end on this
+    algebra, so `certify --redo-all` would not find this certificate again;
+  * bounded searches for $2963_{3013}$ and $2997_{3013}$, whose representations are all finite
+    and small (`RACatalog.S4N0.not_representable_ra2963` and `not_representable_ra2997`, the
+    certificates `bounded` described above; 0.5 and 2.1 hours of processor time). The
+    reductions and the propositional refutations were found by another agent in the session of
+    PROVING-RUN.md and brought here on 11 December 2026.
 
 ### The open algebras of type ⟨1, 0, 2⟩, one by one
 
