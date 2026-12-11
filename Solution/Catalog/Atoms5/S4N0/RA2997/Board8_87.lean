@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Solution.Catalog.Atoms5.S4N0.RA2997.Board8_87.Part0
+
+/-!
+# The board 8_87 of $2997_{3013}$ has no model
+
+The board of the chart 87 of the far graphs on 8 vertices has no model, and the chart is
+impossible: it gives a sketch frame (`Bounded2997.frame`) and the frame gives a model of the board.
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace RACatalog.S4N0.RA2997
+
+open Cslib.RelationAlgebra Bounded Bounded2997
+
+/-- The first names of the outside neighbours of the far points of the board 8_87. -/
+def offsets8_87 : Bank ℕ :=
+  (.fork (.fork (.fork (.leaf 14) (.leaf 27)) (.fork (.leaf 20) (.leaf 31))) (.fork (.fork
+      (.leaf 17) (.leaf 29)) (.fork (.leaf 24) (.leaf 34))))
+
+/-- The names of the board 8_87. -/
+def index8_87 : Index :=
+  ⟨(.fork (.fork (.fork (.fork (.fork (.fork (.leaf .root) (.leaf (.outside 6 1))) (.leaf
+      (.outside 0 2))) (.fork (.leaf (.far 2)) (.leaf (.outside 3 0)))) (.fork (.fork (.leaf
+      (.near 3)) (.leaf (.outside 2 0))) (.fork (.leaf (.far 6)) (.leaf (.outside 4 1))))) (.fork
+      (.fork (.fork (.fork (.leaf (.near 1)) (.leaf (.outside 7 0))) (.leaf (.outside 1 1))) (.fork
+      (.leaf (.far 4)) (.leaf (.outside 3 2)))) (.fork (.fork (.leaf (.far 0)) (.leaf
+      (.outside 2 2))) (.fork (.leaf (.outside 0 0)) (.leaf (.outside 5 1)))))) (.fork (.fork
+      (.fork (.fork (.fork (.leaf (.near 0)) (.leaf (.outside 6 2))) (.leaf (.outside 1 0))) (.fork
+      (.leaf (.far 3)) (.leaf (.outside 3 1)))) (.fork (.fork (.leaf (.near 4)) (.leaf
+      (.outside 2 1))) (.fork (.leaf (.far 7)) (.leaf (.outside 5 0))))) (.fork (.fork (.fork
+      (.fork (.leaf (.near 2)) (.leaf (.outside 7 1))) (.leaf (.outside 1 2))) (.fork (.leaf
+      (.far 5)) (.leaf (.outside 4 0)))) (.fork (.fork (.leaf (.far 1)) (.leaf (.outside 2 3)))
+      (.fork (.leaf (.outside 0 1)) (.leaf (.outside 6 0))))))),
+    (· + 1), (· + 6), fun i j => offsets8_87.read i + j⟩
+
+/-- The board 8_87 has no model. -/
+theorem refuted8_87 {X : Type} {R : C.Rep X} (M : board8_87.Model C R) : False :=
+  false_of_good (last := 23)
+    ((good_zero M db8_87 13).extendTo part8_87_0 (n := 24) rfl)
+    (by decide +kernel)
+
+/-- The chart 8_87 is impossible. -/
+theorem absent8_87 {X : Type} [Fintype X] {R : C.Rep X} {x : X}
+    (chart : Chart R x 8 0xe00a014030000000000) : False := by
+  classical
+  obtain ⟨s⟩ := select R x chart
+  obtain ⟨F⟩ := frame s
+  exact refuted8_87 (F.model index8_87 (by decide +kernel) (by decide +kernel)
+    (by decide +kernel))
+
+end RACatalog.S4N0.RA2997

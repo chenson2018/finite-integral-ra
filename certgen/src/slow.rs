@@ -23,6 +23,8 @@
 //!   by a SAT solver in at most `rounds` rounds (see `quads.rs`).
 //! * `classes <n>`: a dense linear order divided into exactly `n` dense classes (see
 //!   `certify.rs`).
+//! * `bounded <name>`: the certificate of the kind `bounded` whose data is in the file
+//!   `catalog.bounded/<name>.json` (see `bounded.rs`), after its propositional proofs replay.
 //! * `orders <n> [<n1>x<n2>x...]`: two independent dense orders divided into exactly `n` dense
 //!   classes; with a product of cyclic groups of order `n`, only matrices invariant under its
 //!   translations.
@@ -60,6 +62,7 @@ pub fn find(alg: &Algebra, search: &str, _known: &Known) -> Option<Cert> {
                 words.next().map(|g| g.split('x').map(|x| x.parse().expect("a group")).collect());
             crate::certify::find_orders_exactly(alg, m, group.as_deref())
         }
+        "bounded" => crate::bounded::find(alg, params.trim(), &crate::catalog::mask_literal(alg)),
         _ => panic!("unknown search {search}"),
     }
 }
@@ -89,5 +92,6 @@ pub fn kind(cert: &Cert) -> &'static str {
         Cert::Chunks { .. } => "chunks",
         Cert::Subalgebra { .. } => "subalgebra",
         Cert::Extension { .. } => "extension",
+        Cert::Bounded { .. } => "bounded",
     }
 }

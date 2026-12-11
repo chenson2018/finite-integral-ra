@@ -19,8 +19,11 @@
 //! [literature.json]` records what the literature says about representability (see
 //! `literature.rs`). `certgen status [catalog.json]` prints the table of progress of the README.
 //! `certgen refine ...` and its variants search for refinements with a local strategy of a given
-//! split of the atoms (see `refine.rs`).
+//! split of the atoms (see `refine.rs`). `certgen traces <S<s>N<n>/<index>> <repo-root> [total]`
+//! writes the modules of the trace certificates of one algebra alone (see `traces.rs`); `certgen
+//! catalog` writes them with the other modules of its certificate of the kind `bounded`.
 
+mod bounded;
 mod catalog;
 mod cayley;
 mod certify;
@@ -42,6 +45,7 @@ mod slow;
 mod row;
 mod symm;
 mod sys;
+mod traces;
 mod tree;
 
 use std::path::PathBuf;
@@ -63,6 +67,27 @@ fn main() {
     }
     if args.len() >= 5 && args[1] == "ops" {
         lean::ops(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args.get(5).map(|x| x.parse().unwrap()).unwrap_or(0));
+        return;
+    }
+    if args.len() >= 7 && args[1] == "bounded-boards" {
+        // certgen bounded-boards <s> <n> <index> <data-name> <repo-root> [board...]: write the
+        // modules of some boards of a certificate of the kind `bounded`, to measure them alone
+        // (with `all`: all its modules).
+        let (s, n, index): (usize, usize, usize) = (args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap());
+        let module = format!("Catalog.Atoms5.S{s}N{n}.RA{index:04}");
+        let name = format!("${index}$");
+        let files = if args.get(7).map(|a| a.as_str()) == Some("all") {
+            bounded::files(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5])
+        } else {
+            bounded::board_modules(&module, &format!("RACatalog.S{s}N{n}"), &name, index, &args[5], &args[7..])
+        };
+        for (part, text) in files {
+            catalog::write_module(&PathBuf::from(&args[6]), &part, &text);
+        }
+        return;
+    }
+    if args.len() >= 4 && args[1] == "traces" {
+        traces::main(&args[2..]);
         return;
     }
     if args.len() >= 3 && args[1] == "catalog" {

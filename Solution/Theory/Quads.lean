@@ -25,8 +25,8 @@ point and its repetitions then follows from laws of the admitted quartets: they 
 a rotation of the four points, give cycles on their triangles, and contain the quartets with
 repeated points that come from cycles (`Quads.Age.Lawful`).
 
-The networks of the construction extend each other, but do not always grow: a cycle that already
-has a witness needs no new point (`Quads.exists_rep_of_monotone`). The main results are
+The networks of the construction extend each other, and a cycle that already has a witness needs
+no new point (`Patches.exists_rep_of_extensions`). The main results are
 `Quads.exists_rep` and `IntegralAtom.representable_of_quads`, whose hypotheses are computations
 that `decide +kernel` checks: `Quads.Data.checkAge` for the admitted quartets,
 `Quads.Data.checkRule` for each rule (the condition for all three old points is tested for all
@@ -43,74 +43,6 @@ namespace Cslib.RelationAlgebra
 namespace Quads
 
 open RACert CycleCode FastRef Patches
-
-/-! ### The limit of networks that extend each other -/
-
-/-- A class of finite networks of a coded atom structure `C` in which every cycle on a pair of
-points has a witness in a network of the class that extends it gives a representation. -/
-theorem exists_rep_of_monotone (C : CycleCode) (G : Table → Prop)
-    (start : ∃ S, G S ∧ 0 < S.size) (net : ∀ {S}, G S → C.IsNet S.size S.lab)
-    (ext : ∀ {S}, G S → ∀ i j a b : ℕ, ∃ T, G T ∧ S.Extends T ∧
-      (i < S.size → j < S.size → a < C.k → b < C.k → C.cyc a b (S.lab i j) = true →
-        ∃ z < T.size, T.lab i z = a ∧ T.lab z j = b)) :
-    ∃ X : Type, Nonempty X ∧ Nonempty (C.Rep X) := by
-  classical
-  obtain ⟨S, hS, hpos⟩ := start
-  let step (n : ℕ) (V : {V : Table // G V}) : {W : Table // G W} :=
-    let d := defectAt n
-    have h := ext V.property d.1 d.2.1 d.2.2.1 d.2.2.2
-    ⟨h.choose, h.choose_spec.1⟩
-  let seq (n : ℕ) : {V : Table // G V} := Nat.rec ⟨S, hS⟩ step n
-  have spec (n : ℕ) : (seq n).val.Extends (seq (n + 1)).val ∧
-      (let d := defectAt n
-       d.1 < (seq n).val.size → d.2.1 < (seq n).val.size → d.2.2.1 < C.k → d.2.2.2 < C.k →
-       C.cyc d.2.2.1 d.2.2.2 ((seq n).val.lab d.1 d.2.1) = true →
-       ∃ z < (seq (n + 1)).val.size, (seq (n + 1)).val.lab d.1 z = d.2.2.1 ∧
-         (seq (n + 1)).val.lab z d.2.1 = d.2.2.2) :=
-    (ext (seq n).property _ _ _ _).choose_spec.2
-  have mono {m n : ℕ} (h : m ≤ n) : (seq m).val.Extends (seq n).val := by
-    induction n, h using Nat.le_induction with
-    | base => exact Table.Extends.refl _
-    | succ n _ ih => exact ih.trans (spec n).1
-  let X := {i : ℕ // ∃ n, i < (seq n).val.size}
-  let at_ (x : X) : ℕ := x.property.choose
-  have occurs (x : X) : x.val < (seq (at_ x)).val.size := x.property.choose_spec
-  let L (x y : X) := (seq (max (at_ x) (at_ y))).val.lab x y
-  have big {x : X} {n : ℕ} (h : at_ x ≤ n) : x.val < (seq n).val.size :=
-    (occurs x).trans_le (mono h).1
-  have agree {n : ℕ} {x y : X} (hx : x.val < (seq n).val.size) (hy : y.val < (seq n).val.size) :
-      L x y = (seq n).val.lab x y := by
-    have hx' := big (le_max_left (at_ x) (at_ y))
-    have hy' := big (le_max_right (at_ x) (at_ y))
-    rcases le_total (max (at_ x) (at_ y)) n with h | h
-    · exact ((mono h).2 _ hx' _ hy').symm
-    · exact (mono h).2 _ hx _ hy
-  refine ⟨X, ⟨⟨0, 0, hpos⟩⟩, ⟨⟨L, fun x y => ?_, fun x y => ?_, fun x y z => ?_,
-    fun x y a b ha hb h => ?_⟩⟩⟩
-  · exact (net (seq _).property).lt (big (le_max_left ..)) (big (le_max_right ..))
-  · exact ((net (seq _).property).eq_zero_iff (big (le_max_left ..))
-      (big (le_max_right ..))).trans Subtype.val_injective.eq_iff
-  · let n := max (max (at_ x) (at_ y)) (at_ z)
-    have hx := big ((le_max_left (at_ x) (at_ y)).trans (le_max_left _ (at_ z)))
-    have hy := big ((le_max_right (at_ x) (at_ y)).trans (le_max_left _ (at_ z)))
-    have hz := big (le_max_right (max (at_ x) (at_ y)) (at_ z))
-    rw [agree hx hz, agree hz hy, agree hx hy]
-    exact (net (seq n).property).cyc hx hy hz
-  · let n := Nat.pair (Nat.pair (Nat.pair x.val y.val) (Nat.pair a b)) (max (at_ x) (at_ y))
-    have ge : max (at_ x) (at_ y) ≤ n := Nat.right_le_pair _ _
-    have hx := big ((le_max_left (at_ x) (at_ y)).trans ge)
-    have hy := big ((le_max_right (at_ x) (at_ y)).trans ge)
-    have d : defectAt n = (x.val, y.val, a, b) := by simp [n, defectAt]
-    have hit := (spec n).2
-    dsimp only at hit
-    rw [d] at hit
-    dsimp only at hit
-    obtain ⟨z, hz, h₁, h₂⟩ := hit hx hy ha hb ((agree hx hy) ▸ h)
-    let w : X := ⟨z, n + 1, hz⟩
-    have hw : w.val < (seq (n + 1)).val.size := hz
-    have up := (spec n).1.1
-    exact ⟨w, (agree (n := n + 1) (hx.trans_le up) hw).trans h₁,
-      (agree (n := n + 1) hw (hy.trans_le up)).trans h₂⟩
 
 /-! ### Admitted quartets -/
 
@@ -334,7 +266,7 @@ theorem exists_rep {D : Age} (hD : D.Lawful)
       b ≠ 0 → ∃ P : Rule, P.IsOK D ∧ P.chord = c ∧ P.left = a ∧ P.right = b) :
     ∃ X : Type, Nonempty X ∧ Nonempty (D.base.Rep X) := by
   have hk := hD.base
-  refine exists_rep_of_monotone D.base (IsNet D) ⟨⟨1, fun _ _ => 0⟩, ⟨fun _ _ => hk.pos,
+  refine exists_rep_of_extensions D.base hk (IsNet D) ⟨⟨1, fun _ _ => 0⟩, ⟨fun _ _ => hk.pos,
     fun hi hj => by simp only [Nat.lt_one_iff] at hi hj; simp [hi, hj],
     fun _ _ => hk.conv_zero.symm, fun _ _ _ _ => hD.triple hk.pos⟩, Nat.one_pos⟩
     (fun hS => ⟨hS.lt, hS.eq_zero_iff, fun hx hy hz => hS.cyc hD hx hz hy⟩) ?_

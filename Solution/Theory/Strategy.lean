@@ -7,13 +7,14 @@ Authors: Chris Henson
 module
 
 public import Solution.Theory.FiniteRep
-public import Mathlib.Data.Nat.Pairing
+public import Solution.Theory.Game
 
 /-!
 # Representations from local strategies
 
 A finite relation algebra is representable when every finite network can be extended by a point
-that witnesses any given cycle: repeating this for all cycles builds a network on a countable set.
+that witnesses any given cycle: this is a winning strategy for ∃ in the representation game
+(`CycleCode.exists_rep_of_nets`).
 
 Here the extension is given by a *local strategy*. To witness a cycle `(a, b, c)` on an edge
 `(i, j)` labelled `c`, a new point `z` is added with `i → z` labelled `a` and `z → j` labelled
@@ -54,29 +55,6 @@ structure IsStrategy (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop w
   pair {c a b p q p' q' r : ℕ} : C.IsDefect c a b → C.IsSide c a b p q → C.IsSide c a b p' q' →
     0 < r → r < C.k → C.cyc p r p' = true → C.cyc r q' q = true →
     C.cyc (σ c a b p q) r (σ c a b p' q') = true
-
-/-- A network on the points below `n`. -/
-structure IsNet (n : ℕ) (N : ℕ → ℕ → ℕ) : Prop where
-  lt {x y : ℕ} : x < n → y < n → N x y < C.k
-  eq_zero_iff {x y : ℕ} : x < n → y < n → (N x y = 0 ↔ x = y)
-  cyc {x y z : ℕ} : x < n → y < n → z < n → C.cyc (N x z) (N z y) (N x y) = true
-
-variable {C}
-
-theorem IsNet.self {n : ℕ} {N : ℕ → ℕ → ℕ} (hN : C.IsNet n N) {x : ℕ} (hx : x < n) :
-    N x x = 0 := (hN.eq_zero_iff hx hx).mpr rfl
-
-theorem IsNet.pos {n : ℕ} {N : ℕ → ℕ → ℕ} (hN : C.IsNet n N) {x y : ℕ} (hx : x < n) (hy : y < n)
-    (hxy : x ≠ y) : 0 < N x y :=
-  Nat.pos_of_ne_zero fun h => hxy ((hN.eq_zero_iff hx hy).mp h)
-
-theorem IsNet.conv (hC : C.Lawful) {n : ℕ} {N : ℕ → ℕ → ℕ} (hN : C.IsNet n N) {x y : ℕ}
-    (hx : x < n) (hy : y < n) : N y x = C.conv (N x y) := by
-  have h := hN.cyc hx hx hy
-  rw [hN.self hx] at h
-  exact (hC.cyc_zero (hN.lt hx hy) (hN.lt hy hx)).mp h
-
-variable (C)
 
 /-- The label of `z → y`, for a new point `z` that witnesses the cycle `(a, b, N i j)`. -/
 def newLabel (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N : ℕ → ℕ → ℕ) (i j a b y : ℕ) : ℕ :=
@@ -264,179 +242,27 @@ theorem extend_witness :
 
 end Extend
 
-/-- The cycle to witness at step `m`: every tuple `(i, j, a, b)` occurs at infinitely many
-steps. -/
-def defectAt (m : ℕ) : ℕ × ℕ × ℕ × ℕ :=
-  (m.unpair.1.unpair.1.unpair.1, m.unpair.1.unpair.1.unpair.2, m.unpair.1.unpair.2.unpair.1,
-    m.unpair.1.unpair.2.unpair.2)
-
-variable (C)
-
-open Classical in
-/-- One step of the construction: witness the cycle scheduled at step `m`, if it is a cycle on an
-edge of the network and is not yet witnessed. -/
-noncomputable def step (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (m : ℕ) (S : ℕ × (ℕ → ℕ → ℕ)) :
-    ℕ × (ℕ → ℕ → ℕ) :=
-  if (defectAt m).1 < S.1 ∧ (defectAt m).2.1 < S.1 ∧
-      C.IsDefect (S.2 (defectAt m).1 (defectAt m).2.1) (defectAt m).2.2.1
-        (defectAt m).2.2.2 ∧
-      ∀ z < S.1, ¬(S.2 (defectAt m).1 z = (defectAt m).2.2.1 ∧
-        S.2 z (defectAt m).2.1 = (defectAt m).2.2.2) then
-    (S.1 + 1, C.extend σ S.1 S.2 (defectAt m).1 (defectAt m).2.1 (defectAt m).2.2.1
-      (defectAt m).2.2.2)
-  else S
-
-/-- The networks of the construction, starting from a single point. -/
-noncomputable def seq (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : ℕ → ℕ × (ℕ → ℕ → ℕ)
-  | 0 => (1, fun _ _ => 0)
-  | m + 1 => C.step σ m (seq σ m)
-
-variable {C}
-
-section Seq
-
-variable (hC : C.Lawful) {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (hσ : C.IsStrategy σ)
-
-include hC hσ in
-theorem isNet_seq (m : ℕ) : C.IsNet (C.seq σ m).1 (C.seq σ m).2 := by
-  induction m with
-  | zero =>
-    refine ⟨fun _ _ => hC.pos, fun {x y} hx hy => ?_, fun _ _ _ => ?_⟩
-    · have hx' : x < 1 := hx
-      have hy' : y < 1 := hy
-      change (0 : ℕ) = 0 ↔ x = y
-      omega
-    · exact (hC.cyc_zero_left hC.pos hC.pos).mpr rfl
-  | succ m ih =>
-    rw [seq, step]
-    split_ifs with h
-    · exact isNet_extend hC hσ ih h.1 h.2.1 h.2.2.1 h.2.2.2
-    · exact ih
-
-theorem seq_succ_le (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (m : ℕ) :
-    (C.seq σ m).1 ≤ (C.seq σ (m + 1)).1 := by
-  rw [seq, step]
-  split_ifs
-  · exact Nat.le_succ _
-  · exact Nat.le_refl _
-
-theorem seq_succ_apply (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (m : ℕ) {x y : ℕ} (hx : x < (C.seq σ m).1)
-    (hy : y < (C.seq σ m).1) : (C.seq σ (m + 1)).2 x y = (C.seq σ m).2 x y := by
-  rw [seq, step]
-  split_ifs
-  · exact extend_of_lt hx hy
-  · rfl
-
-theorem seq_mono (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {m m' : ℕ} (h : m ≤ m') :
-    (C.seq σ m).1 ≤ (C.seq σ m').1 := by
-  induction m', h using Nat.le_induction with
-  | base => exact Nat.le_refl _
-  | succ m' _ ih => exact ih.trans (seq_succ_le σ m')
-
-theorem seq_apply_of_le (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {m m' : ℕ} (h : m ≤ m') {x y : ℕ}
-    (hx : x < (C.seq σ m).1) (hy : y < (C.seq σ m).1) :
-    (C.seq σ m').2 x y = (C.seq σ m).2 x y := by
-  induction m', h using Nat.le_induction with
-  | base => rfl
-  | succ m' hm ih =>
-    rw [seq_succ_apply σ m' (hx.trans_le (seq_mono σ hm)) (hy.trans_le (seq_mono σ hm)), ih]
-
-/-- The labels of two networks of the construction agree where both are defined. -/
-theorem seq_apply_eq (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {m m' : ℕ} {x y : ℕ}
-    (hx : x < (C.seq σ m).1) (hy : y < (C.seq σ m).1) (hx' : x < (C.seq σ m').1)
-    (hy' : y < (C.seq σ m').1) : (C.seq σ m').2 x y = (C.seq σ m).2 x y := by
-  rcases Nat.le_total m m' with h | h
-  · exact seq_apply_of_le σ h hx hy
-  · exact (seq_apply_of_le σ h hx' hy').symm
-
-include hC hσ in
-/-- Every cycle on an edge of a network of the construction is witnessed at a later step. -/
-theorem exists_witness {m₀ x y a b : ℕ} (hx : x < (C.seq σ m₀).1) (hy : y < (C.seq σ m₀).1)
-    (hd : C.IsDefect ((C.seq σ m₀).2 x y) a b) :
-    ∃ m z, z < (C.seq σ m).1 ∧ x < (C.seq σ m).1 ∧ y < (C.seq σ m).1 ∧
-      (C.seq σ m).2 x z = a ∧ (C.seq σ m).2 z y = b := by
-  let m := Nat.pair (Nat.pair (Nat.pair x y) (Nat.pair a b)) m₀
-  have hm : m₀ ≤ m := Nat.right_le_pair _ _
-  have hdm : defectAt m = (x, y, a, b) := by simp [defectAt, m]
-  have hxm := hx.trans_le (seq_mono σ hm)
-  have hym := hy.trans_le (seq_mono σ hm)
-  have hle := seq_succ_le (C := C) σ m
-  by_cases hw : ∃ z < (C.seq σ m).1, (C.seq σ m).2 x z = a ∧ (C.seq σ m).2 z y = b
-  · obtain ⟨z, hz, h⟩ := hw
-    exact ⟨m, z, hz, hxm, hym, h⟩
-  · have hd' : C.IsDefect ((C.seq σ m).2 x y) a b := by
-      rwa [seq_apply_of_le σ hm hx hy]
-    have hw' : ∀ z < (C.seq σ m).1, ¬((C.seq σ m).2 x z = a ∧ (C.seq σ m).2 z y = b) :=
-      fun z hz h => hw ⟨z, hz, h⟩
-    have hs : C.seq σ (m + 1) =
-        ((C.seq σ m).1 + 1, C.extend σ (C.seq σ m).1 (C.seq σ m).2 x y a b) := by
-      rw [seq, step, hdm]
-      split_ifs with h
-      · rfl
-      · exact absurd ⟨hxm, hym, hd', hw'⟩ h
-    refine ⟨m + 1, (C.seq σ m).1, ?_, hxm.trans_le hle, hym.trans_le hle, ?_⟩
-    · rw [hs]
-      exact Nat.lt_succ_self _
-    · rw [hs]
-      exact extend_witness hC (isNet_seq hC hσ m) hxm hym hd'
-
-end Seq
-
-/-- The points of the limit of the construction. -/
-abbrev Limit (C : CycleCode) (σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Type :=
-  {x : ℕ // ∃ m, x < (C.seq σ m).1}
-
-/-- A step of the construction at which two given points are present. -/
-noncomputable def stage {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (x y : C.Limit σ) : ℕ :=
-  max x.property.choose y.property.choose
-
-theorem lt_stage_left {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (x y : C.Limit σ) :
-    x.val < (C.seq σ (stage x y)).1 :=
-  x.property.choose_spec.trans_le (seq_mono σ (le_max_left _ _))
-
-theorem lt_stage_right {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (x y : C.Limit σ) :
-    y.val < (C.seq σ (stage x y)).1 :=
-  y.property.choose_spec.trans_le (seq_mono σ (le_max_right _ _))
-
-/-- The network on the limit of the construction. -/
-noncomputable def limitRep (hC : C.Lawful) {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (hσ : C.IsStrategy σ) :
-    C.Rep (C.Limit σ) :=
-  have hL (x y : C.Limit σ) {m : ℕ} (hx : x.val < (C.seq σ m).1) (hy : y.val < (C.seq σ m).1) :
-      (C.seq σ (stage x y)).2 x.val y.val = (C.seq σ m).2 x.val y.val :=
-    seq_apply_eq σ hx hy (lt_stage_left x y) (lt_stage_right x y)
-  { L x y := (C.seq σ (stage x y)).2 x.val y.val
-    lt x y := (isNet_seq hC hσ _).lt (lt_stage_left x y) (lt_stage_right x y)
-    eq_zero_iff x y :=
-      ((isNet_seq hC hσ _).eq_zero_iff (lt_stage_left x y) (lt_stage_right x y)).trans
-        Subtype.ext_iff.symm
-    cyc x y z := by
-      let m := max (stage x y) z.property.choose
-      have hx : x.val < (C.seq σ m).1 :=
-        (lt_stage_left x y).trans_le (seq_mono σ (le_max_left _ _))
-      have hy : y.val < (C.seq σ m).1 :=
-        (lt_stage_right x y).trans_le (seq_mono σ (le_max_left _ _))
-      have hz : z.val < (C.seq σ m).1 :=
-        z.property.choose_spec.trans_le (seq_mono σ (le_max_right _ _))
-      rw [hL x z hx hz, hL z y hz hy, hL x y hx hy]
-      exact (isNet_seq hC hσ m).cyc hx hy hz
-    wit x y a b ha hb h := by
-      have hlt := (isNet_seq hC hσ _).lt (lt_stage_left x y) (lt_stage_right x y)
-      have hxx : (C.seq σ (stage x x)).2 x.val x.val = 0 :=
-        (isNet_seq hC hσ _).self (lt_stage_left x x)
-      have hyy : (C.seq σ (stage y y)).2 y.val y.val = 0 :=
-        (isNet_seq hC hσ _).self (lt_stage_left y y)
-      rcases Nat.eq_zero_or_pos a with rfl | ha₀
-      · exact ⟨x, hxx, ((hC.cyc_zero_left hb hlt).mp h)⟩
-      rcases Nat.eq_zero_or_pos b with rfl | hb₀
-      · exact ⟨y, ((hC.cyc_zero_right ha hlt).mp h), hyy⟩
-      obtain ⟨m, z, hz, hx, hy, h₁, h₂⟩ := exists_witness hC hσ (lt_stage_left x y)
-        (lt_stage_right x y) ⟨hlt, ha₀, ha, hb₀, hb, h⟩
-      exact ⟨⟨z, m, hz⟩, (hL x ⟨z, m, hz⟩ hx hz).trans h₁, (hL ⟨z, m, hz⟩ y hz hy).trans h₂⟩ }
-
-/-- A code with a local strategy has a network on a nonempty type. -/
+/-- A code with a local strategy has a network on a nonempty type: the networks on the points
+below some number are closed under witnessing a cycle by a new point. -/
 theorem exists_rep_of_isStrategy (hC : C.Lawful) {σ : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ}
-    (hσ : C.IsStrategy σ) : ∃ (X : Type) (_ : Nonempty X), Nonempty (C.Rep X) :=
-  ⟨C.Limit σ, ⟨⟨0, 0, Nat.zero_lt_one⟩⟩, ⟨limitRep hC hσ⟩⟩
+    (hσ : C.IsStrategy σ) : ∃ (X : Type) (_ : Nonempty X), Nonempty (C.Rep X) := by
+  refine exists_rep_of_nets hC C.IsNet ⟨1, fun _ _ => 0, ⟨fun _ _ => hC.pos,
+    fun hx hy => ⟨fun _ => by omega, fun _ => rfl⟩,
+    fun _ _ _ => (hC.cyc_zero_left hC.pos hC.pos).mpr rfl⟩, Nat.one_pos⟩ id ?_
+  intro n N hN i j a b hi hj ha hb hab
+  by_cases hw : ∃ z < n, N i z = a ∧ N z j = b
+  · exact ⟨n, N, hN, le_rfl, fun _ _ _ _ => rfl, hw⟩
+  have hlt := hN.lt hi hj
+  have ha₀ : 0 < a := Nat.pos_of_ne_zero fun h => by
+    subst h
+    exact hw ⟨i, hi, hN.self hi, (hC.cyc_zero_left hb hlt).mp hab⟩
+  have hb₀ : 0 < b := Nat.pos_of_ne_zero fun h => by
+    subst h
+    exact hw ⟨j, hj, (hC.cyc_zero_right ha hlt).mp hab, hN.self hj⟩
+  have hd : C.IsDefect (N i j) a b := ⟨hlt, ha₀, ha, hb₀, hb, hab⟩
+  exact ⟨n + 1, C.extend σ n N i j a b,
+    isNet_extend hC hσ hN hi hj hd fun z hz h => hw ⟨z, hz, h⟩, n.le_succ,
+    fun _ hx _ hy => extend_of_lt hx hy, n, n.lt_succ_self, extend_witness hC hN hi hj hd⟩
 
 variable (C)
 

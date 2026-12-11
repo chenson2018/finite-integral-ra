@@ -341,7 +341,33 @@ cycles, the two agree.
   and with `"orbit GF<q> <index>"` for a colouring of the field of order `q` by unions of cosets
   of the subgroup of that index of its units, all with a SAT solver; the last two generalize
   Comer's construction to composite moduli and prime powers. The searches `classes` and `orders`
-  are described below.
+  are described below. With `"bounded <name>"` the certificate is read from the data file
+  `catalog.bounded/<name>.json` and kept when its propositional proofs replay (`src/bounded.rs`):
+  a certificate `bounded`, for an algebra whose representations are all small, of a shape that a
+  theory file for the algebra reduces to finitely many finite checks
+  (`Solution/Theory/Bounded2963.lean` for $2963_{3013}$). The data holds a census of the small
+  graphs that can occur (`Solution/Theory/FarGraphs.lean`; its certificates of completeness, a
+  triangle, a vertex of degree four or an isomorphism for every extension by a vertex, are found
+  again by `certgen`), scripts that refute the types of points around a point with four
+  neighbours (`Solution/Theory/StarTypes.lean`), and for each remaining graph a *board*: names
+  that cover a representation, with the atoms allowed between two names, its frame
+  (`Solution/Theory/FarFrames.lean`), and a propositional refutation, the input clauses with the
+  rule that justifies each and the learned clauses (`Solution/Theory/Bounded.lean`). `certgen`
+  finds again, for each learned clause, the earlier clauses that give it by unit propagation, by
+  watched literals as a SAT solver would, and the kernel replays these steps; the refutations
+  were found with a SAT solver by another agent of this project. For $2997_{3013}$
+  (`Solution/Theory/Bounded2997.lean`) the census goes up to ten vertices, checked in parts
+  (`Solution/Theory/FarCensus.lean`), and the boards leave a few *hard* charts that are not
+  refuted; instead, a point with a hard chart forces a representation to have 28, 30, 32 or 34
+  points, with known numbers of points at each atom and bounds on the intersection numbers of
+  each pair. The trace part (`Solution/Theory/TraceCertificate.lean`, data in
+  `catalog.bounded/S4N0/2997.traces.json`, `src/traces.rs`) proves that no labelling of that many
+  points with these numbers exists: each pair of points gets a score from its intersection
+  table, a combination of terms that add up to zero over all pairs (degrees, edge balances and
+  differences of two counts of the same closed walks of length four), so that the total score is
+  at least the number of points times a norm; but every table that a pair can have, checked in
+  the kernel for each pair of profiles, has so small a score that the total is smaller. The
+  weights were found by linear programming by another agent of this project.
   The algebras with fewer atoms are searched first, the searches run in parallel, and the
   certificates found so far are written to the file every few seconds. Every search has a fixed
   bound on its work, so that the result does not depend on the machine. The formats are
@@ -404,8 +430,8 @@ cycles, the two agree.
   representation by an argument of Gallai's kind (in a finite complete graph without a triangle of
   three colours, the three colours cannot all span connected graphs), and it applies to two more
   algebras that have local strategies.
-  A certificate of patches (`Solution/Theory/Patches.lean`) also builds a representation on the
-  natural numbers one step at a time. Its networks are labelled by *fine atoms*, an atom
+  A certificate of patches (`Solution/Theory/Patches.lean`) also builds a representation one
+  step at a time. Its networks are labelled by *fine atoms*, an atom
   structure that need only be lawful, with a map onto the atoms of the algebra, and they keep
   some demands witnessed at all times: every pair with a given fine atom has a witness of a given
   pair of atoms. A step attaches a *patch* of a few new points to a pair of old points with a
@@ -463,6 +489,8 @@ certificate in `catalog.json`. The table and the list are printed by `certgen st
 [`PROVING-RUN.md`](PROVING-RUN.md) records the session of 30 November and 1 December 2026 in
 which most of the algebras with five atoms were settled: the agents and what they proved, the
 build times, and what is known about the algebras in the list below, in particular $79_{83}$.
+Its addendum records the session of 11 December 2026, in which three algebras of its list were
+settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 
 <!-- status:begin -->
 | Type | Algebras | Proved | Unproved |
@@ -475,16 +503,16 @@ build times, and what is known about the algebras in the list below, in particul
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 82 | 1 |
 | ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
-| ⟨1, 4, 0⟩ | 3013 | 2985 | 28 |
-| **All** | **4527** | **4472** | **55** |
+| ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
+| **All** | **4527** | **4475** | **52** |
 
 The algebras without a proof, by their numbers in their types:
 
 * ⟨1, 0, 2⟩, 1 of 83: 79.
 * ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
   1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
-* ⟨1, 4, 0⟩, 28 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1891, 1893, 1895, 2747, 2752, 2777,
-  2781, 2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2963, 2965, 2967, 2990, 2997, 3003.
+* ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
+  2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
 
 Every algebra that the recorded literature settles has a proof here. The last one was
@@ -566,13 +594,13 @@ literature was not exhaustive, so each of them may be known.
   two nodes part are weighted by powers of two, with infinitely many children of every node
   (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
   the search finds no table with finitely many digits.
-* The algebras of the columns *not-found, proved* of the table, of which 292 are representable
-  and 225 are not. No statement about them was found. Most have a local strategy (219) or a
+* The algebras of the columns *not-found, proved* of the table, of which 319 are representable
+  and 248 are not. No statement about them was found. Most have a local strategy (219) or a
   refutation by lemmas with networks of at most five points (124), as a tree of steps (17), or in
-  chunks with networks of six or seven points (84), and a few have a valuation colouring, a finite
-  table or a refinement of the fixed family that `certify` tries. The following were left
+  chunks with networks of six or seven points (101), and a few have a valuation colouring, a
+  finite table or a refinement of the fixed family that `certify` tries. The following were left
   unproved by a first pass of `certify` and found later, with the searches and kinds of
-  certificates added for them and with the game with 8 pebbles:
+  certificates added for them and with the games with 8 and 9 pebbles:
   * 40 refinements with a local strategy found by the search `refine`, with 6 to 9 diversity
     atoms, such as `RACatalog.S4N0.representable_ra2054` (split `0.1,0.1,0.1,0.1`) and
     `representable_ra2926` (split `2.0,1.1,2.0,2.0`);
@@ -598,9 +626,25 @@ literature was not exhaustive, so each of them may be known.
     `RACatalog.S4N0.representable_ra1472` and so on);
   * rules that keep a class of four-point networks for $736_{1316}$
     (`RACatalog.S2N1.representable_ra736`);
-  * refutations with networks of seven points, by the game with 8 pebbles, of $1158_{1316}$ and
-    of $671_{3013}$, $1875_{3013}$, $1889_{3013}$, $2627_{3013}$ and $2739_{3013}$
-    (`RACatalog.S2N1.not_representable_ra1158` and so on).
+  * marked ultrametric spaces for $380_{3013}$ and $382_{3013}$
+    (`RACatalog.S4N0.representable_ra380` and `representable_ra382`);
+  * refutations with networks of seven points of 34 algebras, by the game with 8 pebbles or,
+    for twelve of them, by a guided search of another agent whose refutation is stored as it
+    was found: 399, 434, 439, 583, 739, 758, 1017, 1018, 1019, 1158, 1160, 1162, 1168, 1173,
+    1175, 1230, 1259, 1260, 1267 and 1268 of type ⟨1, 2, 1⟩, and 671, 1801, 1802, 1803, 1875,
+    1889, 2627, 2650, 2689, 2739, 2820, 2849, 2936 and 2988 of type ⟨1, 4, 0⟩
+    (`RACatalog.S2N1.not_representable_ra1158` and so on);
+  * refutations with networks of eight points: of $584_{1316}$, $2630_{3013}$ and $2690_{3013}$
+    by the game with 9 pebbles, and of $1891_{3013}$ by a guided search of another agent, stored
+    as it was found (`RACatalog.S4N0.not_representable_ra1891`): 78,625 lemmas in 2,669 chunks
+    of at most 32, a file of 20.5 MB, checked in 3.5 hours of processor time (46 minutes with
+    the chunks in parallel). The full game with 9 pebbles was not played to its end on this
+    algebra, so `certify --redo-all` would not find this certificate again;
+  * bounded searches for $2963_{3013}$ and $2997_{3013}$, whose representations are all finite
+    and small (`RACatalog.S4N0.not_representable_ra2963` and `not_representable_ra2997`, the
+    certificates `bounded` described above; 0.5 and 2.1 hours of processor time). The
+    reductions and the propositional refutations were found by another agent in the session of
+    PROVING-RUN.md and brought here on 11 December 2026.
 
 ### The open algebras of type ⟨1, 0, 2⟩, one by one
 

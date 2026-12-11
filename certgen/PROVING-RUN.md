@@ -11,6 +11,11 @@ set, to 19:39 on 1 December, when the agents were stopped. The session it belong
 earlier, on 29 November, and had already produced the catalog, the survey of the literature
 and the proofs described in `README.md` up to the refutation of $1311_{1316}$.
 
+A later session, on 11 December 2026, settled three of the 55 algebras that this file lists as
+open ($1891_{3013}$, $2963_{3013}$ and $2997_{3013}$). It is recorded in the
+[addendum](#addendum-the-session-of-11-december-2026) at the end; the rest of the file is left as
+it was written on 1 December.
+
 ## Summary
 
 * At the start of the run 165 algebras, all with five atoms, had no proof of representability
@@ -993,4 +998,79 @@ with 7-pebble times of about 12 s (for example 2967: 18,145 s; 1856: 13,600 s).
 
 The refinement chain of opus-refine (stage 9 with ≤2 unusual atoms, then 300 s retries of 553 time-outs) is a second
 cheap continuation (`agents/opus-refine/RESULT.md`, phase 2).
+
+## Addendum: the session of 11 December 2026
+
+Written by Claude at the end of that session. It ran for about eight hours (00:50 to 08:50 UTC)
+on the branch `run-55`, with the same run directory and the same division of work: nine research
+agents (GPT-6.2 Astra; five of them on $79_{83}$), Opus 5.5 agents for integration, a sweep with
+8 pebbles, and the continuation of the search for refinements. 52 algebras remain without a
+proof: $79_{83}$, 26 of type ⟨1, 2, 1⟩ and 25 of type ⟨1, 4, 0⟩.
+
+### Settled
+
+| Algebra | Result | Certificate | Modules | Processor time | Commit |
+|---|---|---|---:|---:|---|
+| $2963_{3013}$ | not representable | `bounded` | 67 | 0.5 h | `2e44cf2c` |
+| $1891_{3013}$ | not representable | `chunks`, 9 pebbles, guided | 2,670 | 3.5 h | `1e00d440` |
+| $2997_{3013}$ | not representable | `bounded` with trace certificates | 473 | 2.1 h | `7c3c9231` |
+
+* 2963 and 2997 are the two refutations that Section 2(c) describes as kernel-checked outside the
+  repository. They were restated on `C.Rep` in repository style (`Solution/Theory/Bounded*.lean`,
+  `FarGraphs`, `FarCensus`, `FarFrames`, `StarTypes`, `StarFlow`, `Trace*`), with a generator
+  (`certgen/src/bounded.rs`, `traces.rs`) and data files under `certgen/catalog.bounded/`. The
+  data were converted once from the research agent's files by scripts that are not in the
+  repository. For 2997 the route with 77 boards and four trace certificates was used; its
+  census check was rewritten to read each list once, after the first form needed 19 GB a part.
+* 1891 is a guided refutation of `codex-factor` ending at the single point, 78,625 lemmas, already
+  in the stored format of `chunks`. The full game with 9 pebbles was not played to its end on
+  it, so it is a stored certificate like the twelve of `codex-directed`. Its build took 46
+  minutes of wall time with another build running; the longest chain of chunks is 315.
+* `scripts/check-regen.sh --catalog` reported everything identical for each of the three, in the
+  worktree where it was built.
+
+### Not settled
+
+Paths are relative to the run directory, as in Section 1.
+
+* **$79_{83}$**: still open; reports `agents/c79-synth/RESULT.md` and `RESULT2.md`,
+  `c79-game/RESULT.md`, `c79-fresh/RESULT.md`, `codex79-refute/RESULT7.md` (with `FORCED.md` and
+  `ESCAPES.md`), `codex79-model/RESULT7.md`, and the shared `agents/BOARD.md`. As the agents
+  report them:
+  * Two statements of Section 1b are too strong as written: the alternation of red incidence is
+    proved for some increasing blue chain, not for every one, and the fooling families have blue
+    cross edges only for i < j. The reading of Cherlin's classification was derived again and
+    stands. No published verdict was found; Jipsen's slides of June 2025 list 79 as unknown.
+  * The classes of consistent networks number 123,898 on six points, 12,301,446 on seven and
+    2,296,882,812 on eight; the first round of a full game with 9 pebbles was estimated at 61
+    hours on two threads and was not played.
+  * A rationally indexed array of 64-role blocks survives any three requests (kernel-checked,
+    `codex79-refute/current7/StrongArray79.lean`); the four compulsory one-point profiles
+    survive five. One midpoint on eight sites of that array forces a fourth blue chain.
+  * Excluded, with proofs: labellings of the line by finitely many affine inequalities
+    (kernel-checked); a family of binary automatic presentations; recolourings of products of
+    models of $80_{83}$ and $82_{83}$; for abelian Cayley models the branch with unique
+    witnesses (kernel-checked lemma).
+  * Named as the next question on the side of a refutation: whether three cyclic pages on the
+    sides of a red triangle can be forced into one reverse blue interval. On the side of a
+    model the agents were last asked for a tower of defences, one for each length of the game
+    (enough for a finite algebra), instead of one closed class; that round was interrupted.
+* **Bounded base** (1518, 1878, 2957, 3003; `agents/codex-survey/RESULT7.md`): by scratch
+  kernel proofs every representation of 1878 has 25 to 50 points, of 2957 23 to 42, of 3003 25
+  to 40.
+* **Type ⟨1, 2, 1⟩** (`agents/codex-directed/RESULT4.md`): all 23 open; the agent reports that 365
+  survives its full game with 9 pebbles. **Blocks, rainbow, bichromatic**
+  (`agents/c-blocks/RESULT.md`): all eleven open, sixteen structural lemmas kernel-checked.
+  **One missing factorization** (`agents/codex-factor/RESULT5.md`): 13 open after 1891.
+* **Refinements** (`agents/opus-refine2/NOTES.md`): 677 of 2,351 searches of size 9 were run
+  with a limit of 600 s, without a hit. No refinement with at most nine refined atoms exists
+  now also for 1231 of ⟨1, 2, 1⟩ and 1804, 1884, 2747, 2752, 2934, 2967 of ⟨1, 4, 0⟩.
+* **The sweep with 8 pebbles** finished no game: with about forty processes on twelve threads
+  a game had 3.6 hours of processor time after six hours, and the games were stopped. The
+  queue of Section 2(d) is unchanged.
+
+### Tokens
+
+Counted as in the section "Tokens": the coordinating session 24.8M (Fable 5.2), six Opus 5.5
+agents 270.3M, nine Astra sessions 1,028.6M (6.2M output); 1.32 billion in all.
 

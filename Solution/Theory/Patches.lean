@@ -12,9 +12,9 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Representations from finite patches
 
-A representation on the natural numbers is built one step at a time: every step adds a finite
-*patch* of new points to a finite network, so that a cycle on a pair of old points gets a
-witness, and the limit of the networks is a representation. A local strategy
+A representation is built one step at a time: every step adds a finite *patch* of new points to
+a finite network, so that a cycle on a pair of old points gets a witness, and the limit of the
+networks is a representation. A local strategy
 (`Solution.Theory.Strategy`) is the case of patches with a single point that are attached to the
 pair itself. Here a patch may have several points, it may be attached to other pairs of points
 than the one to witness, and the steps work with *fine atoms*, which carry more information than
@@ -47,12 +47,11 @@ the atoms of the algebra.
   into the network (`Patches.Table.Emb`), and attaching the same patch to corresponding pairs
   keeps the map, because the labels of the new points are computed from the same labels.
 
-The networks of the construction (`Patches.exists_rep_of_extensions`) are tables on the points
-below some number, each extending the previous one: at every step the scheduled cycle on the
-scheduled pair gets a witness, if it needs one, and the first patch, which has the chord `0`, is
-attached to the point `0` so that the networks grow. Every cycle on every pair is scheduled
-infinitely often, so the union of the networks, projected to the atoms of the algebra, is a
-representation on the natural numbers.
+The networks of the construction are tables on the points below some number. Every cycle on
+every pair gets a witness in a network that extends the given one, and the first patch, which has
+the chord `0`, is then attached to the point `0`. Projected to the atoms of the algebra, these
+networks are a winning strategy for ∃ in the representation game, which gives a representation
+(`Patches.exists_rep_of_extensions`).
 
 The main results are `Patches.exists_rep` and `IntegralAtom.representable_of_patches`, whose
 hypotheses are computations on lists and numbers (`Patches.Data`) that `decide +kernel` checks:
@@ -67,7 +66,7 @@ namespace Patches
 
 open RACert CycleCode FastRef
 
-/-! ### Tables and their limit -/
+/-! ### Tables -/
 
 /-- A finite table of labels on the points below `size`; the labels of other points do not
 matter. -/
@@ -92,70 +91,20 @@ theorem Extends.trans {S T U : Table} (h : S.Extends T) (g : T.Extends U) : S.Ex
 end Table
 
 /-- A class of finite networks of a coded atom structure `C` in which every cycle on a pair of
-points gets a witness in a larger network of the class gives a representation on the natural
-numbers: the union of a chain of networks, in which every cycle on every pair comes up at some
-step. -/
-theorem exists_rep_of_extensions (C : CycleCode) (G : Table → Prop)
+points has a witness in a network of the class that extends the given one gives a representation:
+`CycleCode.exists_rep_of_nets` for tables. -/
+theorem exists_rep_of_extensions (C : CycleCode) (hC : C.Lawful) (G : Table → Prop)
     (start : ∃ S, G S ∧ 0 < S.size) (net : ∀ {S}, G S → C.IsNet S.size S.lab)
-    (ext : ∀ {S}, G S → ∀ i j a b : ℕ, ∃ T, G T ∧ S.size < T.size ∧ S.Extends T ∧
+    (ext : ∀ {S}, G S → ∀ i j a b : ℕ, ∃ T, G T ∧ S.Extends T ∧
       (i < S.size → j < S.size → a < C.k → b < C.k → C.cyc a b (S.lab i j) = true →
         ∃ z < T.size, T.lab i z = a ∧ T.lab z j = b)) :
-    Nonempty (C.Rep ℕ) := by
-  classical
+    ∃ X : Type, Nonempty X ∧ Nonempty (C.Rep X) := by
   obtain ⟨S, hS, hpos⟩ := start
-  let step (n : ℕ) (V : {V : Table // G V}) : {W : Table // G W} :=
-    let d := defectAt n
-    have h := ext V.property d.1 d.2.1 d.2.2.1 d.2.2.2
-    ⟨h.choose, h.choose_spec.1⟩
-  let seq (n : ℕ) : {V : Table // G V} := Nat.rec ⟨S, hS⟩ step n
-  have spec (n : ℕ) : (seq n).val.size < (seq (n + 1)).val.size ∧
-      (seq n).val.Extends (seq (n + 1)).val ∧
-      (let d := defectAt n
-       d.1 < (seq n).val.size → d.2.1 < (seq n).val.size → d.2.2.1 < C.k → d.2.2.2 < C.k →
-       C.cyc d.2.2.1 d.2.2.2 ((seq n).val.lab d.1 d.2.1) = true →
-       ∃ z < (seq (n + 1)).val.size, (seq (n + 1)).val.lab d.1 z = d.2.2.1 ∧
-         (seq (n + 1)).val.lab z d.2.1 = d.2.2.2) :=
-    (ext (seq n).property _ _ _ _).choose_spec.2
-  have tall (n : ℕ) : n < (seq n).val.size := by
-    induction n with
-    | zero => exact hpos
-    | succ n ih => have h := (spec n).1; omega
-  have mono {m n : ℕ} (h : m ≤ n) : (seq m).val.Extends (seq n).val := by
-    induction n, h using Nat.le_induction with
-    | base => exact Table.Extends.refl _
-    | succ n _ ih => exact ih.trans (spec n).2.1
-  let L (i j : ℕ) := (seq (max i j)).val.lab i j
-  have agree {n i j : ℕ} (hi : i < (seq n).val.size) (hj : j < (seq n).val.size) :
-      L i j = (seq n).val.lab i j := by
-    have hi' := (le_max_left i j).trans_lt (tall (max i j))
-    have hj' := (le_max_right i j).trans_lt (tall (max i j))
-    rcases le_total (max i j) n with h | h
-    · exact ((mono h).2 _ hi' _ hj').symm
-    · exact (mono h).2 _ hi _ hj
-  have lt_max {i j : ℕ} : i < (seq (max i j)).val.size ∧ j < (seq (max i j)).val.size :=
-    ⟨(le_max_left i j).trans_lt (tall _), (le_max_right i j).trans_lt (tall _)⟩
-  refine ⟨⟨L, fun x y => (net (seq (max x y)).property).lt lt_max.1 lt_max.2,
-    fun x y => (net (seq (max x y)).property).eq_zero_iff lt_max.1 lt_max.2, fun x y z => ?_,
-    fun x y a b ha hb h => ?_⟩⟩
-  · let n := max (max x y) z
-    have hx : x < (seq n).val.size := ((le_max_left x y).trans (le_max_left _ z)).trans_lt (tall n)
-    have hy : y < (seq n).val.size := ((le_max_right x y).trans (le_max_left _ z)).trans_lt (tall n)
-    have hz := (le_max_right (max x y) z).trans_lt (tall n)
-    rw [agree hx hz, agree hz hy, agree hx hy]
-    exact (net (seq n).property).cyc hx hy hz
-  · let n := Nat.pair (Nat.pair (Nat.pair x y) (Nat.pair a b)) (max x y)
-    have ge : max x y ≤ n := Nat.right_le_pair _ _
-    have hx := ((le_max_left x y).trans ge).trans_lt (tall n)
-    have hy := ((le_max_right x y).trans ge).trans_lt (tall n)
-    have d : defectAt n = (x, y, a, b) := by simp [n, defectAt]
-    have hit := (spec n).2.2
-    dsimp only at hit
-    rw [d] at hit
-    dsimp only at hit
-    obtain ⟨z, hz, h₁, h₂⟩ := hit hx hy ha hb ((agree hx hy) ▸ h)
-    have up := (spec n).2.1.1
-    exact ⟨z, (agree (n := n + 1) (hx.trans_le up) hz).trans h₁,
-      (agree (n := n + 1) hz (hy.trans_le up)).trans h₂⟩
+  obtain ⟨X, hX, hR⟩ := exists_rep_of_nets hC (fun n N => G ⟨n, N⟩) ⟨S.size, S.lab, hS, hpos⟩
+    (fun h => net h) fun {n N} h {i j a b} hi hj ha hb hab =>
+      let ⟨T, hT, hST, hw⟩ := ext h i j a b
+      ⟨T.size, T.lab, hT, hST.1, hST.2, hw hi hj ha hb hab⟩
+  exact ⟨X, hX, hR⟩
 
 /-! ### Fine atoms and networks -/
 
@@ -834,15 +783,15 @@ def PlansOK (D : Spec) (tiles : ℕ → Tile) (allow : ℕ → ℕ → ℕ → B
 
 /-- Patches that satisfy `Tile.IsOK`, the first of which has a point, the chord `0` and skips no
 pair, together
-with complete seeds and plans that cover all cycles, give a representation of `D.base` on the
-natural numbers. -/
+with complete seeds and plans that cover all cycles, give a representation of `D.base`. -/
 theorem exists_rep {D : Spec} (hD : D.Lawful) {tiles : ℕ → Tile} (hT : ∀ k, (tiles k).IsOK D)
     (grow : (tiles 0).chord = 0 ∧ 0 < (tiles 0).n ∧
       ∀ p < D.m, ∀ q < D.m, D.ok 0 q p = true → (tiles 0).row 0 p q ≠ 0) {allow : ℕ → ℕ → ℕ → Bool}
-    (hs : SeedsOK D allow) (hp : PlansOK D tiles allow) : Nonempty (D.base.Rep ℕ) := by
+    (hs : SeedsOK D allow) (hp : PlansOK D tiles allow) :
+    ∃ X : Type, Nonempty X ∧ Nonempty (D.base.Rep X) := by
   let G (S : Table) := ∃ H : Table, H.IsNet D ∧ 0 < H.size ∧ S = H.stage D
-  refine exists_rep_of_extensions D.base G ⟨_, ⟨Table.one, Table.isNet_one hD, Nat.one_pos, rfl⟩,
-    Nat.one_pos⟩ ?_ ?_
+  refine exists_rep_of_extensions D.base hD.base G
+    ⟨_, ⟨Table.one, Table.isNet_one hD, Nat.one_pos, rfl⟩, Nat.one_pos⟩ ?_ ?_
   · rintro S ⟨H, hH, -, rfl⟩
     exact hH.stage hD
   rintro S ⟨H, hH, hpos, rfl⟩ i j a b
@@ -873,7 +822,6 @@ theorem exists_rep {D : Spec} (hD : D.Lawful) {tiles : ℕ → Tile} (hT : ∀ k
       (by have := hH'.ok h0 h0 hv; rwa [hc, grow.1] at this)
   have hext' : H.Extends M := hext.trans Table.extends_insert
   refine ⟨M.stage D, ⟨M, hM, h0.trans_le Table.extends_insert.1, rfl⟩,
-    by change H.size < H'.size + _; have := grow.2.1; have := hext.1; omega,
     ⟨hext'.1, fun i hi j hj => by simp [Table.stage, hext'.2 i hi j hj]⟩, ?_⟩
   intro hi hj ha hb hcyc
   obtain ⟨z, hz, h₁, h₂⟩ := hw hi hj ha hb hcyc
@@ -1152,7 +1100,7 @@ theorem checkPlan_zero {k : ℕ} : ∀ i < 0, d.checkPlan k i = true :=
 theorem exists_rep (hC : C.Lawful) (hs : d.checkSpec C = true)
     (ht : ∀ i < d.tiles.length, d.checkTile C.k i = true)
     (hp : ∀ i < d.plans.length, d.checkPlan C.k i = true) (hc : d.checkCover C = true) :
-    Nonempty (C.Rep ℕ) := by
+    ∃ X : Type, Nonempty X ∧ Nonempty (C.Rep X) := by
   simp only [checkCover, Bool.and_eq_true, allRange_iff, anyRange_iff, imp_eq_true, Nat.blt_eq,
     Nat.beq_eq, Bool.or_eq_true] at hc
   obtain ⟨⟨⟨⟨h0, h0'⟩, hfull⟩, hseed⟩, hcover⟩ := hc
@@ -1199,10 +1147,10 @@ theorem representable_of_patches {g : Finset (Cycle (Fin s) (Fin n))}
     (hn : Nat.beq d.plans.length np = true)
     (hp : ∀ i < np, d.checkPlan (1 + s + 2 * n) i = true)
     (hc : d.checkCover (cycleCode g) = true) :
-    Representable (ComplexAlgebra (ofCycles (g : Set (Cycle (Fin s) (Fin n))))) :=
-  (cycleCodeSound g).representable_iff.mpr
-    ⟨ℕ, inferInstance, Patches.Data.exists_rep (cycleCodeSound g).lawful hs ht
-      (Nat.eq_of_beq_eq_true hn ▸ hp) hc⟩
+    Representable (ComplexAlgebra (ofCycles (g : Set (Cycle (Fin s) (Fin n))))) := by
+  obtain ⟨X, hX, hR⟩ := Patches.Data.exists_rep (cycleCodeSound g).lawful hs ht
+    (Nat.eq_of_beq_eq_true hn ▸ hp) hc
+  exact (cycleCodeSound g).representable_iff.mpr ⟨X, hX, hR⟩
 
 end IntegralAtom
 

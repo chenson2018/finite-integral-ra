@@ -1,0 +1,386 @@
+/-
+Copyright (c) 2026 Chris Henson. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Chris Henson
+-/
+
+module
+
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Base
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part148
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part223
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part281
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part324
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part354
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part378
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part388
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part424
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part450
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part455
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part465
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part529
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part537
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part546
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part547
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part555
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part617
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part618
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part642
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part696
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part871
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part872
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part903
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1103
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1132
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1160
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1162
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1163
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1168
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1180
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1200
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1246
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1254
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1303
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1308
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1310
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1337
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1347
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1349
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1372
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1379
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1382
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1383
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1388
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1389
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1407
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1461
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1509
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1553
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1563
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1570
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1571
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1628
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1704
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1719
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1741
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1756
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1767
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1769
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1771
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1774
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1780
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1781
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1782
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1783
+public import Solution.Catalog.Atoms5.S4N0.RA1891.Part1784
+public import Solution.Theory.Chunks9
+
+/-!
+# The refutation of $1891_{3013}$, part 1787
+-/
+
+set_option maxRecDepth 100000
+
+@[expose] public section
+
+namespace RACatalog.S4N0.RA1891
+
+open Cslib.RelationAlgebra
+
+/-- The lemmas of part 1787. -/
+def lemmas1787 : List CycleCode.ChunkLemma :=
+  [⟨8, 0o123413110411322240343143130314141430131133110333214330412411340, 0, 1, 3, 4,
+    [0x01024310658, 0x10042301658, 0x21457186023, 0x31786305124, 0x40315648023], [0, 1, 2, 3, 4]⟩,
+   ⟨8, 0o411334140114431110434441140132234310131344310134342310311421330, 0, 1, 4, 3,
+    [0x50451286704, 0x61364018257, 0x71274125860, 0x00056710428, 0x30784702156, 0x11065701428,
+    0x80245071823, 0x90638741250], [0, 1, 2, 3, 4, 5, 6, 7]⟩,
+   ⟨8, 0o313443430344411130343413430314344430331443130113144310441131140, 0, 1, 1, 2,
+    [0xa0000362508, 0xb1504875261, 0xc1271653842, 0xd1463587124], [0, 0, 0, 0, 1, 2, 3]⟩,
+   ⟨8, 0o433443140443311340134113410334443330141434310343114430311141430, 0, 1, 1, 2,
+    [0xa0000673508, 0xb1504823561, 0xc1221637845, 0xd1467382154], [0, 0, 1, 2, 3, 0, 0]⟩,
+   ⟨8, 0o413443340433113140443333340111443410344413130443131440233344420, 0, 1, 4, 2,
+    [0xe1413480657, 0xf1231246875, 0x100217356824, 0xc0272650834], [0, 1, 2, 3]⟩,
+   ⟨8, 0o144134410143444410124334410433213240431344340134433310144321310, 0, 1, 3, 4,
+    [0x110275426810, 0x121540852176, 0x130787645321, 0x141785476201, 0x151785762401,
+    0x161576825401, 0x170436785410, 0x181147163582, 0x190225467810, 0x1a1424786510,
+    0x1b0476584201, 0x1c1678413265], [0, 1, 2, 3, 4, 0, 5, 1, 6, 7, 3, 8, 4, 9, 10, 9, 10, 11]⟩,
+   ⟨8, 0o134413110414233340314444130314444130113124110323344130213443220, 0, 1, 4, 2,
+    [0x1d0336278405, 0x1e1302638475, 0x1f1172463580, 0x200434280675, 0x210648026375,
+    0x220345608731, 0x230608754613], [0, 1, 2, 3, 4, 5, 6]⟩,
+   ⟨8, 0o241134320212123420131331110433412340141311310444233440133341410, 0, 1, 4, 2,
+    [0x241045026178, 0x250784125706, 0x261120465381, 0x271247162805, 0x280471584260,
+    0x291156210487, 0x2a1562845710, 0x2b1365248710, 0x2c1571846052], [0, 1, 2, 3, 4, 5, 1, 3, 4,
+    6, 7, 8]⟩,
+   ⟨8, 0o433112440342341330111343410243312120223131420432433240141433310, 0, 1, 4, 4,
+    [0x2d0043125608, 0x2a1537852460, 0x2e1782604517, 0x2f1550826417, 0x2b1332758460,
+    0x2c1021753048, 0x300786415027], [0, 1, 2, 3, 4, 5, 5, 6]⟩,
+   ⟨8, 0o131413210433342340343111330141143410132133410413411340222112120, 0, 1, 4, 4,
+    [0x310780231576, 0x320452386471, 0x331514805367, 0x340342538671, 0x350107513286,
+    0x360783015267, 0x370524837651, 0x381175230184, 0x391434287651, 0x3a0303518267,
+    0x3b1251237806, 0x3c1334728651], [0, 1, 2, 3, 4, 0, 4, 5, 6, 7, 8, 9, 10, 11, 5, 9]⟩,
+   ⟨8, 0o313444130113134110212233120144343110324412430334324230114334310, 0, 1, 4, 4,
+    [0x3d1263214870, 0x3e1658142760, 0x3f0470682534], [0, 1, 0, 2]⟩,
+   ⟨8, 0o314141430141413110143444410213311420333443130111143310243433120, 0, 1, 2, 4,
+    [0x401608657342, 0x410025136708, 0x420001537628, 0x431173561280, 0x440157361280,
+    0x450276350842], [0, 1, 2, 3, 4, 5, 4]⟩,
+   ⟨8, 0o314113430413241140144334110311313430344124130433431440141334310, 0, 1, 2, 3,
+    [0x460263570841, 0x470334768510, 0x480263075814, 0x491536854701, 0x4a1648267310,
+    0x4b1560837451, 0x4c1146015783, 0x4d1678634501, 0x4e1638547610, 0x4f0445687301,
+    0x500565874310, 0x510787463501, 0x520416480537, 0x530560854137, 0x540345108673,
+    0x551001467358, 0x560141630785], [0, 1, 2, 3, 4, 5, 6, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    0, 1, 2, 3, 7, 8, 12, 13]⟩,
+   ⟨8, 0o221331220441313240313131430413431140433333140411113340123343110, 0, 1, 4, 1,
+    [0xa0400680517, 0xa0400580617, 0x570432685104], [0, 1, 1, 2]⟩,
+   ⟨8, 0o213443120421231140431133240131441310344421330313311430311344130, 0, 1, 1, 4,
+    [0x570404782513, 0x580147215380], [0, 1]⟩,
+   ⟨8, 0o241433120212214420431141140334342330114321310443114140114434410, 0, 1, 3, 1,
+    [0x571427385104], [0]⟩,
+   ⟨8, 0o413343340314311130334413130434234340411434340313144130231121120, 0, 1, 1, 2,
+    [0xa0000236508, 0xb1504875631, 0xc1271352846, 0xd1432587164], [0, 0, 0, 0, 1, 2, 3]⟩,
+   ⟨8, 0o314334330344431130443114440331134430132343310414311340331112130, 0, 1, 1, 2,
+    [0xa0000462508, 0xc1231426875, 0xd1446283157, 0xb1507832541], [0, 0, 0, 0, 1, 2, 3]⟩,
+   ⟨8, 0o433443140443311340133423410341143330141433410333141430411211340, 0, 1, 1, 2,
+    [0xa0000673408, 0xb1505823461, 0xc1221637854, 0xd1467382145], [0, 0, 1, 2, 3, 0, 0]⟩]
+
+/-- The networks of the lemmas of part 1787 are well formed and occur in no representation. -/
+theorem dead1787 : ∀ p ∈ lemmas1787.map (fun l => (l.n, l.code)), code.Good p :=
+  IntegralAtom.dead_of_checkChunkW _
+    (auts := auts)
+    (prev :=
+      [lemmas148.map (fun l => (l.n, l.code)),
+       lemmas223.map (fun l => (l.n, l.code)),
+       lemmas281.map (fun l => (l.n, l.code)),
+       lemmas324.map (fun l => (l.n, l.code)),
+       lemmas354.map (fun l => (l.n, l.code)),
+       lemmas378.map (fun l => (l.n, l.code)),
+       lemmas388.map (fun l => (l.n, l.code)),
+       lemmas424.map (fun l => (l.n, l.code)),
+       lemmas450.map (fun l => (l.n, l.code)),
+       lemmas455.map (fun l => (l.n, l.code)),
+       lemmas465.map (fun l => (l.n, l.code)),
+       lemmas529.map (fun l => (l.n, l.code)),
+       lemmas537.map (fun l => (l.n, l.code)),
+       lemmas546.map (fun l => (l.n, l.code)),
+       lemmas547.map (fun l => (l.n, l.code)),
+       lemmas555.map (fun l => (l.n, l.code)),
+       lemmas617.map (fun l => (l.n, l.code)),
+       lemmas618.map (fun l => (l.n, l.code)),
+       lemmas642.map (fun l => (l.n, l.code)),
+       lemmas696.map (fun l => (l.n, l.code)),
+       lemmas871.map (fun l => (l.n, l.code)),
+       lemmas872.map (fun l => (l.n, l.code)),
+       lemmas903.map (fun l => (l.n, l.code)),
+       lemmas1103.map (fun l => (l.n, l.code)),
+       lemmas1132.map (fun l => (l.n, l.code)),
+       lemmas1160.map (fun l => (l.n, l.code)),
+       lemmas1162.map (fun l => (l.n, l.code)),
+       lemmas1163.map (fun l => (l.n, l.code)),
+       lemmas1168.map (fun l => (l.n, l.code)),
+       lemmas1180.map (fun l => (l.n, l.code)),
+       lemmas1200.map (fun l => (l.n, l.code)),
+       lemmas1246.map (fun l => (l.n, l.code)),
+       lemmas1254.map (fun l => (l.n, l.code)),
+       lemmas1303.map (fun l => (l.n, l.code)),
+       lemmas1308.map (fun l => (l.n, l.code)),
+       lemmas1310.map (fun l => (l.n, l.code)),
+       lemmas1337.map (fun l => (l.n, l.code)),
+       lemmas1347.map (fun l => (l.n, l.code)),
+       lemmas1349.map (fun l => (l.n, l.code)),
+       lemmas1372.map (fun l => (l.n, l.code)),
+       lemmas1379.map (fun l => (l.n, l.code)),
+       lemmas1382.map (fun l => (l.n, l.code)),
+       lemmas1383.map (fun l => (l.n, l.code)),
+       lemmas1388.map (fun l => (l.n, l.code)),
+       lemmas1389.map (fun l => (l.n, l.code)),
+       lemmas1407.map (fun l => (l.n, l.code)),
+       lemmas1461.map (fun l => (l.n, l.code)),
+       lemmas1509.map (fun l => (l.n, l.code)),
+       lemmas1553.map (fun l => (l.n, l.code)),
+       lemmas1563.map (fun l => (l.n, l.code)),
+       lemmas1570.map (fun l => (l.n, l.code)),
+       lemmas1571.map (fun l => (l.n, l.code)),
+       lemmas1628.map (fun l => (l.n, l.code)),
+       lemmas1704.map (fun l => (l.n, l.code)),
+       lemmas1719.map (fun l => (l.n, l.code)),
+       lemmas1741.map (fun l => (l.n, l.code)),
+       lemmas1756.map (fun l => (l.n, l.code)),
+       lemmas1767.map (fun l => (l.n, l.code)),
+       lemmas1769.map (fun l => (l.n, l.code)),
+       lemmas1771.map (fun l => (l.n, l.code)),
+       lemmas1774.map (fun l => (l.n, l.code)),
+       lemmas1780.map (fun l => (l.n, l.code)),
+       lemmas1781.map (fun l => (l.n, l.code)),
+       lemmas1782.map (fun l => (l.n, l.code)),
+       lemmas1783.map (fun l => (l.n, l.code)),
+       lemmas1784.map (fun l => (l.n, l.code))])
+    (refs :=
+      [(60, 21), (0, 20), (63, 8), (61, 2), (58, 11), (63, 10), (53, 15), (63, 11), (59, 8),
+       (56, 3), (33, 15), (35, 23), (65, 1), (55, 30), (18, 1), (42, 24), (57, 8), (46, 22),
+       (2, 23), (48, 3), (36, 20), (36, 21), (2, 27), (2, 28), (54, 11), (2, 29), (46, 23),
+       (46, 24), (65, 3), (22, 2), (17, 3), (38, 4), (17, 1), (17, 2), (11, 21), (65, 5),
+       (24, 18), (29, 5), (16, 28), (31, 28), (28, 19), (24, 19), (43, 31), (44, 0), (64, 24),
+       (6, 27), (49, 8), (37, 20), (23, 2), (32, 18), (20, 31), (21, 0), (3, 16), (19, 16),
+       (30, 7), (40, 7), (5, 8), (45, 10), (45, 13), (62, 5), (8, 28), (23, 0), (47, 4), (64, 25),
+       (52, 10), (9, 26), (4, 20), (9, 24), (9, 27), (65, 6), (63, 24), (50, 28), (63, 25),
+       (51, 1), (26, 22), (7, 6), (41, 14), (13, 9), (15, 22), (15, 20), (25, 27), (27, 10),
+       (1, 26), (12, 4), (10, 23), (39, 6), (34, 20), (65, 7), (14, 4)])
+    (imports :=
+      [(8, 0o114444110431142140411344340321341130234411220314431330112434110),
+       (8, 0o131413210133331310131431310424343340214131220423344140121334210),
+       (8, 0o214334320441113140323444430141431210241313420414141440133441110),
+       (8, 0o144133210123241410134144210334113330144324310433414440121414310),
+       (8, 0o124443310433434240112314310211343120343442130313331430134133110),
+       (8, 0o441114440133432410143331310434113440411143340114334110242311120),
+       (8, 0o114331310221431120434314240413331340144344110341333430131134410),
+       (8, 0o134143110243212320134444410313413330113424110333143130112443310),
+       (8, 0o421213140414143240134311110443324340313114430443433140113133410),
+       (8, 0o431313140413434340143111110234233420143143310433314440414123340),
+       (6, 0o434120040431200340312004330120011110100222210),
+       (7, 0o144133010134320410134404310443014340310334430103243110),
+       (8, 0o441314340134231410434331340334434330444124340134334410131344310),
+       (8, 0o344413330343444430313444430123343110434143240133443310134434310),
+       (8, 0o312214430113433110234342120341423330444144440334331430143444310),
+       (8, 0o341413330311244430111341110444341140333121430143434310134433410),
+       (8, 0o343124130414143440431313140433414340113211310234433120113143310),
+       (8, 0o443134440141433410341323430411311440144341110434331440143234310),
+       (8, 0o211443320444133140313441430343144130143413410333343430133413310),
+       (8, 0o333111430144134310413443440143314110243113420431343440144433310),
+       (8, 0o344114330131344410334244330143311310333134430414423340134433110),
+       (8, 0o344144330313144430143334110333313430441413340244433420134331410),
+       (8, 0o114333310431333140131434310344131330144331410243344420133314410),
+       (8, 0o314243130131444110144444310134321410133444310323444330114433210),
+       (8, 0o343314430311344430344313130414331440233134120134434310144133310),
+       (8, 0o434311340114433310443324140134434410144143310431334440133244310),
+       (8, 0o442331440313142430413332140133433110133313310441433340142343410),
+       (8, 0o143434410114444410414333140323444130323344230314433230144343110),
+       (8, 0o433141340431341340434313340413411340342434130331433430131142310),
+       (8, 0o414133140211134120121244110241311220242311420433321440414432340),
+       (8, 0o244331320212113420341134130443132440111311410341113130433311440),
+       (8, 0o131344110121322310144131210334431430144434310134214410312344330),
+       (8, 0o313344130124143110222143220431134240314412330144411110313414430),
+       (8, 0o141134310423411440233141220211413320414343140414111140331444130),
+       (8, 0o314143430441314140331434430413211340242431120433143440144322310),
+       (8, 0o414432340311324130341344130344141430143331410342234430134413410),
+       (8, 0o134141210412434340341434130134112410224441320321344230124314210),
+       (8, 0o222114120331141230434122340134111310432114340324414330311212230),
+       (8, 0o341112330344131430113241410224214120414113240232324120231424320),
+       (8, 0o141423110324143430232141220134244310231212320313414330413421140),
+       (8, 0o441132340323421430311231230221413120314341230142221110331344430),
+       (8, 0o214414320124142110334244230142344310334114430214422320132434110),
+       (8, 0o111222410241433120411231440114321110344241130342324430143334410),
+       (8, 0o211322420111344110424331140414331240123234110342434230144333410),
+       (8, 0o311243430242143120413421440131422110421413340433441240143241310),
+       (8, 0o234143120221231320434144240133111310343424330113313410411413140),
+       (8, 0o113443210443131140134333410431343340144414310443331440221334420),
+       (8, 0o341414430341413430111321410433141140333141330444133340243213420),
+       (8, 0o134343210443134340313434430314233130413413140343344130124323410),
+       (8, 0o421414140122122210143131210344342430134113410344214330112334410),
+       (8, 0o341433130123414410131431210221443320314341230113141110314344130),
+       (8, 0o132143410214141320311232130122214110334411230433422340141324310),
+       (8, 0o431231140312314330424311140134322210214334320141134110314134430),
+       (8, 0o212214220334141130143342310344424430113113410234434120121443310),
+       (8, 0o144131410234134420211224320144314110343311430311324430144233110),
+       (8, 0o431133440311331330112141110434311140133332310443314340141433410),
+       (8, 0o413243140431114140113433310241121120231413420313141330414311140),
+       (8, 0o111343410341441130414431440122331110144444210333442430141334310),
+       (8, 0o212412220431134140143432310444341440314113430312344130124334110),
+       (8, 0o143431310344323430114143410312444130121334110321212230233441220),
+       (8, 0o131143410134441310131441310444314340233441420333444330141433310),
+       (8, 0o414144340421233140431344240333111330144421310234333420133414310),
+       (8, 0o322211430311143230343412130341421430314113430411441140343144130),
+       (8, 0o132414310443343340311312430112343110234131120124432310133134210),
+       (8, 0o243344120413141440141333110131433410133411310244431320111343410),
+       (8, 0o313441130441142140311243430113141110333411130441423340212413420),
+       (8, 0o243431220431114440411313340113341110344311130431133440124134310),
+       (8, 0o114132310314414130134234110132414310132344310212122320234342120),
+       (8, 0o141432410131444410133131310143341310142343410312413430244332120),
+       (8, 0o311444430113344110431231140411343340231431120334421330144331310),
+       (8, 0o343111430414134440131133110424314340231111220231314320144331310),
+       (8, 0o313144430412113140341343130144112410132411410334134330143412310),
+       (8, 0o313434130414143140432133140123444310131312210324413330113341210),
+       (8, 0o413413340431413140123243310114441210341143130343124430133441410),
+       (8, 0o211341420133142110214341320443133140143414410331433430142413310),
+       (8, 0o114413310233441120122244310143343210314142430113423110431434140),
+       (8, 0o141132410133414410143231310444313440123343410312124230144333110),
+       (8, 0o341313430114124410413131140433334140141113310443213440144331410),
+       (8, 0o134143310143442310113444410311413130443443140313441430132443110),
+       (8, 0o113433110411433140433143140412341340143343110443312440113433410),
+       (8, 0o413134140211433120431323140413411340313341130444333140113243410),
+       (8, 0o434122340431143340131314310341411330444211440332431430133144310),
+       (8, 0o413134340111433110331343130214411320344341130414334440133444110),
+       (8, 0o134143310233144320133444310134113310134413310433444340134414310),
+       (8, 0o113314310331414130134343310214431320444144140334134430134444310),
+       (8, 0o141334210134344410134141310443134340113334410334413130224413320),
+       (8, 0o113343110441333140313443430414431140423433140413344240213443120),
+       (8, 0o411133440323411130341341230314113430133341110133134310441413340),
+       (8, 0o331412430431431340313311330144341110343143430142334410141133410)])
+    (CycleCode.dead_cons dead148 <|
+      CycleCode.dead_cons dead223 <|
+      CycleCode.dead_cons dead281 <|
+      CycleCode.dead_cons dead324 <|
+      CycleCode.dead_cons dead354 <|
+      CycleCode.dead_cons dead378 <|
+      CycleCode.dead_cons dead388 <|
+      CycleCode.dead_cons dead424 <|
+      CycleCode.dead_cons dead450 <|
+      CycleCode.dead_cons dead455 <|
+      CycleCode.dead_cons dead465 <|
+      CycleCode.dead_cons dead529 <|
+      CycleCode.dead_cons dead537 <|
+      CycleCode.dead_cons dead546 <|
+      CycleCode.dead_cons dead547 <|
+      CycleCode.dead_cons dead555 <|
+      CycleCode.dead_cons dead617 <|
+      CycleCode.dead_cons dead618 <|
+      CycleCode.dead_cons dead642 <|
+      CycleCode.dead_cons dead696 <|
+      CycleCode.dead_cons dead871 <|
+      CycleCode.dead_cons dead872 <|
+      CycleCode.dead_cons dead903 <|
+      CycleCode.dead_cons dead1103 <|
+      CycleCode.dead_cons dead1132 <|
+      CycleCode.dead_cons dead1160 <|
+      CycleCode.dead_cons dead1162 <|
+      CycleCode.dead_cons dead1163 <|
+      CycleCode.dead_cons dead1168 <|
+      CycleCode.dead_cons dead1180 <|
+      CycleCode.dead_cons dead1200 <|
+      CycleCode.dead_cons dead1246 <|
+      CycleCode.dead_cons dead1254 <|
+      CycleCode.dead_cons dead1303 <|
+      CycleCode.dead_cons dead1308 <|
+      CycleCode.dead_cons dead1310 <|
+      CycleCode.dead_cons dead1337 <|
+      CycleCode.dead_cons dead1347 <|
+      CycleCode.dead_cons dead1349 <|
+      CycleCode.dead_cons dead1372 <|
+      CycleCode.dead_cons dead1379 <|
+      CycleCode.dead_cons dead1382 <|
+      CycleCode.dead_cons dead1383 <|
+      CycleCode.dead_cons dead1388 <|
+      CycleCode.dead_cons dead1389 <|
+      CycleCode.dead_cons dead1407 <|
+      CycleCode.dead_cons dead1461 <|
+      CycleCode.dead_cons dead1509 <|
+      CycleCode.dead_cons dead1553 <|
+      CycleCode.dead_cons dead1563 <|
+      CycleCode.dead_cons dead1570 <|
+      CycleCode.dead_cons dead1571 <|
+      CycleCode.dead_cons dead1628 <|
+      CycleCode.dead_cons dead1704 <|
+      CycleCode.dead_cons dead1719 <|
+      CycleCode.dead_cons dead1741 <|
+      CycleCode.dead_cons dead1756 <|
+      CycleCode.dead_cons dead1767 <|
+      CycleCode.dead_cons dead1769 <|
+      CycleCode.dead_cons dead1771 <|
+      CycleCode.dead_cons dead1774 <|
+      CycleCode.dead_cons dead1780 <|
+      CycleCode.dead_cons dead1781 <|
+      CycleCode.dead_cons dead1782 <|
+      CycleCode.dead_cons dead1783 <|
+      CycleCode.dead_cons dead1784 <|
+      CycleCode.dead_nil)
+    (by decide +kernel)
+
+end RACatalog.S4N0.RA1891

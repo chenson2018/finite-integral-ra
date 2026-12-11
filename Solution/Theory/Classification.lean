@@ -10,6 +10,7 @@ public import Solution.Theory.Aut
 public import Solution.Theory.ComplexAlgebra
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.SetTheory.Cardinal.NatCard
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Classification of finite integral relation algebras by lawful cycle sets
@@ -187,8 +188,12 @@ theorem exists_isLawfulCycles_relationAlgebraEquiv (h1 : IsIntegral α)
       e.apply_eq_iff_eq]
   have hT : IsLawfulCycles T := LawfulAtomStructure.of_equiv e hconv hid hcyc
   have := hT.lawfulAtomStructure
-  exact ⟨⟨T, hT⟩,
-    ⟨(ComplexAlgebra.congr e hconv hcyc).trans (complexAlgebraEquivOfFinite α).symm⟩⟩
+  have f := ComplexAlgebra.congr e hcyc
+  cases nonempty_fintype α
+  let : CompleteAtomicRelationAlgebra α :=
+    { ‹RelationAlgebra α›, Fintype.toCompleteAtomicBooleanAlgebra α with }
+  have g : RelationAlgebraEquiv α (ComplexAlgebra (atomStructure α)) := complexAlgebraEquiv
+  exact ⟨⟨T, hT⟩, ⟨f.trans g.symm⟩⟩
 
 end Finite
 
@@ -207,7 +212,7 @@ theorem exists_lawful_ofCycles_equiv
         (ComplexAlgebra (structOf T.val))) := by
   have hlawful : LawfulAtomStructure (ofCycles {c ∈ T.val | c.IsDiversity}) :=
     T.property.ofCycles_diversity ▸ T.property.lawfulAtomStructure
-  exact ⟨hlawful, ⟨ComplexAlgebra.congr (Equiv.refl _) (fun _ => rfl)
+  exact ⟨hlawful, ⟨ComplexAlgebra.congr (Equiv.refl _)
     fun _ _ _ => T.property.cycleClosure_diversity_iff⟩⟩
 
 /-- Every finite integral relation algebra with `s` symmetric diversity atoms and `n` pairs of

@@ -6,7 +6,7 @@ Authors: Chris Henson
 
 module
 
-public import Solution.Theory.Network
+public import CslibFrontier.Foundations.RelationAlgebra.Game
 public import Cslib.Foundations.RelationAlgebra.IntegralCycles
 
 /-!
@@ -16,7 +16,8 @@ To check certificates of representability and of non-representability by kernel 
 atom structure with a single identity atom is coded by natural numbers: the atoms are the numbers
 below `k`, the identity atom is `0`, and the cycles are the bits of a single number.
 
-* `CycleCode` is such a coded atom structure, and `CycleCode.Rep` is a network in coded form.
+* `CycleCode` is such a coded atom structure, and `CycleCode.Rep` is a saturated network
+  (`Cslib.RelationAlgebra.AtomicNetwork.Saturated`) in coded form.
 * `CycleCode.Sound` relates a code to an atom structure, and
   `CycleCode.Sound.representable_iff` says that the complex algebra is representable exactly when
   the code has a `Rep` on a nonempty type.
@@ -57,7 +58,9 @@ structure Lawful : Prop where
   cyc_conv {a b c : ℕ} : a < C.k → b < C.k → c < C.k → C.cyc a b c = true →
     C.cyc (C.conv b) (C.conv a) (C.conv c) = true
 
-/-- A network in coded form: a labelling of the pairs of points of `X` by atoms. -/
+/-- A saturated network in coded form: a labelling of the pairs of points of `X` by atoms in which
+the identity atom labels exactly the loops, every triangle is a cycle, and every cycle on a pair
+of points is witnessed by a third point. -/
 structure Rep (X : Type*) where
   /-- The atom labelling a pair of points. -/
   L : X → X → ℕ
@@ -206,44 +209,63 @@ theorem lawful [LawfulAtomStructure A] : C.Lawful where
     rw [← S.enc_conv, ← S.enc_conv, ← S.enc_conv, S.cyc_iff]
     exact A.conv_cycles ((S.cyc_iff a b c).mp h)
 
-/-- A network gives a network in coded form. -/
-def repOfNetwork {X : Type*} (N : A.Network X) : C.Rep X where
-  L x y := S.enc (N.label x y)
+/-- A saturated network gives a network in coded form. -/
+def repOfNetwork {X : Type*} {N : AtomicNetwork A X} (hN : N.Saturated) : C.Rep X where
+  L x y := S.enc (N x y)
   lt _ _ := S.enc_lt _
-  eq_zero_iff x y := (S.enc_eq_zero_iff _).trans (N.label_mem_id_iff x y)
-  cyc x y z := (S.cyc_iff _ _ _).mpr (N.cycle x y z)
+  eq_zero_iff _ _ := (S.enc_eq_zero_iff _).trans N.label_mem_id
+  cyc x y z := (S.cyc_iff _ _ _).mpr (N.label_mem_cycles x z y)
   wit x y a b ha hb h := by
     obtain ⟨a, rfl⟩ := S.exists_enc_eq ha
     obtain ⟨b, rfl⟩ := S.exists_enc_eq hb
-    obtain ⟨z, rfl, rfl⟩ := N.witness x y a b ((S.cyc_iff _ _ _).mp h)
+    obtain ⟨z, rfl, rfl⟩ := hN ((S.cyc_iff _ _ _).mp h)
     exact ⟨z, rfl, rfl⟩
 
 /-- A network in coded form gives a network. -/
-def networkOfRep {X : Type*} (R : C.Rep X) : A.Network X where
+def networkOfRep [LawfulAtomStructure A] {X : Type*} (R : C.Rep X) : AtomicNetwork A X where
   label x y := S.dec (R.L x y)
-  label_mem_id_iff x y := by
+  label_mem_id {x y} := by
     rw [← S.enc_eq_zero_iff, S.enc_dec _ (R.lt x y)]
     exact R.eq_zero_iff x y
-  cycle x y z := by
+  conv_label x y := S.enc_injective <| by
+    rw [S.enc_conv, S.enc_dec _ (R.lt x y), S.enc_dec _ (R.lt y x)]
+    exact (R.L_conv S.lawful x y).symm
+  label_mem_cycles x y z := by
     rw [← S.cyc_iff, S.enc_dec _ (R.lt _ _), S.enc_dec _ (R.lt _ _), S.enc_dec _ (R.lt _ _)]
-    exact R.cyc x y z
-  witness x y a b h := by
-    rw [← S.cyc_iff, S.enc_dec _ (R.lt _ _)] at h
-    obtain ⟨z, hz₁, hz₂⟩ := R.wit x y _ _ (S.enc_lt a) (S.enc_lt b) h
-    exact ⟨z, by rw [hz₁, S.dec_enc], by rw [hz₂, S.dec_enc]⟩
+    exact R.cyc x z y
+
+theorem networkOfRep_apply [LawfulAtomStructure A] {X : Type*} (R : C.Rep X) (x y : X) :
+    S.networkOfRep R x y = S.dec (R.L x y) := rfl
+
+/-- The network of a network in coded form is saturated. -/
+theorem saturated_networkOfRep [LawfulAtomStructure A] {X : Type*} (R : C.Rep X) :
+    (S.networkOfRep R).Saturated := by
+  intro x y a b h
+  rw [← S.cyc_iff, networkOfRep_apply, S.enc_dec _ (R.lt x y)] at h
+  obtain ⟨z, hz₁, hz₂⟩ := R.wit x y _ _ (S.enc_lt a) (S.enc_lt b) h
+  exact ⟨z, by rw [networkOfRep_apply, hz₁, S.dec_enc], by rw [networkOfRep_apply, hz₂, S.dec_enc]⟩
 
 /-- The complex algebra of an atom structure with a sound code is representable exactly when the
-code has a network on a nonempty type. -/
+code has a network on a nonempty type. Both directions go through the representation game
+(`representable_complexAlgebra_iff`): ∃ has a winning strategy exactly when every atom labels an
+edge of a saturated network, and with a single identity atom every atom labels an edge of every
+saturated network on a nonempty type. -/
 theorem representable_iff [LawfulAtomStructure A] :
     Representable (ComplexAlgebra A) ↔ ∃ (X : Type) (_ : Nonempty X), Nonempty (C.Rep X) := by
+  have := S.finite
   constructor
   · intro h
-    have := S.finite
-    have : Nonempty α := ⟨S.dec 0⟩
-    obtain ⟨X, hX, ⟨N⟩⟩ := AtomStructure.exists_network_of_representable h
-    exact ⟨X, hX, ⟨S.repOfNetwork N⟩⟩
-  · rintro ⟨X, hX, ⟨R⟩⟩
-    exact (S.networkOfRep R).representable S.id_eq
+    obtain ⟨X, N, hN, x, -⟩ :=
+      ((representable_complexAlgebra_iff A).mp h).exists_saturated (S.dec 0)
+    exact ⟨X, ⟨x⟩, ⟨S.repOfNetwork hN⟩⟩
+  · rintro ⟨X, ⟨x⟩, ⟨R⟩⟩
+    have hC := S.lawful
+    refine (AtomStructure.HasWinningStrategy.of_saturated fun a =>
+      ⟨X, S.networkOfRep R, S.saturated_networkOfRep R, ?_⟩).representable
+    have ha := S.enc_lt a
+    obtain ⟨z, -, hz⟩ := R.wit x x (C.conv (S.enc a)) (S.enc a) (hC.conv_lt ha) ha
+      (by rw [R.L_self]; exact (hC.cyc_zero (hC.conv_lt ha) ha).mpr (hC.conv_conv ha).symm)
+    exact ⟨z, x, by rw [networkOfRep_apply, hz, S.dec_enc]⟩
 
 end Sound
 

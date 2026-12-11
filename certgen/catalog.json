@@ -102126,7 +102126,9 @@
         {
           "cycles": ["bbb", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "dcc", "abc", "abd", "acd"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "pebbles": 9,
+          "chunks": "catalog.chunks/S4N0/1891.json"
         },
         {
           "cycles": ["aaa", "bbb", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "dcc", "abc", "abd", "acd"],
@@ -134959,7 +134961,11 @@
         {
           "cycles": ["ddd", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "dbb", "cdd", "abc", "abd", "acd", "bcd"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "search": "bounded S4N0/2963",
+          "bounded": {
+            "data": "S4N0/2963"
+          }
         },
         {
           "cycles": ["aaa", "ddd", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "dbb", "cdd", "abc", "abd", "acd", "bcd"],
@@ -137841,7 +137847,11 @@
         {
           "cycles": ["abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "abc", "abd", "acd", "bcd"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "search": "bounded S4N0/2997",
+          "bounded": {
+            "data": "S4N0/2997"
+          }
         },
         {
           "cycles": ["aaa", "abb", "baa", "acc", "caa", "add", "daa", "bcc", "cbb", "bdd", "dbb", "cdd", "abc", "abd", "acd", "bcd"],
