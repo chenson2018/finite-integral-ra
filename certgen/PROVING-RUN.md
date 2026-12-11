@@ -1044,13 +1044,18 @@ Paths are relative to the run directory, as in Section 1.
   * The classes of consistent networks number 123,898 on six points, 12,301,446 on seven and
     2,296,882,812 on eight; the first round of a full game with 9 pebbles was estimated at 61
     hours on two threads and was not played.
-  * A rationally indexed array of 64-role blocks survives any three requests (kernel-checked,
-    `codex79-refute/current7/StrongArray79.lean`); the four compulsory one-point profiles
-    survive five. One midpoint on eight sites of that array forces a fourth blue chain.
-  * Excluded, with proofs: labellings of the line by finitely many affine inequalities
-    (kernel-checked); a family of binary automatic presentations; recolourings of products of
-    models of $80_{83}$ and $82_{83}$; for abelian Cayley models the branch with unique
-    witnesses (kernel-checked lemma).
+  * A rationally indexed array of 64-role blocks survives any three requests. This is a
+    computation (355,187,675 products, replayed by a second program), not a kernel check:
+    `codex79-refute/current7/StrongArray79.lean` checks the structure of the array and that it
+    omits the critical eight. The four compulsory one-point profiles survive five requests
+    (computation). One midpoint on eight sites of that array forces a fourth blue chain.
+  * Excluded: labellings of the line by finitely many affine inequalities (a proof by hand, of
+    which only the separation lemma is kernel-checked); a family of binary automatic
+    presentations; recolourings of products of models of $80_{83}$ and $82_{83}$; for abelian
+    Cayley models the branch with unique witnesses (kernel-checked lemma), and then, in a late
+    report (`c79-synth/ABELIAN.md`), every representation on which an abelian group acts
+    regularly: a proof by hand with kernel-checked pieces, which uses published theorems of
+    Griesmer, Kneser, and Björklund and Fish that are not checked here.
   * Named as the next question on the side of a refutation: whether three cyclic pages on the
     sides of a red triangle can be forced into one reverse blue interval. On the side of a
     model the agents were last asked for a tower of defences, one for each length of the game
