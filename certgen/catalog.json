@@ -17025,7 +17025,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "raa", "rbb", "rra", "rrb", "abr"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "nine-point-game"
+          }
         },
         {
           "cycles": ["rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],

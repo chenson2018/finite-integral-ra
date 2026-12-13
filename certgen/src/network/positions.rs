@@ -6,16 +6,17 @@ use std::fmt::Write;
 
 type Table = [[u8; 5]; 5];
 const REV: [u8; 5] = [0, 1, 2, 4, 3];
-type Vertices = [usize; 7];
-type Board = [[u8; 7]; 7];
+const MAX_OLD: usize = 8;
+type Vertices = [usize; MAX_OLD];
+type Board = [[u8; MAX_OLD]; MAX_OLD];
 
 // A prior position with one vertex set aside to be the new witness.
 // old[i] is the vertex in the prior position at sorted index i.
 struct Projection {
     id: usize,
     witness: usize,
-    old: [u8; 7],
-    row: [u8; 7],
+    old: [u8; MAX_OLD],
+    row: [u8; MAX_OLD],
 }
 type Index = HashMap<u64, Vec<Projection>>;
 
@@ -30,10 +31,10 @@ fn key(board: &Board, order: &[usize]) -> u64 {
 }
 
 fn sorted(board: &Board, set: usize) -> (Vertices, Vertices, usize) {
-    let mut p = [0; 7];
-    let mut d = [0; 7];
+    let mut p = [0; MAX_OLD];
+    let mut d = [0; MAX_OLD];
     let mut n = 0;
-    for i in 0..7 {
+    for i in 0..MAX_OLD {
         if set >> i & 1 == 0 {
             continue;
         }
@@ -70,8 +71,8 @@ fn insert(index: &mut Index, board: &Board, n: usize, id: usize) {
             let mut projection = Projection {
                 id,
                 witness,
-                old: [0; 7],
-                row: [0; 7],
+                old: [0; MAX_OLD],
+                row: [0; MAX_OLD],
             };
             for (i, &x) in p.iter().enumerate() {
                 projection.old[i] = x as u8;
@@ -119,7 +120,7 @@ fn derive(table: &Table, index: &Index, board: &Board, n: usize, mut line: Strin
         for entry in entries {
             let mut free = covered.len() - 1;
             let mut row = 0;
-            let mut map = [0u8; 7];
+            let mut map = [0u8; MAX_OLD];
             map[entry.witness] = b'a' + n as u8;
             for (i, &x) in p[..k].iter().enumerate() {
                 free ^= 3 << (2 * x);
@@ -185,8 +186,10 @@ fn generate(table: &Table, positions: &str, mut output: impl FnMut(&str)) {
     let mut index = Index::new();
     let mut last = "";
     for (id, code) in positions.lines().enumerate() {
-        let n = (2..=7).find(|n| n * (n - 1) / 2 == code.len()).unwrap();
-        let mut board = [[0; 7]; 7];
+        let n = (2..=MAX_OLD)
+            .find(|n| n * (n - 1) / 2 == code.len())
+            .unwrap();
+        let mut board = [[0; MAX_OLD]; MAX_OLD];
         let mut colors = code.bytes();
         for j in 1..n {
             for i in 0..j {
@@ -225,6 +228,11 @@ pub(crate) struct Game {
 
 pub(crate) const GAMES: &[Game] = &[
     Game {
+        number: 362,
+        mask: 0x1edf3d0ffada43b9fb135e77c5041041,
+        positions: include_str!("../ra362/positions.txt"),
+    },
+    Game {
         number: 760,
         mask: 0x1afdbd0fe9de459dfe13dee6c5041041,
         positions: include_str!("../ra760/positions.txt"),
@@ -247,6 +255,15 @@ pub(crate) const GAMES: &[Game] = &[
 ];
 
 impl Game {
+    pub fn proof_name(&self) -> &'static str {
+        // An eight-vertex position has 28 edges and may need a ninth vertex.
+        if self.positions.lines().any(|code| code.len() == 28) {
+            "nine-point-game"
+        } else {
+            "eight-point-game"
+        }
+    }
+
     pub fn run(&self, args: &[String]) -> anyhow::Result<()> {
         // For xy = h and xz = a, bit b of table[h][a] permits yz = b.
         let table: Table = std::array::from_fn(|h| {

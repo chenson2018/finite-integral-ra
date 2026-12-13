@@ -916,14 +916,14 @@ impl Algebra {
     }
 
     /// Match a stored network game by its exact converse and cycle table.
-    pub fn network_game(&self) -> Option<usize> {
+    pub fn network_game(&self) -> Option<(usize, &'static str)> {
         if self.conv != [0, 1, 2, 4, 3] {
             return None;
         }
         let mask = mask_literal(self);
         crate::network::positions::GAMES.iter()
             .find(|g| format!("0x{:x}", g.mask) == mask)
-            .map(|g| g.number)
+            .map(|g| (g.number, g.proof_name()))
     }
 
     /// The table used in the network game for 1048.
@@ -1561,8 +1561,8 @@ fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg
                     assert!(own_alg.is_ra1041());
                     ("Solution.Theory.Blocks.Nonrepresentable", "Blocks.RA1041")
                 }
-                "eight-point-game" => {
-                    assert_eq!(own_alg.network_game(), Some(index));
+                "eight-point-game" | "nine-point-game" => {
+                    assert_eq!(own_alg.network_game(), Some((index, proof.as_str())));
                     assert_eq!(own, module_name(2, 1, index));
                     game_module = format!("Solution.Theory.RA{index}.Nonrepresentable");
                     game_namespace = format!("RA{index}");

@@ -10,6 +10,7 @@ target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of 
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
 target/release/certgen blocks <repo-root> [--write] # reproduce the exterior-block proofs
+target/release/certgen ra362 <repo-root> [--write] # reproduce the network proof for 362₁₃₁₆
 target/release/certgen ra760 <repo-root> [--write] # reproduce the network proof for 760₁₃₁₆
 target/release/certgen ra771 <repo-root> [--write] # reproduce the network proof for 771₁₃₁₆
 target/release/certgen ra783 <repo-root> [--write] # reproduce the network proof for 783₁₃₁₆
@@ -278,7 +279,7 @@ cycles, the two agree.
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
   For non-representability it first checks for a named proof (`obstruction`). The proofs for
   $79_{83}$, $1020_{1316}$, $1041_{1316}$, $1048_{1316}$,
-  $1300_{1316}$ and the [eight-point games](src/network/positions.rs) are
+  $1300_{1316}$ and the [games with eight or nine points](src/network/positions.rs) are
   selected by their converse and cycle tables.
   The other methods are a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
@@ -514,14 +515,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1298 | 18 |
+| ⟨1, 2, 1⟩ | 1316 | 1299 | 17 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4484** | **43** |
+| **All** | **4527** | **4485** | **42** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 18 of 1316: 362, 365, 740, 785, 1042, 1060, 1183, 1189, 1191, 1231, 1237, 1250, 1252,
-  1273, 1275, 1281, 1287, 1293.
+* ⟨1, 2, 1⟩, 17 of 1316: 365, 740, 785, 1042, 1060, 1183, 1189, 1191, 1231, 1237, 1250, 1252, 1273,
+  1275, 1281, 1287, 1293.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -573,10 +574,12 @@ check also runs this comparison. Varisat supplies resolution hints and Lean chec
 resulting proof terms. Neither the number of points nor the number of blocks is assumed
 finite.
 
-The following searches use at most eight points.
+The search for $362_{1316}$ uses up to nine points in a move. The other
+searches in this table use at most eight.
 
 | Algebra | Search | Input | Lean proof | Reproduction command |
 |---|---|---|---|---|
+| $362_{1316}$ | [Search](src/ra362/SEARCH.md) | [Positions](src/ra362/positions.txt) | [Proof](../Solution/Theory/RA362/Nonrepresentable.lean) | `certgen ra362 .` |
 | $760_{1316}$ | [Search](src/ra760/SEARCH.md) | [Positions](src/ra760/positions.txt) | [Proof](../Solution/Theory/RA760/Nonrepresentable.lean) | `certgen ra760 .` |
 | $771_{1316}$ | [Search](src/ra771/SEARCH.md) | [Positions](src/ra771/positions.txt) | [Proof](../Solution/Theory/RA771/Nonrepresentable.lean) | `certgen ra771 .` |
 | $783_{1316}$ | [Search](src/ra783/SEARCH.md) | [Positions](src/ra783/positions.txt) | [Proof](../Solution/Theory/RA783/Nonrepresentable.lean) | `certgen ra783 .` |

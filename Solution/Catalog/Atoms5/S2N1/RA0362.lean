@@ -8,9 +8,10 @@ module
 
 public import Catalog.Atoms5.S2N1.RA0362
 public import Solution.Theory.Distinct
+public import Solution.Theory.RA362.Nonrepresentable
 
 /-!
-# The integral relation algebra $362_{1316}$
+# The integral relation algebra $362_{1316}$ is not representable
 -/
 
 @[expose] public section
@@ -26,5 +27,9 @@ theorem mask_ra362 :
       [31, 62, 93, 94, 37, 56, 43, 83, 68, 88, 81, 87, 91, 92, 38, 58]
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra362)⟩⟧ 0x1edf3d0ffada43b9fb135e77c5041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+/-- The algebra $362_{1316}$ has no representation on any base. -/
+theorem not_representable_ra362 : ¬Representable (ComplexAlgebra ra362) :=
+  RA362.not_representable
 
 end RACatalog.S2N1
