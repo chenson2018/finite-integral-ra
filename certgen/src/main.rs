@@ -43,6 +43,8 @@ mod problem;
 mod refine;
 mod ra79;
 mod blocks;
+mod network;
+mod ra1048;
 mod slow;
 mod row;
 mod symm;
@@ -66,6 +68,13 @@ fn main() {
     if args.get(1).map(String::as_str) == Some("blocks") {
         if let Err(err) = blocks::run(&args[2..]) {
             eprintln!("certgen blocks: {err:#}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    if args.get(1).map(String::as_str) == Some("ra1048") {
+        if let Err(err) = ra1048::run(&args[2..]) {
+            eprintln!("certgen ra1048: {err:#}");
             std::process::exit(1);
         }
         return;
@@ -264,7 +273,7 @@ fn main() {
     if args.len() < 5 || args[1] != "gen" {
         eprintln!(
             "usage: certgen gen <s> <n> <repo-root> [bmax]\n       certgen plan <s> <n> <bmin> <bmax>\n       \
-             certgen blocks <repo-root> [--write]\n       certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write]\n       certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
+             certgen blocks <repo-root> [--write]\n       certgen ra1048 <repo-root> [--write]\n       certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write]\n       certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
              certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]\n       certgen pebbles <pebbles> [catalog.json]\n       \
              certgen refine <s> <n> <index> <split> [--seconds T] [--out file] [catalog.json]\n       \
              certgen refine-splits <s> <n> <index> <atoms> [catalog.json]\n       \

@@ -10,6 +10,7 @@ target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of 
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
 target/release/certgen blocks <repo-root> [--write] # reproduce the exterior-block proofs
+target/release/certgen ra1048 <repo-root> [--write] # reproduce the network proof for 1048₁₃₁₆
 target/release/certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write] # reproduce the Lean proofs for 79₈₃
 target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
@@ -271,7 +272,8 @@ cycles, the two agree.
   certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
   For non-representability it first checks for a named proof (`obstruction`). The proofs for
-  $79_{83}$, $1020_{1316}$ and $1041_{1316}$ are selected by their converse and cycle tables.
+  $79_{83}$, $1020_{1316}$, $1041_{1316}$ and $1048_{1316}$ are selected by their converse and
+  cycle tables.
   The other methods are a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
@@ -506,14 +508,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1292 | 24 |
+| ⟨1, 2, 1⟩ | 1316 | 1293 | 23 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4478** | **49** |
+| **All** | **4527** | **4479** | **48** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 24 of 1316: 362, 365, 740, 760, 771, 783, 785, 1042, 1048, 1060, 1183, 1189, 1191,
-  1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
+* ⟨1, 2, 1⟩, 23 of 1316: 362, 365, 740, 760, 771, 783, 785, 1042, 1060, 1183, 1189, 1191, 1231,
+  1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -564,6 +566,23 @@ for the blocks. Add `--write` to replace the generated files. The catalogue rege
 check also runs this comparison. Varisat supplies resolution hints and Lean checks the
 resulting proof terms. Neither the number of points nor the number of blocks is assumed
 finite.
+
+For $1048_{1316}$, a [network game](src/ra1048/SEARCH.md) rules out even a
+single edge of colour `a`. First, small networks supply exclusions that hold
+in any representation. Next, fix a directed four-cycle with diagonals of colour `b`
+and extend it to eight points in several ways. Tracking pairs of profiles and
+changing which eight points are fixed gives new exclusions on six and seven
+points. These suffice for the small-network game to reach the contradiction.
+The [Lean proof](../Solution/Theory/RA1048/Nonrepresentable.lean) applies the
+exclusion to an edge required to exist in every representation.
+
+Run `certgen ra1048 .` to compare the generated files or add `--write` to replace
+them. The catalogue regeneration check includes this comparison. The generator
+removes unused edge restrictions and steps. Each remaining step requests a
+witness for an edge and lists earlier exclusions covering the possible replies.
+The [Lean elaborator](../Solution/Theory/Network/Game.lean) constructs a proof
+using the triangle table and these earlier lemmas. Identity labels allow the
+witness to coincide with an existing point.
 
 ### Possibly new results
 

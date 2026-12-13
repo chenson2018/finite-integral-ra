@@ -915,6 +915,11 @@ impl Algebra {
         self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b45d11ded745041041"
     }
 
+    /// The table used in the network game for 1048.
+    pub fn is_ra1048(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b47f11def7c5041041"
+    }
+
     pub fn new(symm: &[String], nsymm: &[String], cycles: &[String]) -> Algebra {
         let mut names = vec!["1'".to_string()];
         names.extend(symm.iter().cloned());
@@ -1537,6 +1542,11 @@ fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg
                     assert_eq!(own, module_name(2, 1, 1041));
                     assert!(own_alg.is_ra1041());
                     ("Solution.Theory.Blocks.Nonrepresentable", "Blocks.RA1041")
+                }
+                "profile-game" => {
+                    assert_eq!(own, module_name(2, 1, 1048));
+                    assert!(own_alg.is_ra1048());
+                    ("Solution.Theory.RA1048.Nonrepresentable", "RA1048")
                 }
                 _ => panic!("unknown obstruction {proof}"),
             };
