@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.IsolatedThree
 public import Solution.Theory.RA79.TwoTrees
+public import Solution.Theory.RA79.CheckedForest
 
 /-!
 # Size bounds after comparing different components
@@ -46,30 +47,5 @@ theorem isolated_range (k : Blue b) (s : ∀ c : Part M b, Single c) :
   have supplied := Cell.supplied k s
   obtain ⟨T⟩ := Cell.chooseTriple k supplied (by omega)
   exact Cell.noTriple k supplied T
-
-theorem large_bound (M : code.Rep X) (k : Blue b) :
-    Nat.card {c : Part M b // ¬ Single c} ≤ 2 := by
-  classical
-  have := node_finite M k
-  let L := {c : Part M b // ¬ Single c}
-  by_cases h : Nat.card L ≤ 1
-  · exact h.trans (by decide)
-  have : Nontrivial L := by
-    let := Fintype.ofFinite L
-    rw [Nat.card_eq_fintype_card] at h
-    exact Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨c,d,n⟩ := exists_pair_ne L
-  have cd : c.val ≠ d.val := fun e ↦ n (Subtype.ext e)
-  have two (x : L) : x = c ∨ x = d := by
-    rcases pair_cases k cd c.property d.property with ⟨_,_,_,_,_,t⟩|⟨_,_,_,_,t⟩
-    · by_contra! f
-      exact x.property (t x.val (mt Subtype.ext f.1) (mt Subtype.ext f.2)).1
-    exact (t x.val).imp Subtype.ext Subtype.ext
-  let f (x : L) : Bool := decide (x = c)
-  have inj : Function.Injective f := by
-    intro x y e
-    rcases two x with rfl|rfl <;> rcases two y with rfl|rfl <;> simp_all [f]
-  have cb : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card]; decide
-  exact (Nat.card_le_card_of_injective _ inj).trans_eq cb
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph

@@ -2,7 +2,7 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.HexagonColours
+public import Solution.Theory.RA79.HexagonChanges
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 

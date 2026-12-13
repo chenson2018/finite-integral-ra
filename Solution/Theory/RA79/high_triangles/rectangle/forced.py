@@ -3,11 +3,10 @@
 from pathlib import Path
 from itertools import product
 import sys
-import json
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, sampling, replay
+from turns import A, R, bad, sampling
 
 
 def problem():
@@ -91,11 +90,3 @@ def problem():
         for i, j, d in children:
             f.append([-e(i, w, d), e(j, w, -ends[j])])
     return f
-
-
-if __name__ == "__main__":
-    clauses = problem()
-    indices, proof = json.loads((HERE / "forced.json").read_text())
-    if not replay([clauses[i] for i in indices], proof):
-        raise ValueError("Invalid certificate")
-    print(len(clauses), len(indices), len(proof))

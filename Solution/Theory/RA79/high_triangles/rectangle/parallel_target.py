@@ -1,13 +1,12 @@
 """A parallel negative companion forces separation for ordered positive targets."""
 
 from itertools import combinations, product
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "alignment"))
-from aligned import A, R, bad, checked
+from aligned import A, R, bad
 
 
 def problem():
@@ -94,13 +93,3 @@ def problem():
     last(x, 17, -1)
     last(3, 17, 1)
     return f
-
-
-if __name__ == "__main__":
-    if not __debug__:
-        raise RuntimeError("Run with assertions enabled")
-    indices, hints = json.loads((HERE / "parallel_target.json").read_text())
-    f = problem()
-    if not checked([f[i] for i in indices], hints):
-        raise ValueError("Invalid conflict proof")
-    print(len(f), len(indices), len(hints))

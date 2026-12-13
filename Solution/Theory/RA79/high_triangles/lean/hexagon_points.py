@@ -1,4 +1,4 @@
-"""Reconstruct the four ordinary-point tests of rectangle/nohex.md."""
+"""Reconstruct the four ordinary-point tests for the hexagon."""
 import gzip
 import json
 import sys

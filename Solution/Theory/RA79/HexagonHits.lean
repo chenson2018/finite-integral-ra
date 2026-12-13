@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.HexagonPoint0
 public import Solution.Theory.RA79.HexagonPoint1
+public import Solution.Theory.RA79.Hexagon
+public import Solution.Theory.RA79.HexagonChanges
 import Mathlib.Tactic.FinCases
 
 /-!

@@ -96,53 +96,6 @@ theorem extreme (ra : Red a) (blue : b = 3 ∨ b = 4) (x : X) (F : Finset X) :
 
 variable {L H W : X → Prop}
 
-/-- Even a finite separator with internal red edges cannot separate two blocks. -/
-theorem infiniteSeparator [Nonempty X] (cover : ∀ x, L x ∨ H x ∨ W x)
-    (low : Block M L) (high : Block M H) (sep : ∀ x y, H x → L y → M.L x y ≠ 3) :
-    Set.Infinite {x | W x} := by
-  classical
-  intro fin
-  have noL (x : X) (l : L x) : False := by
-    obtain ⟨a,ra,absent⟩ := low x l
-    obtain ⟨z,xz,top⟩ := extreme M ra (Or.inl rfl) x fin.toFinset
-    have hz : H z := by
-      rcases cover z with p | p | p
-      · exact (absent z p xz).elim
-      · exact p
-      · have e := top z (fin.mem_toFinset.mpr p)
-        rw [M.L_self] at e
-        unfold Red at e
-        omega
-    obtain ⟨u,zu,ux⟩ := middle M (Or.inl rfl) (reverseRed M (xz.symm ▸ ra))
-    have wu : W u := by
-      rcases cover u with p | p | p
-      · exact (sep z u hz p zu).elim
-      · exact (sep u x p l ux).elim
-      · exact p
-    have e := top u (fin.mem_toFinset.mpr wu)
-    rw [flip M (Or.inl rfl) zu] at e
-    unfold Red at e
-    omega
-  obtain ⟨x⟩ := ‹Nonempty X›
-  obtain ⟨y,_,outside⟩ := extreme M (Or.inl rfl) (Or.inl rfl) x fin.toFinset
-  have h : H y := by
-    rcases cover y with l | h | w
-    · exact (noL y l).elim
-    · exact h
-    · have e := outside y (fin.mem_toFinset.mpr w)
-      rw [M.L_self] at e
-      unfold Red at e
-      omega
-  obtain ⟨a,ra,absent⟩ := high y h
-  obtain ⟨z,yz,out⟩ := extreme M ra (Or.inl rfl) y fin.toFinset
-  rcases cover z with l | h | w
-  · exact noL z l
-  · exact absent z h yz
-  · have e := out z (fin.mem_toFinset.mpr w)
-    rw [M.L_self] at e
-    unfold Red at e
-    omega
-
 /-- A red edge from a low point to a high point, with a blue path back.
 The two bounds on F allow red exceptions. -/
 structure Return (F : Finset X) (l h w : X) : Prop where

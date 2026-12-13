@@ -1,11 +1,7 @@
 """Ordered signs on induced paths and cycles in the crossing graph."""
-import gzip
 from itertools import combinations, product
-import json
-from pathlib import Path
 
-from traces import Selection
-from turns import R, replay, sampling
+from turns import R, sampling
 
 
 MATRICES = {
@@ -96,14 +92,3 @@ def problem(case, selected, use=None):
             for a, b in combinations((1, 2, 3), 2):
                 f.append([-e(j, 0, 2), e(j, a, 2), e(j, b, 2)])
     return f
-
-
-if __name__ == "__main__":
-    with gzip.open(Path(__file__).with_suffix(".json.gz"), "rt") as handle:
-        tests = json.load(handle)
-    for case in ("7", "8", "9", *MATRICES):
-        use, indices, hints = tests[case]
-        f = problem(case, Selection(indices), use)
-        if not replay([f.kept[i] for i in indices], hints):
-            raise ValueError("Invalid proof")
-        print(case, len(use), f.count, len(indices), len(hints))

@@ -205,16 +205,6 @@ theorem conditionalOfFirst (k : Blue b) (r : Red d) (lo : AtEnd M (7 - b) L)
     simp
   rwa [g] at f
 
-/-- For an ordered hit the target is already fixed. The blue sides of a
-prescribed return may have independent couplings. -/
-theorem mixedOfFirst (k : Blue b) (r : Red d) (lo : AtEnd M (7 - b) L)
-    (hl : first M H L = d) (hw : Joint M H W b) (wl : Joint M W L b) :
-    Mixed M H L W b d := by
-  refine ⟨lo,hl ▸ separate M H L,hw,wl,?_⟩
-  intro T bound ht
-  exact (aboveFirst (br k) bound lo (ht.symm ▸ r : Red (first M H T))
-    (ht.trans hl.symm)).trans (bd k)
-
 theorem conditionalOfSeparator (k : Blue b) (r : Red d) (lo : AtEnd M (7 - b) L)
     (hl : first M H L = d) (hw : first M H W = b) (lw : first M L W = 7 - b) :
     Conditional M H L W b d := by

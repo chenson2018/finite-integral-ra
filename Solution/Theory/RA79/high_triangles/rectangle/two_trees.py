@@ -1,15 +1,12 @@
 """Two components with longest paths of prescribed lengths."""
 
-import gzip
 from itertools import combinations, product
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from traces import Selection
-from turns import R, bad, replay, sampling
+from turns import R, bad, sampling
 
 CASES = (
     "55",
@@ -130,14 +127,3 @@ def problem(case, sink=None, use=None):
                 for k in range(len(sides) + len(witnesses)):
                     f.append([-e(k, i, a), -e(k, j, c)])
     return f, len(sides)
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "two_trees.json.gz", "rt") as handle:
-        data = json.load(handle)
-    for case in CASES:
-        use, ids, proof = data[case]
-        f, n = problem(case, Selection(ids), use)
-        if not replay([f.kept[i] for i in ids], proof):
-            raise ValueError("Invalid proof")
-        print(case, len(use), f.count, len(ids), len(proof))

@@ -1,6 +1,6 @@
 """Lean proofs for the ordered tests in parallel/islands.py."""
 import gzip
-from itertools import combinations, product
+from itertools import combinations
 import json
 import sys
 
@@ -21,7 +21,6 @@ def layout(case):
 def formula(case,ids,use):
     f = islands.problem(case, Selection(ids), use)
     return [f.kept[i] for i in ids]
-
 
 
 def generate(case,cert):

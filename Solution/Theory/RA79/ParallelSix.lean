@@ -61,25 +61,6 @@ theorem parallelSix (k : Blue b) (H L W : Fin 7 → Ultrafilter X)
   ParallelSix.unsorted k (fun i ↦ ⟨H i,L i,W i,sep i⟩) fun i j ne ↦
     ⟨miss i j ne,miss j i ne.symm,foreign i j ne⟩
 
-/-- The equal-sign case in `parallel/six.md`. -/
-theorem parallelSixEqual (k : Blue b) (H L : Fin 7 → Ultrafilter X)
-    (h : ∀ i, AtEnd M b (H i)) (l : ∀ i, AtEnd M (7 - b) (L i))
-    (r : ∀ i, Red (first M (H i) (L i)))
-    (eq : ∀ i, first M (L i) (H i) = first M (H i) (L i))
-    (miss : ∀ i j, i ≠ j → ¬ (Red (first M (H i) (L j)) ∧ Red (first M (L j) (H i)))) :
-    False := by
-  have sep (i : Fin 7) : ∃ W, Separates M (H i) (L i) W b := by
-    obtain ⟨W,s⟩ := blueSides k (h i) (l i) ⟨_,r i,separate M _ _⟩
-    exact ⟨W,s.equal k (r i) rfl (eq i)⟩
-  choose W t using sep
-  apply parallelSix k H L W t miss
-  rintro i j _ ⟨u,v⟩
-  have x := (red_cycle (r i) v u (triangle M (H i) (L i) (W j))).1
-  have y := (red_cycle ((eq i).symm ▸ r i : Red (first M (L i) (H i))) u v
-    (triangle M (L i) (H i) (W j))).2
-  rw [eq i,← x] at y
-  exact Rules.neqR (r i) y
-
 theorem parallelSixCard {I : Type*} [Fintype I] (k : Blue b) (H L W : I → Ultrafilter X)
     (sep : ∀ i, Separates M (H i) (L i) (W i) b)
     (miss : ∀ i j, i ≠ j → ¬ (Red (first M (H i) (L j)) ∧ Red (first M (L j) (H i))))

@@ -3,7 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.HighStar
-public import Solution.Theory.RA79.MiddleColour
+public import Solution.Theory.RA79.PairSamples
+public import Solution.Theory.RA79.UnsignedEnd
 
 /-!
 # Moving low neighbours and their blue return middles
@@ -93,7 +94,6 @@ structure Mixed (M : code.Rep X) (H L W : Ultrafilter X) (b a : ℕ) : Prop wher
   wl : Joint M W L b
   below : ∀ T : Ultrafilter X, (∃ p, ∀ᶠ w in T, M.L w p = 7 - b) →
     first M H T = a → first M L T = b
-
 
 theorem Mixed.bounds (k : Blue b) (hi : AtEnd M b H) (r : Mixed M H L W b a) :
     (∃ p, ∀ᶠ w in W, M.L w p = b) ∧ (∃ p, ∀ᶠ w in W, M.L w p = 7 - b) := by

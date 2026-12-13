@@ -2,7 +2,8 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.BlueClique
+public import Mathlib.Order.Filter.Ultrafilter.Basic
+public import Solution.Theory.RA79.Separator
 
 /-!
 # Separate and joint sampling of two points

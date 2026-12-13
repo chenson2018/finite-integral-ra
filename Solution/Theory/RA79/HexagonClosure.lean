@@ -2,8 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
+public import Solution.Theory.RA79.CheckLabels
 public import Solution.Theory.RA79.HexagonProfiles
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.Fintype.Basic
 
 /-!
 # Elimination of impossible comparisons between profiles

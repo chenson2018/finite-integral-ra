@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 module
 
-public import Solution.Theory.RA79.Disjoint
+public import Solution.Theory.RA79.Recurrence
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Order.Filter.AtTopBot.Finset
 
@@ -186,35 +186,6 @@ end Three
 /-- A proper colouring of the undirected red graph with at most three colours. -/
 def ProperThree {X : Type*} (M : code.Rep X) (k : X → Fin 3) :=
   ∀ x y, Red (M.L x y) → k x ≠ k y
-
-/-- A failure of colourability with a fixed finite palette is witnessed
-on a finite sample. -/
-theorem finitePalette {X : Type*} (M : code.Rep X) (n : ℕ)
-    (none : ∀ k : X → Fin n, ¬ (∀ x y, Red (M.L x y) → k x ≠ k y)) :
-    ∃ F : Finset X, ∀ k : X → Fin n, ∃ x ∈ F, ∃ y ∈ F, Red (M.L x y) ∧ k x = k y := by
-  classical
-  open Filter in
-    by_contra! no
-    choose col good using no
-    let U := Ultrafilter.of (atTop : Filter (Finset X))
-    let f : Filter (Finset X) := U
-    have : f.NeBot := inferInstanceAs (U : Filter (Finset X)).NeBot
-    have mem (x : X) : ∀ᶠ F in f, x ∈ F :=
-      ((eventually_ge_atTop ({x} : Finset X)).filter_mono (Ultrafilter.of_le _)).mono
-        fun _ sub ↦ sub (Finset.mem_singleton_self x)
-    have pick (x : X) : ∃ i, ∀ᶠ F in f, col F x = i :=
-      Ultrafilter.eventually_exists_iff.mp (Eventually.of_forall fun F ↦ ⟨_,rfl⟩)
-    choose k eq using pick
-    apply none k
-    intro x y r e
-    obtain ⟨F,hx,hy,a,b⟩ := ((mem x).and ((mem y).and ((eq x).and (eq y)))).exists
-    exact good F x hx y hy r (a.trans (e.trans b.symm))
-
-/-- A failure of three-colourability is witnessed on a finite sample. -/
-theorem finiteObstruction {X : Type*} (M : code.Rep X)
-    (none : ∀ k, ¬ ProperThree M k) :
-    ∃ F : Finset X, ∀ k : X → Fin 3, ∃ x ∈ F, ∃ y ∈ F, Red (M.L x y) ∧ k x = k y :=
-  finitePalette M 3 none
 
 namespace Three
 

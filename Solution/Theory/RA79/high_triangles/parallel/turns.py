@@ -1,13 +1,11 @@
 """Reciprocal partners forced by two successive one-way mixed hits."""
-import gzip
-import json
 from itertools import combinations, permutations, product
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "matching"))
-from octahedron import A, R, bad, replay
+sys.path.insert(0, str(HERE.parent / "alignment"))
+from aligned import A, R, bad
 
 
 def sampling(side, returns, children, witnesses, overlap=False, extra=0, sink=None):
@@ -72,11 +70,10 @@ def problem(case):
     children = []
     options = [
         [1, 2, 3, 4, 8, 9, 10, 12, 13],
-        [1, 2, 3, 9, 10, 11, 12],
         [1, 2, 3, 5, 8, 10, 11, 16],
     ]
     child = {}
-    for k in options[case]:
+    for k in options[case // 2]:
         i = k // 2 if k < 6 else child[(k - 6) // 2]
         j = child[k] = len(side)
         d = R[k % 2]
@@ -85,11 +82,10 @@ def problem(case):
         returns.append((i, j, j + 1, d) if side[i] == 2 else (j, i, j + 1, -d))
     witnesses = [
         [(0, 3, -1, 1), (0, 3, -1, -1), (3, 1, -1, -1), (0, 4, -1, 1), (4, 2, -1, 1)],
-        [(0, 3, -1, 1), (0, 3, -1, -1), (0, 4, -1, 1), (4, 2, -1, 1)],
         [(0, 3, -1, 1), (0, 3, -1, -1), (3, 1, 1, -1), (4, 2, 1, -1),
          (4, 2, -1, -1), (0, 6, 1, -1)],
-    ][case]
-    f, e = sampling(side, returns, children, witnesses, overlap=case == 1)
+    ][case // 2]
+    f, e = sampling(side, returns, children, witnesses)
 
     def add(*clause):
         f.append(list(clause))
@@ -102,21 +98,8 @@ def problem(case):
     for i in probes:
         if case == 0 and side[i] == -2:
             add(e(0, i, -2), -e(i, 0, 1))
-        if case == 1 and side[i] == -2:
-            add(-e(0, i, 1), -e(i, 0, 1))
-        if case in (1, 2) and side[i] == 2:
+        if case == 2 and side[i] == 2:
             add(e(1, i, 2), e(i, 1, -2))
         if case == 2 and side[i] == 2:
             add(-e(2, i, -1), -e(i, 2, 1))
     return f
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "turns.json.gz", "rt") as handle:
-        proofs = json.load(handle)
-    for case in range(3):
-        clauses = problem(case)
-        proof = proofs[case]
-        if not replay(clauses, proof):
-            raise ValueError("Invalid certificate")
-        print(case, len(clauses), len(proof))

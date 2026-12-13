@@ -1,9 +1,7 @@
 """Every reciprocal crossing has a separator."""
 from itertools import product
-import json
-from pathlib import Path
 
-from turns import A, R, bad, replay, sampling
+from turns import A, R, bad, sampling
 
 
 def problem(case):
@@ -53,12 +51,3 @@ def problem(case):
                     for k in range(len(ends)):
                         f.append([-e(z, k, b), -e(i, k, c)])
     return f
-
-
-if __name__ == "__main__":
-    proofs = json.loads(Path(__file__).with_suffix(".json").read_text())
-    for case in (0, 1):
-        f = problem(case)
-        if not replay(f, proofs[case]):
-            raise ValueError("Invalid proof")
-        print(case, len(f), len(proofs[case]))

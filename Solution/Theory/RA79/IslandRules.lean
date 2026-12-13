@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.PathWithCells
 public import Solution.Theory.RA79.PathProfileRules
+public import Solution.Theory.RA79.IsolatedMarks
 public import Solution.Theory.RA79.TwoTreesRules
 
 /-!
@@ -49,13 +50,6 @@ theorem companion (a : PathWithCells m extra n V s) (k : Blue b) (l : Blue c)
   have e := (h.adjacency g k ne).mpr ⟨_,r,f.hl⟩
   obtain ⟨j,rfl⟩ := a.closed i y e
   exact ⟨j,(a.edges i j).mp e,g⟩
-
-theorem assigned (_a : PathWithCells m extra n V s) (k : Blue b) (l : Blue c)
-    (all : Function.Surjective V) (h : AtEnd M c H) :
-    ∃ j, side (V j) = c ∧ represents (V j) H := by
-  obtain ⟨y,e,g⟩ := represents.of_end k l h
-  obtain ⟨j,rfl⟩ := all y
-  exact ⟨j,e,g⟩
 
 structure Apart (x y : Node M b) : Prop where
   miss : ∀ {A B}, represents x A → represents y B → ¬ JointRed M A B

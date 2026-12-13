@@ -1,4 +1,4 @@
-"""Reconstruct both finite tests in parallel/separated.md with Lean proofs."""
+"""Generate Lean proofs of both separation tests."""
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 import json

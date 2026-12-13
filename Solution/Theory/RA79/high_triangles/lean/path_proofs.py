@@ -1,4 +1,4 @@
-"""Kernel proofs for the graph tests in parallel/local.py and parallel/paths.py and nosquare.py."""
+"""Generate Lean proofs for the local, path and square tests."""
 import gzip
 import json
 from itertools import combinations

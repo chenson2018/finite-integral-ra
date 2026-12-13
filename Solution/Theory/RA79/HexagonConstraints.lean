@@ -3,6 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.HexagonFrame
+public import Solution.Theory.RA79.HexagonPoint
 import Mathlib.Tactic.FinCases
 
 /-!

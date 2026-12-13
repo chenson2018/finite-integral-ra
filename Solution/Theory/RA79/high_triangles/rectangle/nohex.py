@@ -1,14 +1,12 @@
 """A mixed chordless six-cycle would colour all ordinary points with three colours."""
 
-import gzip
-import json
 from itertools import product
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import R, bad, replay, sampling
+from turns import R, bad, sampling
 
 
 def problem(stage, add):
@@ -97,28 +95,3 @@ def problem(stage, add):
         add(e(x, 0, 1))
         add(e(y, 2, -1))
         last(x, y, R[stage - 2])
-
-
-def verify(stage, proof):
-    indices, hints = proof
-    keep = set(indices)
-    clauses = []
-    count = 0
-
-    def add(*c):
-        nonlocal count
-        if count in keep:
-            clauses.append(c)
-        count += 1
-
-    problem(stage, add)
-    if not replay(clauses, hints):
-        raise ValueError("Invalid conflict proof")
-    print(stage, count, len(clauses), len(hints))
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "nohex.json.gz", "rt") as f:
-        zero, one, two, three = json.load(f)
-    for stage, proof in enumerate((zero, one, two, three)):
-        verify(stage, proof)

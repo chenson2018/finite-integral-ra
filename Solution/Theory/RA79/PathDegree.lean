@@ -74,16 +74,4 @@ theorem no_four_neighbours (k : Blue b) (no : ¬ HasSix M b)
   · exact noPair k no a d c e im ij in' jm.symm mn jn u
   exact noPair k no c d a e jm ij.symm jn im.symm mn in' u
 
-theorem vertex_degree (k : Blue b) (no : ¬ HasSix M b) (l : Vertex M (7 - b)) :
-    {i : Vertex M b | adj i l}.ncard ≤ 3 := by
-  classical
-  obtain ⟨L,p⟩ := inhabited l
-  have : Nonempty X := ⟨(read M L L).exists.choose⟩
-  have : Finite (Vertex M b) := finite k (jointSeparation M k)
-  rw [Set.ncard_eq_toFinset_card]
-  by_contra! bad
-  obtain ⟨i,a,j,c,m,d,n,e,ij,im,in',jm,jn,mn⟩ := Finset.three_lt_card.mp bad
-  simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at a c d e
-  exact no_four_neighbours k no a c d e ij im in' jm jn mn
-
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph

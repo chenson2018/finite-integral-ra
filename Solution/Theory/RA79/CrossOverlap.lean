@@ -2,7 +2,8 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.SilentPairs
+public import Solution.Theory.RA79.Deletion
+public import Solution.Theory.RA79.PairSamples
 
 /-!
 # Red arrows forced by overlaps of three supports
@@ -20,19 +21,6 @@ variable {X : Type*} {M : code.Rep X} {A B C H L W P Q : Ultrafilter X} {a b c d
 
 def CoversRows (M : code.Rep X) (A B C : Ultrafilter X) :=
   ∀ R, Red (first M R A) ∨ Red (first M R B) ∨ Red (first M R C)
-
-theorem Mixed.coversRows (m : Mixed M H L W b a) (k : Blue b)
-    (hi : AtEnd M b H) : CoversRows M H L W := by
-  intro R
-  have r := rangeFirst (m.escapes k hi) M R
-  by_cases h : first M R W = b
-  · exact .inr (.inl (m.belowHits k h))
-  by_cases l : first M R W = 7 - b
-  · exact .inl (m.aboveHits k hi l)
-  right; right
-  unfold Red
-  unfold Blue at k
-  omega
 
 theorem CoversRows.rotate (h : CoversRows M A B C) : CoversRows M B C A := by
   intro R

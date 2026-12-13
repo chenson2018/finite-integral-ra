@@ -1,11 +1,7 @@
 """Obstructions to long induced paths from a leaf."""
-import gzip
 from itertools import combinations, product
-import json
-from pathlib import Path
 
-from traces import Selection
-from turns import R, bad, replay, sampling
+from turns import R, bad, sampling
 
 
 def setup(n):
@@ -93,14 +89,3 @@ def problem(n, selected, use=None):
                         f.append([-e(k, y, -b), e(k, j, -b)])
                         f.append([e(k, y, -b), -e(k, j, -b)])
     return f
-
-
-if __name__ == "__main__":
-    with gzip.open(Path(__file__).with_suffix(".json.gz"), "rt") as handle:
-        tests = json.load(handle)
-    for n in (9, 10, 11):
-        use, indices, hints = tests[str(n)]
-        f = problem(n, Selection(indices), use)
-        if not replay([f.kept[i] for i in indices], hints):
-            raise ValueError("Invalid proof")
-        print(n, len(use), f.count, len(indices), len(hints))

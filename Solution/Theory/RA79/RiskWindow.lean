@@ -18,17 +18,6 @@ namespace RACatalog.S0N2.RA79.PairSamples
 open Filter Deletion
 variable {X : Type*} {M : code.Rep X} {P Q T W : Ultrafilter X} {b c d : ℕ}
 
-theorem notAtEndOfBound (k : Blue b) (bound : ∃ p, ∀ᶠ w in W, M.L w p = b) :
-    ¬ AtEnd M b W := by
-  obtain ⟨p,h⟩ := bound
-  intro far
-  obtain ⟨w,e,f⟩ := (h.and (far {p})).exists
-  have t := f p (Finset.mem_singleton_self _)
-  rw [flip M k e] at t
-  unfold Red at t
-  unfold Blue at k
-  omega
-
 /-- If no ordinary point bounds a free sample towards an end, every finite
 test for that end succeeds. Freeness excludes the identity label. -/
 theorem Escapes.boundOfNotEnd (free : Escapes W) (k : Blue b) (miss : ¬ AtEnd M b W) :
@@ -66,13 +55,6 @@ theorem Joint.risk (j : Joint M W Q c) (k : Blue c) (q : AtEnd M (7 - c) Q) :
 theorem Mixed.risk (m : Mixed M P Q W c d) (k : Blue c) : RiskWindow M W (7 - c) :=
   m.wl.risk k m.lo
 
-theorem Conditional.risk (m : Conditional M P Q W c d) (k : Blue c) :
-    RiskWindow M W (7 - c) :=
-  m.mixed.risk k
-
-theorem RiskWindow.notOther (a : RiskWindow M W b) : ¬ AtEnd M (7 - b) W :=
-  notAtEndOfBound (br a.blue) a.below
-
 theorem RiskWindow.window (a : RiskWindow M W b) (miss : ¬ AtEnd M b W) :
     Window M W b :=
   ⟨a.free.boundOfNotEnd a.blue miss,a.below⟩
@@ -92,22 +74,5 @@ theorem RiskWindow.mark (a : RiskWindow M W b) (k : Blue c) (r : Red d)
     (q : AtEnd M c Q) (p : first M P W = d) (u : first M P Q = d)
     (guard : c = b → ¬ AtEnd M b W) : first M Q W = 7 - c :=
   aboveFirst k (a.bound k guard) q (p.symm ▸ r) (p.trans u.symm)
-
-/-- The child version uses the companion's sampling order in `Mixed.below`.
-The companion already has its end test. -/
-theorem RiskWindow.child (a : RiskWindow M W b) (k : Blue c) (m : Mixed M P Q T c d)
-    (p : first M P W = d) (guard : 7 - c = b → ¬ AtEnd M b W) :
-    first M Q W = c :=
-  m.below W (a.bound (br k) guard) p
-
-/-- When the same-end guard fails, the comparison goes the other way.
-Use `orderedJoint u` for the ordered rule or `m.hl` for a child. -/
-theorem AtEnd.farMark (far : AtEnd M b W) (r : Red d)
-    (p : first M P W = d) (j : Joint M P Q d) : first M Q W = b := by
-  apply (far.colour Q).resolve_left
-  intro red
-  have h := j.after W
-  rw [p] at h
-  rcases red with e|e <;> rw [e] at h <;> rcases r with rfl|rfl <;> contradiction
 
 end RACatalog.S0N2.RA79.PairSamples

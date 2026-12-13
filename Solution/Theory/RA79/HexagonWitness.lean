@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.HexagonAllowedRules
 public import Solution.Theory.RA79.HexagonElimination
-public import Solution.Theory.RA79.CheckLabels
 
 /-!
 # Applying witness elimination to the normalized six-cycle

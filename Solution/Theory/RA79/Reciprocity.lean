@@ -7,7 +7,6 @@ public import Solution.Theory.RA79.CrossSeparation
 /-!
 # Reciprocity across the two ends
 
-This file gives the reductions of `high_triangles/rectangle/reciprocity.md`.
 The individual conflict checks are hypotheses in `ReciprocityTests`.
 No separation is assumed for a pair known only to be jointly red.
 The result `ReciprocityTests.jointSeparation` provides the hypothesis
@@ -19,7 +18,7 @@ namespace RACatalog.S0N2.RA79.PairSamples
 open Filter Deletion
 variable {X : Type*} {M : code.Rep X} {b d : ℕ} {H L N W A B S T : Ultrafilter X}
 
-/-- The first partner test in hidden/partners.md. -/
+/-- Partners for a joint red pair whose two ordered comparisons are blue. -/
 def HiddenPartners (M : code.Rep X) :=
   ∀ {b d H L W A B S T}, Blue b → Red d → HiddenPair M H L W b d →
     Separates M H A S b → Separates M B L T b →
@@ -32,19 +31,15 @@ def OppositeSign (M : code.Rep X) :=
     first M H L = 7 - b → first M H N = 3 - d
 
 structure HiddenTests (M : code.Rep X) : Prop extends PartnerTests M where
-  /-- sign.md, with the hit already known. -/
   sign : ∀ {b d H L W N V}, Blue b → Red d → AtEnd M b H →
     Conditional M H L W b d → Conditional M H N V b (3 - d) →
     first M H L = 7 - b → first M H N = d → False
-  /-- hidden/partners.md, first test. -/
   partners₀ : HiddenPartners M
-  /-- hidden/partners.md, second test. Retain just the entries used in exclude. -/
   partners₁ : HiddenPartners M → OppositeSign M →
     ∀ {b d H L W A B S T}, Blue b → Red d → HiddenPair M H L W b d →
       Separates M H A S b → Separates M B L T b →
       first M H A = d ∧ first M L B = 3 - d ∧ first M W H = d ∧
       first M W L = 3 - d ∧ first M L S = 3 - d
-  /-- hidden/exclude.md -/
   exclude : MismatchRule M → ∀ {b d H L W A B S T}, Blue b → Red d →
     HiddenPair M H L W b d → Separates M H A S b → Separates M B L T b →
     first M H A = d → first M A H = d → first M B L = 3 - d → first M L B = 3 - d →
@@ -85,19 +80,16 @@ theorem HiddenTests.detect (t : HiddenTests M) (sep : ReciprocalSeparation M)
 /-- The two tests on a coupled red path can use the same coupling.
 The first test additionally uses detection on a companion of L. -/
 structure ReciprocityTests (M : code.Rep X) : Prop extends HiddenTests M, SeparationTests M where
-  /-- forced.md, only the branch where L misses H. -/
   forced : ∀ {b d H L N V Z A B S T}, Blue b → Red d → OneWay M H L b d →
     Escapes Z → JointPath M H L Z (7 - b) d →
     Separates M H A S b → Separates M B L T b →
     Conditional M H N V b (3 - d) → first M H N = 7 - b → False
-  /-- hidden/negative.md -/
   negative : ∀ {b d H L N V Z B S T J F}, Blue b → Red d → OneWay M H L b d →
     Escapes Z → JointPath M H L Z (7 - b) d →
     Conditional M H N V b (3 - d) → Separates M B L S b → Separates M H N T b →
     Conditional M L J F (7 - b) (3 - d) →
     (Red (first M L J) ∨ Red (first M J L)) →
     first M H N = 3 - d ∧ first M N H = d
-  /-- hidden/positive.md -/
   positive : ∀ {b d H L N Z B S T}, Blue b → Red d → OneWay M H L b d →
     Escapes Z → JointPath M H L Z (7 - b) d →
     Separates M B L S b → Separates M H N T b →

@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.CrossPartners
 public import Solution.Theory.RA79.TurnConflict0
-public import Solution.Theory.RA79.TurnConflict1
 public import Solution.Theory.RA79.TurnConflict2
 public import Solution.Theory.RA79.IncomingConflict
 
@@ -32,13 +31,6 @@ theorem turnOpposite (k : Blue b) (r : Red d) (a : OneWay M A B (7 - b) (3 - d))
   by_contra no
   apply turnConflict0 k r c.hi c.lo a.hi c.forward a.forward a.backward c.backward
   exact fun Q h f g ↦ no ⟨Q,h,(h.colour B).resolve_right f,g⟩
-
-theorem turnOppositeStrong (k : Blue b) (r : Red d) (a : OneWay M A B (7 - b) (3 - d))
-    (c : OneWay M B C b d) (no : ¬ HasPartner M (7 - b) C) :
-    ∃ Q, AtEnd M (7 - b) Q ∧ first M B Q = d ∧ first M Q B = d := by
-  by_contra bad
-  exact turnConflict1 k r c.hi c.lo a.hi c.forward a.forward a.backward c.backward
-    (fun Q h f g ↦ bad ⟨Q,h,f,g⟩) (noPartner k c.lo no)
 
 theorem turnSame (k : Blue b) (r : Red d) (a : OneWay M A B (7 - b) d)
     (c : OneWay M B C b d) (no : ¬ HasPartner M (7 - b) C) :

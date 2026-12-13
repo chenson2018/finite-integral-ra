@@ -47,13 +47,6 @@ theorem mem_vertex (h : AtEnd M b H) : H ∈ probes (vertex h) := ⟨h,rfl⟩
 theorem finite [Nonempty X] (k : Blue b) (sep : JointSeparation M b) :
     Finite (Vertex M b) := finite_neighbours k sep
 
-theorem nonempty [Nonempty X] (M : code.Rep X) (k : Blue b) :
-    Nonempty (Vertex M b) := by
-  obtain ⟨x⟩ := ‹Nonempty X›
-  obtain ⟨P,f,_⟩ := UnsignedEnd.extremeProbe (M := M) k (show Red 1 from Or.inl rfl) x
-  have h : AtEnd M b ((PageCover.Probe.U X).map P.val) := fun F ↦ f F
-  exact ⟨vertex h⟩
-
 def adj (i : Vertex M b) (j : Vertex M c) :=
   ∃ H ∈ probes i, ∃ L ∈ probes j, JointRed M H L
 
@@ -88,27 +81,6 @@ theorem reduced (k : Blue b) (e : ∀ j : Vertex M (7 - b), adj i j ↔ adj i' j
   apply Subtype.ext
   exact Set.Subset.antisymm (subset_of_adj k fun j ↦ (e j).mp)
     (subset_of_adj k fun j ↦ (e j).mpr)
-
-theorem generic_cross [Nonempty X] (k : Blue b) (sep : JointSeparation M b)
-    (h : H ∈ probes i) :
-    ∀ᶠ x in H, ∀ j : Vertex M (7 - b), ∀ L ∈ probes j,
-      (∀ᶠ y in L, Red (M.L x y)) ↔ adj i j := by
-  apply (generic_neighbours k sep h.1).mono
-  intro x e j L l
-  rw [adj_iff k h l]
-  have m : L ∈ hitsAcross M b x ↔ L ∈ neighbours M b H := by rw [e]
-  exact ⟨fun r ↦ (m.mp ⟨l.1,r⟩).2,fun r ↦ (m.mpr ⟨l.1,r⟩).2⟩
-
-theorem generic_same [Nonempty X] (k : Blue b) (sep : JointSeparation M b)
-    (h : H ∈ probes i) :
-    ∀ᶠ x in H, ∀ j : Vertex M b, (i.val ⊆ j.val ∨ j.val ⊆ i.val) →
-      ∀ K ∈ probes j, ∀ᶠ y in K, ¬ Red (M.L x y) := by
-  apply (generic_neighbours k sep h.1).mono
-  intro x e j s K g
-  apply (generic_neighbours k sep g.1).mono
-  intro y f
-  rw [← h.2,← g.2,← e,← f] at s
-  exact s.elim (hitsAcross_inclusion k) fun a r ↦ hitsAcross_inclusion k a (reverseRed M r)
 
 end CrossingGraph
 end RACatalog.S0N2.RA79.PairSamples

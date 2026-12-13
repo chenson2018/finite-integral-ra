@@ -1,4 +1,4 @@
-"""Generate the parallel target implication used in parallel/next.md."""
+"""Generate the Lean proof of the parallel target implication."""
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 

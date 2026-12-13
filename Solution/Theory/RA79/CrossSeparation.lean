@@ -7,10 +7,9 @@ public import Solution.Theory.RA79.CrossReturns
 /-!
 # Separation from the transfer and companion tests
 
-The tests used are `marks`, `table` and `transfer` from the transfer
-calculation, the parallel target test, the exclusion in `parallel/next.md`
-and the two tests in `parallel/separated.md`. The ordinary witness step
-of `parallel/blue.md` is proved here from the indicated table entries.
+The transfer table restricts the possible labels after a failed return.
+The parallel target and companion tests rule out the remaining choices.
+`SeparationTests.checked` in `CheckedReciprocity` supplies these tests.
 -/
 
 @[expose] public section
@@ -44,7 +43,6 @@ structure CompanionReturn (M : code.Rep X) (H L W N V : Ultrafilter X) (b d : �
   nl : first M N L = 3 - d
 
 structure SeparationTests (M : code.Rep X) : Prop where
-  /-- rectangle/transfer.md, marks -/
   marks : ∀ {b d H L W N V}, Blue b → Red d → FailedReturn M H L W b d →
     Conditional M H N V b (3 - d) →
     first M L W = 7 - b ∧ first M L N = d ∧ first M N L = 3 - d
@@ -54,16 +52,13 @@ structure SeparationTests (M : code.Rep X) : Prop where
     Conditional M N J T (7 - b) (3 - d) →
     first M H V = d ∧ first M N V = 3 - d ∧ first M H T = d ∧
     first M J H = 3 - d ∧ first M H J = b ∧ first M N T = 7 - b ∧ first M J T = b
-  /-- rectangle/transfer.md, transfer -/
   transfer : ∀ {b d H L W N V J T}, Blue b → Red d → FailedReturn M H L W b d →
     Conditional M H N V b (3 - d) → (¬ ∃ S, Separates M H N S b) →
     Conditional M N J T (7 - b) (3 - d) →
     first M J T = b ∧ first M N T = 7 - b ∧ first M J L = 7 - b ∧ first M L J = b
-  /-- rectangle/parallel_target.md -/
   parallelTarget : ∀ {b d H Q W L V}, Blue b → Red d →
     BlueSides M H Q W b → first M H Q = d → Conditional M H L V b (3 - d) →
     first M H L = d → first M L H = d → first M H W = b ∧ first M Q W = 7 - b
-  /-- parallel/next.md, with both exclusions from the parallel target test -/
   next : ∀ {b d H L W N V J T P S}, Blue b → Red d → FailedReturn M H L W b d →
     Conditional M H N V b (3 - d) → first M L W = 7 - b → first M L N = d →
     first M N L = 3 - d → first M H N = 3 - d → (¬ ∃ R, Separates M H N R b) →
@@ -71,10 +66,8 @@ structure SeparationTests (M : code.Rep X) : Prop where
     first M J T = b → first M N T = 7 - b → first M J L = 7 - b → first M L J = b →
     (¬ (first M P L = 3 - d ∧ first M L P = 3 - d)) →
     (¬ (first M N H = d ∧ first M N J = d ∧ first M J N = d)) → False
-  /-- parallel/separated.md, test 0 -/
   returnSigns : ∀ {b d H L W N V}, Blue b → Red d → CompanionReturn M H L W N V b d →
     first M W H = 3 - d ∧ first M W V = d
-  /-- parallel/separated.md, test 1 -/
   returnHit : ∀ {b d H L W N V G}, Blue b → Red d → CompanionReturn M H L W N V b d →
     first M W H = 3 - d → first M W V = d → AtEnd M b G → first M G H = d →
     Red (first M H G)

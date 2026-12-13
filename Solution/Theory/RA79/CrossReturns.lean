@@ -3,6 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.CrossPartners
+public import Solution.Theory.RA79.CrossGraph
 
 /-!
 # Marks at a mixed return and the case of equal ordered signs
@@ -71,7 +72,7 @@ end BlueSides
 
 private theorem redDiff (s : Red d) : d ≠ 3 - d := by rcases s with rfl|rfl <;> decide
 
-/-- Claim 1 in high_triangles/parallel/README.md. -/
+/-- Equal ordered red signs forbid an incoming red comparison from a third probe. -/
 theorem equal_no_incoming (k : Blue b) (s : Red d) (h : AtEnd M b H)
     (l : AtEnd M (7 - b) L) (f : first M H L = d) (g : first M L H = d)
     (t : AtEnd M b T) (r : Red (first M T H)) (j : JointRed M L T) : False := by

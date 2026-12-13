@@ -3,6 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.UniformRed
+public import Solution.Theory.RA79.MixedSamples
+public import Solution.Theory.RA79.SilentPairs
 
 /-!
 # Three independent sets with a common middle for every finite test

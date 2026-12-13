@@ -3,9 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.CheckedForest
-public import Solution.Theory.RA79.PathTreeBound
-public import Solution.Theory.RA79.PathSides
-public import Solution.Theory.RA79.PathTerminal
+public import Solution.Theory.RA79.PathComponent
 
 /-!
 # Bounds for the forest of classes of probes
@@ -18,12 +16,6 @@ allowed to be infinite.
 namespace RACatalog.S0N2.RA79.PairSamples.CrossingGraph
 open Deletion
 variable {X : Type*} {b : ℕ}
-
-theorem forest_bounds [Nonempty X] (M : code.Rep X) (k : Blue b) :
-    Nat.card (Node M b) ≤ 27 ∧ Nat.card (Vertex M b) ≤ 15 ∧
-    Nat.card (Vertex M (7 - b)) ≤ 15 :=
-  ⟨node_bound k (no_six M k),vertex_bound k (no_six M k),
-    vertex_bound (br k) (no_six M (br k))⟩
 
 /-- In this ordering the extra leaf, if present, follows the path
 and is adjacent to the fourth vertex of the path. -/

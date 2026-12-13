@@ -304,7 +304,7 @@ open Checks
 
 set_option linter.style.longLine false
 
-{cover(key,2)}{cover(key,-2)}"""
+"""
     root = Test(key)
     root.local('p')
     root.generic('p',i)
@@ -325,7 +325,10 @@ end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable
         terms[j] = term
         pending.update(deps)
     print(tag, len(terms), len(rules), sum(map(len,terms.values())), flush=True)
-    return header + ''.join(terms[j] + '\n' for j in sorted(terms)) + end
+    body = ''.join(terms[j] + '\n' for j in sorted(terms)) + end
+    helpers = ''.join(cover(key, sign) for sign, lemma in ((2, 'coverHi'), (-2, 'coverLo'))
+                      if lemma in body)
+    return header + helpers + body
 
 
 if __name__ == '__main__':

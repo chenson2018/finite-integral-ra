@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.CheckedBounds
-public import Solution.Theory.RA79.IsolatedTargets
 public import Solution.Theory.RA79.Four
+public import Solution.Theory.RA79.HexagonPoint
+public import Solution.Theory.RA79.IsolatedMarks
+public import Solution.Theory.RA79.PathTreeCount
 
 /-!
 # At least three isolated edges in a forest with no larger component

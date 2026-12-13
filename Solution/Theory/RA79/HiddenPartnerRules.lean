@@ -3,8 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.Reciprocity
-public import Solution.Theory.RA79.Retained
 public import Solution.Theory.RA79.RiskWindow
+public import Solution.Theory.RA79.Retained
 
 /-!
 # Clauses for the hidden partner tests

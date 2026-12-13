@@ -20,21 +20,6 @@ variable {X : Type*} {M : code.Rep X} {b : ℕ}
 def farRow (M : code.Rep X) (F : Finset X) (b : ℕ) (x : X) :=
   {y | Extreme M F b y ∧ Red (M.L x y)}
 
-/-- A single element of the row avoids the rows of all neighbours
-of x in the given sign. -/
-theorem farRow_private (M : code.Rep X) (F : Finset X) (k : Blue b)
-    (x : X) {d : ℕ} (r : Red d) :
-    ∃ z ∈ farRow M F b x, M.L x z = d ∧
-      ∀ y, M.L x y = d → z ∉ farRow M F b y := by
-  obtain ⟨z,g,h⟩ := extreme M r k x F
-  exact ⟨z,⟨h,g.symm ▸ r⟩,g,fun _ a c ↦ comparable M r a g c.2⟩
-
-theorem farRow_inclusion {x y : X} {F : Finset X} (k : Blue b)
-    (h : farRow M F b x ⊆ farRow M F b y) : ¬ Red (M.L x y) := by
-  intro r
-  obtain ⟨z,m,_,p⟩ := farRow_private M F k x r
-  exact p y rfl (h m)
-
 theorem finiteFarRows [Nonempty X] (k : Blue b) (sep : JointSeparation M b) :
     ∃ F : Finset X,
       (farRow M F (7 - b) '' {x | Extreme M F b x}).Finite ∧

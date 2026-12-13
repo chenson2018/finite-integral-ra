@@ -3,6 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.CrossMarks
+public import Solution.Theory.RA79.CrossGraph
 
 /-!
 # The sign at a neighbour of a leaf

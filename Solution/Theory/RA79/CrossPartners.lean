@@ -7,11 +7,8 @@ public import Solution.Theory.RA79.CrossWitness
 /-!
 # From the conditional companion tests to partners at every end probe
 
-The hypotheses below refer to the external tests in
-`high_triangles/rectangle` and the reciprocal separation argument
-in `high_triangles/parallel/separated.md`. They are proof obligations.
-The theorems combine them without assuming that every joint contact
-is visible in one of the two sampling orders.
+The tests are proved in `CheckedCompanions`, `CrossTurns` and `CheckedPartners`.
+The argument allows a joint red comparison to be missed in both sampling orders.
 -/
 
 @[expose] public section
@@ -55,16 +52,13 @@ def MismatchRule (M : code.Rep X) :=
     first M H N = 3 - d → Red (first M N H)
 
 structure CompanionTests (M : code.Rep X) : Prop where
-  /-- double_miss.md, assuming both outgoing comparisons blue. -/
   doubleMiss : ∀ {b d H L W N V}, Blue b → Red d → AtEnd M b H →
     Conditional M H L W b d → Conditional M H N V b (3 - d) →
     first M H L = 7 - b → first M H N = 7 - b →
     Red (first M L H) ∨ Red (first M N H)
-  /-- hit.md after choosing the sign of a returning companion. -/
   hit : ∀ {b d H L W N V}, Blue b → Red d → AtEnd M b H →
     Conditional M H L W b d → Conditional M H N V b (3 - d) →
     first M H L = 7 - b → first M H N = 7 - b → Red (first M L H) → False
-  /-- mismatch.md -/
   mismatch : MismatchRule M
 
 theorem CompanionTests.either (t : CompanionTests M) (k : Blue b) (s : Red d)
@@ -86,7 +80,7 @@ theorem CompanionTests.outgoing (t : CompanionTests M) (k : Blue b) (h : AtEnd M
   · exact ⟨_,c.mixed.lo,r⟩
   exact ⟨_,u.mixed.lo,r⟩
 
-/-- Cases 0 and 2 of parallel/turns.md and case 0 of parallel/incoming.md. -/
+/-- Comparison tests for successive one-way crossings. -/
 structure TurnTests (M : code.Rep X) : Prop where
   opposite : ∀ {b d A B C}, Blue b → Red d → OneWay M A B (7 - b) (3 - d) →
     OneWay M B C b d → HasPartner M b B
@@ -101,7 +95,7 @@ def IncidentSign (M : code.Rep X) (b : ℕ) (H : Ultrafilter X) (d : ℕ) :=
   ∀ L, AtEnd M (7 - b) L → (Red (first M H L) → first M H L = d) ∧
     (Red (first M L H) → first M L H = d)
 
-/-- Common inputs for the three tests of partner_sign.md. -/
+/-- Common inputs for the three partner sign tests. -/
 structure PartnerInstance (M : code.Rep X) (H L N V P T : Ultrafilter X) (b d : ℕ) : Prop where
   way : OneWay M H L b d
   alone : ¬ HasPartner M b H
@@ -112,11 +106,9 @@ structure PartnerInstance (M : code.Rep X) (H L N V P T : Ultrafilter X) (b d : 
 
 /-- Remaining tests from the argument for an unpaired source. -/
 structure PartnerTests (M : code.Rep X) : Prop extends CompanionTests M, TurnTests M where
-  /-- unpaired_sign.md, only the exclusion of two outgoing signs. -/
   singleSign : ∀ {b d H L N}, Blue b → Red d → AtEnd M b H → ¬ HasPartner M b H →
     AtEnd M (7 - b) L → AtEnd M (7 - b) N →
     first M H L = d → first M H N = 3 - d → False
-  /-- unpaired_path.md -/
   unpairedPath : ∀ {b d A H L P N V K Q S T}, Blue b → Red d →
     OneWay M A H (7 - b) d → OneWay M H L b d → OneWay M L P (7 - b) d →
     ¬ HasPartner M b H → ¬ HasPartner M (7 - b) L →
@@ -124,14 +116,12 @@ structure PartnerTests (M : code.Rep X) : Prop extends CompanionTests M, TurnTes
     Conditional M H N V b (3 - d) → first M H N = 7 - b →
     Separates M K A S b → Separates M P Q T b →
     first M A K = 3 - d → first M K A = d → False
-  /-- partner_sign.md, tests 0, 1 and 2 -/
   partner₀ : ∀ {b d H L N V P T}, Blue b → Red d → PartnerInstance M H L N V P T b d →
     first M P L = d → first M L P = 3 - d → False
   partner₁ : ∀ {b d H L N V P T}, Blue b → Red d → PartnerInstance M H L N V P T b d →
     first M P L = 3 - d → first M L P = d → first M P H = b → False
   partner₂ : ∀ {b d H L N V P T}, Blue b → Red d → PartnerInstance M H L N V P T b d →
     first M P L = 3 - d → first M L P = d → first M H P = 3 - d → False
-  /-- paired.md, applied only after the three signs are determined. -/
   paired : ∀ {b d H L N V P T}, Blue b → Red d → OneWay M H L b d →
     Conditional M H N V b (3 - d) → first M H N = 7 - b → Separates M P L T b →
     first M P L = 3 - d → first M P H = d → first M H P = b → False

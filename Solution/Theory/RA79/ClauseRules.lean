@@ -3,6 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.SampleRules
+public import Solution.Theory.RA79.SilentPairs
+public import Solution.Theory.RA79.SampleWitness
 
 /-!
 # Clauses for certifying contradictions on arrays of probes

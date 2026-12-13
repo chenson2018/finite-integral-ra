@@ -1,13 +1,11 @@
 """A one-way positive hit cannot coexist with an opposite reciprocal pair."""
 from itertools import product
-import gzip
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
+from turns import A, R, bad, sampling
 
 
 def problem():
@@ -83,12 +81,3 @@ def problem():
         for i, j, d in children:
             f.append([-e(i, w, d), e(j, w, -ends[j])])
     return f
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "positive.json.gz", "rt") as file:
-        indices, proof = json.load(file)
-    clauses = problem()
-    if not replay([clauses[i] for i in indices], proof):
-        raise ValueError("Invalid certificate")
-    print(len(clauses), len(indices), len(proof))

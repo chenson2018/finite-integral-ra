@@ -30,18 +30,6 @@ private theorem coverHi {p : Profile (Fin 5)} (a : Allowed (short 5 false true) 
   · contradiction
   · exact n4 h
 
-private theorem coverLo {p : Profile (Fin 5)} (a : Allowed (short 5 false true) p)
-    (d : Label) (r : red d) :
-    d ∉ p 1 → d ∉ p 3 → False := by
-  intro n1 n3
-  obtain ⟨i,t,h⟩ := a.cover d r 3 (by decide)
-  fin_cases i
-  · contradiction
-  · exact n1 h
-  · contradiction
-  · exact n3 h
-  · contradiction
-
 theorem fail5 : ¬ (short 5 false true).possible := by
   rintro ⟨live,link,h⟩
   obtain ⟨p,lp,gp⟩ := h.generic 0

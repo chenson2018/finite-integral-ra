@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.PathTerminal
 public import Solution.Theory.RA79.PathFixed
-public import Solution.Theory.RA79.PathLifting
 
 /-!
 # Sampling two disjoint paths
@@ -111,12 +110,6 @@ theorem avoid (k : Blue c) (r : Red d) (s : Separates M H L W c)
   have m := p.revRed (rr r)
   have n := j.revRed r
   exact force (rr r) n m v u (opposite_marks k a z aw)
-
-theorem prohibit {d e : ℕ} (r : Red d) (s : Red e)
-    (n : Red (first M P H) → Red (first M P L) → False)
-    (u : first M P H = d) (v : first M P L = e) : False :=
-  n (u.symm ▸ r) (v.symm ▸ s)
-
 
 theorem square [Nonempty X] (k : Blue b) (r : Red d) (a : Tip x y ∨ Tip y x) :
     ∃ H L A B, represents x H ∧ represents y L ∧ represents x A ∧ represents y B ∧

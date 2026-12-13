@@ -6,6 +6,7 @@ public import Solution.Theory.RA79.PathLiftLongest
 public import Solution.Theory.RA79.ParallelLengths9
 public import Solution.Theory.RA79.ParallelLengths10
 public import Solution.Theory.RA79.ParallelLengths11
+public import Solution.Theory.RA79.PathTreeShape
 
 /-!
 # Length restrictions in the forest

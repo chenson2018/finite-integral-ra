@@ -3,6 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.HexagonFrame
+public import Solution.Theory.RA79.HexagonColours
 import Mathlib.Tactic.FinCases
 
 /-! # Clause rules for the two rows at each end and their comparisons -/

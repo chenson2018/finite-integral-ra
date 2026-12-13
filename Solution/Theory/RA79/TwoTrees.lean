@@ -16,6 +16,7 @@ public import Solution.Theory.RA79.TwoTrees87
 public import Solution.Theory.RA79.TwoTrees88
 public import Solution.Theory.RA79.TwoTrees55d2
 public import Solution.Theory.RA79.TwoTrees661
+public import Solution.Theory.RA79.PathComponent
 
 /-!
 # Two components larger than a single edge

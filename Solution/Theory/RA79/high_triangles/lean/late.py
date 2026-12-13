@@ -140,7 +140,6 @@ def opposite(target):
     a.finish(target,'Opposite conditional companions',theorem,name,start)
 
 
-
 def reversed_sign():
     side = [2, -2, 0, 2, 0, 2, 0, -2, 0, -2, 0]
     children = [(0,1,-1),(1,3,1),(1,5,-1),(3,7,1)]

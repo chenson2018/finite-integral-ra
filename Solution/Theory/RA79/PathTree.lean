@@ -2,8 +2,8 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.PathOrientationEnd
-public import Solution.Theory.RA79.CrossMatching
+public import Solution.Theory.RA79.CrossChoice
+public import Solution.Theory.RA79.PathForest
 public import Mathlib.Basic.Finite.Sum
 
 /-!
@@ -152,35 +152,5 @@ theorem branch_leaf (k : Blue b) (no : ¬ HasSix M b)
   rw [leafLeft,leafLeft,leafLeft]
   exact pick k no a c d (fun e ↦ yz (congrArg Sum.inl e)) (fun e ↦ yt (congrArg Sum.inl e))
     (fun e ↦ zt (congrArg Sum.inl e))
-
-theorem branch_unique (k : Blue b) (no : ¬ HasSix M b)
-    (a : (graph M b).Adj x y) (c : (graph M b).Adj x z) (d : (graph M b).Adj x t)
-    (yz : y ≠ z) (yt : y ≠ t) (zt : z ≠ t) :
-    ∃! w, (graph M b).Adj x w ∧ IsLeaf w := by
-  have e : ∃ w, (graph M b).Adj x w ∧ IsLeaf w := by
-    rcases branch_leaf k no a c d yz yt zt with v|v|v
-    · exact ⟨_,a,v⟩
-    · exact ⟨_,c,v⟩
-    exact ⟨_,d,v⟩
-  obtain ⟨w,p,q⟩ := e
-  exact ⟨w,⟨p,q⟩,fun _ h ↦ leaf_unique k h.1 p h.2 q⟩
-
-theorem leaf_iff_degree (k : Blue b) (x : Node M b) [Fintype ((graph M b).neighborSet x)] :
-    IsLeaf x ↔ (graph M b).degree x = 1 := by
-  rw [SimpleGraph.degree_eq_one_iff_existsUnique_adj]
-  constructor
-  · obtain ⟨y,e⟩ := node_has_neighbour k x
-    exact fun h ↦ ⟨y,e,fun z f ↦ h z y f e⟩
-  rintro ⟨w,_,h⟩ y z e f
-  exact (h y e).trans (h z f).symm
-
-theorem degree_three (k : Blue b) (no : ¬ HasSix M b)
-    (x : Node M b) [Fintype ((graph M b).neighborSet x)] (e : (graph M b).degree x = 3) :
-    ∃! y, (graph M b).Adj x y ∧ IsLeaf y := by
-  have h : 2 < ((graph M b).neighborFinset x).card := by simpa only
-    [SimpleGraph.card_neighborFinset_eq_degree,e] using (by decide : 2 < 3)
-  obtain ⟨u,a,v,c,w,d,uv,uw,vw⟩ := Finset.two_lt_card.mp h
-  simp only [SimpleGraph.mem_neighborFinset] at a c d
-  exact branch_unique k no a c d uv uw vw
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph

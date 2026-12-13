@@ -2,12 +2,11 @@
 
 from itertools import product
 from pathlib import Path
-import json
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
+from turns import A, bad, sampling
 
 WITNESSES = [
     (1, 4, 1, -1),
@@ -58,11 +57,3 @@ def problem():
         for i, j, d in children:
             f.append([-e(i, w, d), e(j, w, -side[j])])
     return f
-
-
-if __name__ == "__main__":
-    clauses = problem()
-    indices, proof = json.loads((HERE / "paired.json").read_text())
-    if not replay([clauses[i] for i in indices], proof):
-        raise ValueError("Invalid certificate")
-    print(len(clauses), len(indices), len(proof))

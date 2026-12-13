@@ -1,9 +1,7 @@
 """Both joint signs force every return to separate the reciprocal pair."""
 from itertools import product
-import json
-from pathlib import Path
 
-from turns import A, bad, replay, sampling
+from turns import A, bad, sampling
 
 
 def problem():
@@ -31,11 +29,3 @@ def problem():
             for k in range(18):
                 f.append([-e(k, 0, a), -e(k, 1, c)])
     return f
-
-
-if __name__ == "__main__":
-    proof = json.loads(Path(__file__).with_suffix(".json").read_text())
-    clauses = problem()
-    if not replay(clauses, proof):
-        raise ValueError("Invalid proof")
-    print(len(clauses), len(proof))

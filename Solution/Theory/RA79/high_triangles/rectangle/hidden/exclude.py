@@ -1,13 +1,12 @@
 """Excluding the two parallel pairs at a joint red pair with two ordered misses."""
 from itertools import combinations, product
 from pathlib import Path
-import json
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
-from octahedron import legal
+from turns import A, bad, sampling
+from aligned import legal
 
 
 def problem(witnesses):
@@ -57,11 +56,3 @@ def problem(witnesses):
                     for k in range(n):
                         f.append(guard + [-e(u, k, b), -e(i, k, c)])
     return f
-
-
-if __name__ == "__main__":
-    witnesses, indices, proof = json.loads((HERE / "exclude.json").read_text())
-    clauses = problem(witnesses)
-    if not replay([clauses[i] for i in indices], proof):
-        raise ValueError("Invalid certificate")
-    print(len(clauses), len(indices), len(proof))

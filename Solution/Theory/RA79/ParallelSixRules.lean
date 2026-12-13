@@ -2,8 +2,8 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.CrossReturns
 public import Solution.Theory.RA79.ClauseRules
+public import Solution.Theory.RA79.CrossPartners
 
 /-!
 # Comparing separated pairs at foreign separators

@@ -1,13 +1,12 @@
 """An ordered hit reversing a conditional sign must be reciprocal."""
 
 from itertools import product
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
+from turns import A, R, bad, sampling
 
 
 def problem():
@@ -36,11 +35,3 @@ def problem():
     for i, j, d in children:
         f.append([-e(i, 10, d), e(j, 10, -side[j])])
     return f
-
-
-if __name__ == "__main__":
-    f = problem()
-    indices, p = json.loads((HERE / "mismatch.json").read_text())
-    if not replay([f[i] for i in indices], p):
-        raise ValueError("invalid certificate")
-    print(len(f), len(indices), len(p))

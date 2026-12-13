@@ -1,14 +1,13 @@
 """No crossing joins two unpaired probes."""
 
 from itertools import product
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
-from octahedron import legal
+from turns import A, R, bad, sampling
+from aligned import legal
 
 
 def problem(s):
@@ -85,13 +84,3 @@ def allw(s):
     if s == -1:
         pairs.append((0, 3))
     return [(i, j, a, b) for i, j in pairs for a, b in product(R, repeat=2)]
-
-
-if __name__ == "__main__":
-    cert = json.loads((HERE / "unpaired_path.json").read_text())
-    for s in R:
-        f = problem(s)
-        indices, proof = cert[str(s)]
-        if not replay([f[i] for i in indices], proof):
-            raise ValueError("Invalid proof")
-        print(s, len(f), len(indices), len(proof))

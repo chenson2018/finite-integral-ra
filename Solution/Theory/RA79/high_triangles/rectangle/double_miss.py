@@ -1,13 +1,11 @@
 """No opposite conditional companions can be missed in both directions."""
-import gzip
 from itertools import combinations, permutations, product
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, replay
+from turns import A, R, bad
 from aligned import legal
 
 
@@ -141,26 +139,3 @@ def problem(add, use=None):
     for i, j, k in product(rows, cols, cols):
         for a, b, c in bad:
             add(-e(i, j, a), -e(j, k, b), -e(i, k, c))
-
-
-
-def verify(use, indices, hints):
-    keep = set(indices)
-    clauses = []
-    count = 0
-
-    def add(*clause):
-        nonlocal count
-        if count in keep:
-            clauses.append(clause)
-        count += 1
-
-    problem(add, use)
-    if not replay(clauses, hints):
-        raise ValueError("Invalid conflict proof")
-    print(len(use), count, len(clauses), len(hints))
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "double_miss.json.gz", "rt") as handle:
-        verify(*json.load(handle))

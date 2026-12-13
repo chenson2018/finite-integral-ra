@@ -2,7 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.PathTreeCount
+public import Solution.Theory.RA79.CrossLeaf
+public import Solution.Theory.RA79.PathRules
+public import Solution.Theory.RA79.DirectedTenRules
 
 /-!
 # Induced paths of end probes

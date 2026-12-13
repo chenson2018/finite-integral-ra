@@ -1,14 +1,12 @@
 """Partners of a joint red pair with both ordered comparisons blue."""
 
-import gzip
-import json
 from itertools import combinations, permutations, product
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent / "matching"))
-from octahedron import A, R, bad, legal, replay
+sys.path.insert(0, str(HERE.parent.parent / "alignment"))
+from aligned import A, R, bad, legal
 
 
 def problem(stage, add):
@@ -166,24 +164,6 @@ def problem(stage, add):
             add(-e(i, j, a), -e(j, k, b), -e(i, k, c))
 
 
-def verify(stage, proof):
-    indices, hints = proof
-    keep = set(indices)
-    clauses = []
-    count = 0
-
-    def add(*c):
-        nonlocal count
-        if count in keep:
-            clauses.append(c)
-        count += 1
-
-    problem(stage, add)
-    if not replay(clauses, hints):
-        raise ValueError("Invalid conflict proof")
-    print(stage, count, len(clauses), len(hints))
-
-
 TESTS = [
     [0, 2, 3, 4, 5, 7, 12, 14, 16, 17, 18, 19, 24, 25, 31, 48, 66, 68, 69, 73, 74, 77,
      97, 101, 106, 107, 110, 197, 200, 201, 202, 212, 216, 217, 221, 256, 258, 282],
@@ -191,10 +171,3 @@ TESTS = [
      122, 161, 162, 165, 181, 197, 201, 202, 212, 216, 217, 235, 236, 245, 246, 249,
      252],
 ]
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "partners.json.gz", "rt") as f:
-        first, second = json.load(f)
-    verify(0, first)
-    verify(1, second)

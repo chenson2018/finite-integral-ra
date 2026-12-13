@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.PairSamples
-public import Solution.Theory.RA79.CheckLabels
+public import Solution.Theory.RA79.Deletion
 
 /-!
 # Witness rows for joint and ordered samples
@@ -61,21 +61,5 @@ theorem orderedWitnessRow (M : code.Rep X) (P Q : Ultrafilter X)
   · obtain ⟨R, w⟩ := (separate M P Q).witnessRowOfLegal ha hb ok
     exact ⟨R, fun _ ↦ w⟩
   exact ⟨P, fun h ↦ (ok h).elim⟩
-
-/-- In the checker alphabet a request for labels a,b on an edge d has
-guard `legal d b a`. The marginal can be chosen before testing d. -/
-theorem guardedWitnessRow (M : code.Rep X) (P Q : Ultrafilter X) (a b : Checks.Label) :
-    ∃ R : Ultrafilter X, ∀ d : Checks.Label, first M P Q = Checks.atom d →
-      Checks.legal d b a = true → ∀ T : Ultrafilter X,
-        code.cyc (Checks.atom a) (first M R T) (first M P T) = true ∧
-        code.cyc (Checks.atom b) (first M R T) (first M Q T) = true := by
-  obtain ⟨R, w⟩ := orderedWitnessRow M P Q (Checks.bound a) (Checks.bound b)
-  refine ⟨R, fun d e ok ↦ w ?_⟩
-  rwa [e, Checks.table]
-
-/-- On any finite list of columns an ordinary point realizes the whole row. -/
-theorem realizeSampleRow (M : code.Rep X) (R : Ultrafilter X) (F : Finset (Ultrafilter X)) :
-    ∃ x : X, ∀ T ∈ F, ∀ᶠ y in T, M.L x y = first M R T := by
-  exact ((eventually_all_finset F).mpr fun T _ ↦ read M R T).exists
 
 end RACatalog.S0N2.RA79.PairSamples

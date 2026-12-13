@@ -1,16 +1,11 @@
 """Moving from a red return mark to a separated pair."""
-import gzip
-import json
 from itertools import combinations, permutations, product
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "matching"))
-from octahedron import A, R, bad, replay
-
-
-COLUMN = ('cover', 'hits', 'separate', 'table')
+sys.path.insert(0, str(HERE.parent / "alignment"))
+from aligned import A, R, bad
 
 
 def problem(mode):
@@ -28,7 +23,7 @@ def problem(mode):
             (0, 2, -1, 1), (1, 2, 1, -1),
             (0, 4, 1, -1), (3, 4, 1, -1), (3, 4, -1, 1), (1, 6, 1, -1),
         ]
-    if mode in COLUMN:
+    if mode == 'table':
         choices += [(3, -1), (7, -1), (9, 1), (9, -1)]
         extra = [
             (0, 2, -1, 1),
@@ -37,7 +32,7 @@ def problem(mode):
             (5, 6, -1, -1), (1, 6, 1, 1), (1, 6, 1, -1), (1, 6, -1, 1),
         ]
     for i, r in choices:
-        if mode in COLUMN and len(side) == 9:
+        if mode == 'table' and len(side) == 9:
             side.append(2)  # arbitrary high probe G
         j = len(side)
         children.append((i, j, r))
@@ -103,22 +98,13 @@ def problem(mode):
     add(e(0, 2, -1))
     for w in probes:
         add(-e(0, w, 2), -e(3 if mode == 'transfer' else 1, w, -2))
-    if mode in COLUMN:
+    if mode == 'table':
         add(e(0, 3, -2))
     if mode == 'marks':
         add(-e(1, 2, -2), -e(1, 3, 1), -e(3, 1, -1))
     elif mode == 'transfer':
         add(-e(1, 3, 1), -e(3, 1, -1),
             -e(9, 10, 2), -e(3, 10, -2), -e(9, 1, -2), -e(1, 9, 2))
-    elif mode == 'cover':
-        add(e(9, 0, 2))
-        add(-e(1, 9, -1))
-    elif mode == 'hits':
-        add(-e(0, 9, 2), e(9, 0, 1))
-        add(e(0, 9, 2), -e(9, 0, 1))
-    elif mode == 'separate':
-        add(e(9, 0, -1), e(9, 8, 2))
-        add(-e(9, 0, -1), -e(9, 8, 2))
     elif mode == 'table':
         add(-e(3, 0, 2), -e(0, 4, 1), -e(3, 4, -1), -e(1, 4, 2),
             -e(0, 8, 1), -e(7, 0, -1), -e(0, 7, 2), -e(1, 8, 2),
@@ -126,14 +112,3 @@ def problem(mode):
     else:
         raise ValueError(mode)
     return f
-
-
-if __name__ == '__main__':
-    with gzip.open(HERE / 'transfer.json.gz', 'rt') as handle:
-        proofs = json.load(handle)
-    for mode in ('marks', 'transfer', *COLUMN):
-        f = problem(mode)
-        indices, hints = proofs[mode]
-        if not replay([f[i] for i in indices], hints):
-            raise ValueError('invalid proof')
-        print(mode, len(f), len(indices), len(hints))

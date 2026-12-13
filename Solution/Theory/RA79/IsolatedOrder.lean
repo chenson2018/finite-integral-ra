@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.PathWithCells
 public import Solution.Theory.RA79.PathProfiles
-public import Solution.Theory.RA79.ParallelSix
-public import Solution.Theory.RA79.IsolatedMarks
+public import Solution.Theory.RA79.IsolatedFew
 
 /-!
 # Ordering the isolated components

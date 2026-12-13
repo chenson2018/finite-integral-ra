@@ -212,12 +212,4 @@ theorem noProperThree [Nonempty X] (M : code.Rep X) (k : X → Fin 3) :
   obtain ⟨c,s⟩ := Cut.stableExists proper
   exact c.unstable proper s
 
-/-- Every nonempty saturated network for the catalog algebra has a finite
-red subgraph of chromatic number at least four. -/
-theorem catalogFour {N : AtomicNetwork ra79 X} (sat : N.Saturated) (root : X) :
-    let R := sound.repOfNetwork sat
-    ∃ F : Finset X, ∀ k : X → Fin 3, ∃ x ∈ F, ∃ y ∈ F, Red (R.L x y) ∧ k x = k y := by
-  have : Nonempty X := ⟨root⟩
-  exact finiteObstruction _ (noProperThree _)
-
 end RACatalog.S0N2.RA79

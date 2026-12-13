@@ -49,28 +49,6 @@ theorem outsideBlock (p : Block M B) {y u : X} (bu : B u)
     rw [M.L_conv sound.lawful v u,vu,sound.lawful.conv_conv dl]
   exact ⟨v,yv,fun bv ↦ miss _ bv uv,uv.symm ▸ rd⟩
 
-/-- If one whole signed neighbourhood lies in a block, all the
-other points of that block are red neighbours of the same centre. -/
-theorem confinedSupport (p : Block M B) {y : X} (ra : Red a)
-    (all : ∀ v, M.L y v = a → B v) {u : X} (bu : B u) :
-    y = u ∨ Red (M.L y u) := by
-  by_contra! h
-  have nz := mt (M.eq_zero_iff y u).mp h.1
-  have nr := h.2
-  unfold Red at nr
-  have lt : M.L y u < 5 := M.lt _ _
-  obtain ⟨v,e,n,_⟩ := outsideBlock M p bu (by omega : M.L y u = 3 ∨ M.L y u = 4) ra
-  exact n (all _ e)
-
-/-- A block can contain whole signed neighbourhoods of at most one
-point, even allowing the two signs to differ. -/
-theorem confinedCentre (p : Block M B) {x y : X} (ra : Red a) (rb : Red b)
-    (mx : ∀ u, M.L x u = a → B u) (my : ∀ u, M.L y u = b → B u) : x = y := by
-  by_contra ne
-  obtain ⟨u,xu,yu⟩ := bracket M ra (.inl rfl) ne
-  obtain ⟨v,yv,n,_⟩ := outsideBlock M p (mx u xu) (.inl yu) rb
-  exact n (my _ yv)
-
 /-- Among points with a prescribed signed neighbourhood confined to a
 block up to E, the labels to E determine the point, even inside the block. -/
 theorem confinedUnique (E : Finset X) (right : Block M B) (ra : Red a)

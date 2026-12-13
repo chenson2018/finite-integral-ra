@@ -2,7 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.MixedCover
+public import Solution.Theory.RA79.BlueMatching
+public import Solution.Theory.RA79.CommonMiddles
+public import Solution.Theory.RA79.RectangleCover
 
 /-!
 # A finite table for the red edges between opposite ends
@@ -10,7 +12,7 @@ public import Solution.Theory.RA79.MixedCover
 If every jointly red pair of end probes is separated, finitely many
 rectangles suffice to cover all red edges between two ordinary regions.
 The outer sets and bounded middle chains retain the properties of
-`MiddleSets`. The separation hypothesis uses external finite tests.
+`MiddleSets`.
 -/
 
 @[expose] public section

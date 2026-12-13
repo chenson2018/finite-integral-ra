@@ -36,37 +36,5 @@ theorem noRing (k : Blue b) (no : ¬ HasSix M b)
   obtain ⟨f,g,u,c⟩ := r.chordless h
   exact c.noLong k (u.notSmall k no c)
 
-theorem noAlternating (k : Blue b) (no : ¬ HasSix M b)
-    {f : Fin n → Vertex M b} {g : Fin n → Vertex M (7 - b)} (a : Alternating f g) : False := by
-  obtain ⟨p,h⟩ := a.ring
-  exact noRing k no h
-
-theorem acyclic (k : Blue b) (no : ¬ HasSix M b) : (graph M b).IsAcyclic :=
-  fun _ _ a ↦ noRing k no (ring_of_cycle a)
-
-theorem HasSix.cycle (h : HasSix M b) : ¬ (graph M b).IsAcyclic := by
-  obtain ⟨f,g,h⟩ := h
-  have hf : Function.Injective f := by
-    intro i j e
-    by_contra n
-    exact (h j j).mp (e ▸ (h i j).mpr n) rfl
-  have hg : Function.Injective g := by
-    intro i j e
-    by_contra n
-    exact (h i i).mp (e.symm ▸ (h i j).mpr n) rfl
-  have e (i j : Fin 3) (n : i ≠ j) : (graph M b).Adj (.inl (f i)) (.inr (g j)) :=
-    (h i j).mpr n
-  let w : (graph M b).Walk (.inl (f 0)) (.inl (f 0)) :=
-    .cons (e 0 1 (by decide)) (.cons (e 2 1 (by decide)).symm
-      (.cons (e 2 0 (by decide)) (.cons (e 1 0 (by decide)).symm
-      (.cons (e 1 2 (by decide)) (.cons (e 0 2 (by decide)).symm .nil)))))
-  intro a
-  apply a w
-  rw [SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length]
-  simp [w,SimpleGraph.Walk.cons_isPath_iff,hf.eq_iff,hg.eq_iff]
-
-theorem acyclic_iff (M : code.Rep X) (k : Blue b) : (graph M b).IsAcyclic ↔ ¬ HasSix M b :=
-  ⟨fun a h ↦ h.cycle a,acyclic k⟩
-
 end CrossingGraph
 end RACatalog.S0N2.RA79.PairSamples

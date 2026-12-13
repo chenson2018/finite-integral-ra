@@ -2,8 +2,8 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
+public import Solution.Theory.RA79.CrossTable
 public import Solution.Theory.RA79.ClauseRules
-public import Solution.Theory.RA79.CrossMarks
 
 /-!
 # Directed paths and cycles of opposite-end samples
@@ -40,20 +40,6 @@ theorem edge (sep : JointSeparation M b) (k : Blue b) (r : Red d)
   have j := (orderedJoint l).revBlue (br k)
   rw [bd k] at j
   exact ⟨W,⟨hi,lo,orderedJoint e,orderedJoint h,j⟩,h,l⟩
-
-theorem miss (sep : JointSeparation M b) (k : Blue b)
-    (hi : AtEnd M b H) (lo : AtEnd M (7 - b) L) (a : first M H L = 7 - b) :
-    first M L H = b := by
-  refine (hi.colour L).resolve_left fun r ↦ ?_
-  obtain ⟨_,_,h,l⟩ := sep H L hi lo (JointRed.symm ⟨_,r,separate M L H⟩)
-  exact rb (betweenHits k hi lo h l).1 (br k) a
-
-theorem backMiss (sep : JointSeparation M b) (k : Blue b)
-    (hi : AtEnd M b H) (lo : AtEnd M (7 - b) L) (a : first M L H = b) :
-    first M H L = 7 - b := by
-  refine (lo.colour H).resolve_left fun r ↦ ?_
-  obtain ⟨_,_,h,l⟩ := sep H L hi lo ⟨_,r,separate M H L⟩
-  exact rb (betweenHits k hi lo h l).2 k a
 
 end DirectedPattern
 end RACatalog.S0N2.RA79.PairSamples

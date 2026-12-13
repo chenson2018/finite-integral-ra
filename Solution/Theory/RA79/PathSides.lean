@@ -2,7 +2,7 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.PathComponent
+public import Solution.Theory.RA79.PathOrdering
 
 /-!
 # Choice of the initial side in path tests

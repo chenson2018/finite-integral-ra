@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.IsolatedFew
 public import Solution.Theory.RA79.HexagonWitness
+public import Solution.Theory.RA79.IsolatedTargets
+public import Solution.Theory.RA79.PathLiftLongest
 
 /-!
 # Choosing the initial point and its four targets in three cells
@@ -116,20 +118,10 @@ theorem demand (k : Blue b) (i j l : Fin 4) (e : Joint M P Q (label b 1 i))
   rw [← label_table k (.inl rfl : Red 1)] at ok
   exact e.witness (lo j) (lo l) (sound.lawful.cyc_right (lo i) (lo l) (lo j) ok)
 
-theorem denyOfRed {v : ℕ} (r : Red v) (k : Blue b) (e : v = b) : False :=
-  rb r k e
-
 theorem applyUnit {A : Prop} (a : A) : ¬ A → False := fun n ↦ n a
 
 theorem applyOr {A B : Prop} (a : A ∨ B) : ¬ A → ¬ B → False :=
   fun n m ↦ a.elim n m
-
-theorem applyCompulsory {A : ℕ → Prop} (a : ∃ d, Red d ∧ A d) :
-    ¬ A 1 → ¬ A 2 → False := by
-  obtain ⟨d,r,t⟩ := a
-  rcases r with rfl|rfl
-  · exact fun n _ ↦ n t
-  exact fun _ n ↦ n t
 
 theorem supportsHit {i : Vertex M b} (P : Ultrafilter X) (h : Q ∈ probes i) (_r : Red d) :
     first M P Q = d → ¬ Supports M P i d → False :=

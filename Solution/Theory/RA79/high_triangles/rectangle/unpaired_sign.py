@@ -3,11 +3,10 @@
 from itertools import product
 from pathlib import Path
 import sys
-import json
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
+from turns import A, bad, sampling
 
 steps = [(0, 1), (0, -1), (1, 1), (1, -1), (3, 1), (3, -1), (5, 1), (7, 1), (9, -1)]
 
@@ -84,11 +83,3 @@ def problem():
                 for i in range(z + 1):
                     f.append([-e(i, j, a), -e(i, j + 1, c)])
     return f
-
-
-if __name__ == "__main__":
-    clauses = problem()
-    indices, p = json.loads((HERE / "unpaired_sign.json").read_text())
-    if not replay([clauses[i] for i in indices], p):
-        raise ValueError("Invalid proof")
-    print(len(clauses), len(indices), len(p))

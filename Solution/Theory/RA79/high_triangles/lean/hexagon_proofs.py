@@ -1,4 +1,4 @@
-"""Reconstruct the orientation, uniform sign and no-star tests of hexagon.py."""
+"""Reconstruct the ordered signs around a six-cycle."""
 import gzip
 import json
 
@@ -7,13 +7,10 @@ from path_proofs import Graph
 import hexagon
 
 
-def generate(stage):
-    names = ['HexagonOrdered', 'HexagonOpposite', 'HexagonStar']
-    titles = ['The ordered signs around a six-cycle', 'The first edge has no other joint sign',
-              'A high probe cannot hit all three low probes']
+def generate():
     with gzip.open(DIR / 'rectangle/hexagon.json.gz') as f:
-        indices, hints = json.load(f)[stage]
-    formula, data = info(hexagon,stage)
+        indices, hints = json.load(f)
+    formula, data = info(hexagon,0)
     roots = [formula[i] for i in indices]
     del formula
     witnesses = data.pop('witnesses')
@@ -21,27 +18,17 @@ def generate(stage):
     a = Graph(**data, witnesses=[])
     a.wanted = set(map(tuple,roots))
     e = a.e
-    text = header.replace('Two successive one-way crossings',titles[stage])
+    text = header.replace('Two successive one-way crossings','The ordered signs around a six-cycle')
     text = text.replace('lean/sampling.py','lean/hexagon_proofs.py')
     text = text.replace('RA79.ClauseRules','RA79.HexagonBase')
-    if stage == 0:
-        text = text.replace('meta import', 'import Mathlib.Tactic.FinCases\nmeta import')
-    name = ['oriented','noOpposite','noStar'][stage]
-    text += f"""theorem Hexagon.{name} {{X : Type*}} {{M : code.Rep X}} {{b d : ℕ}}
+    text = text.replace('meta import', 'import Mathlib.Tactic.FinCases\nmeta import')
+    text += f"""theorem Hexagon.oriented {{X : Type*}} {{M : code.Rep X}} {{b d : ℕ}}
     {{H L : Fin 3 → Ultrafilter X}} (c : Hexagon M b H L) (k : Blue b) (r : Red d)
 """
-    if stage == 0:
-        text += """    (seed : first M (H 0) (L 0) = d) : Signs M H L d := by
+    text += """    (seed : first M (H 0) (L 0) = d) : Signs M H L d := by
   by_contra denial
 """
-        a.add('unitEq seed',e(0,3,1))
-    elif stage == 1:
-        text += """    (sg : Signs M H L d) (bad : Joint M (H 0) (L 0) (3 - d)) : False := by
-"""
-    else:
-        text += """    (sg : Signs M H L d) {p6 : Ultrafilter X} (h6 : AtEnd M b p6)
-    (all : ∀ i, JointRed M p6 (L i)) : False := by
-"""
+    a.add('unitEq seed',e(0,3,1))
     for i in range(3):
         a.steps.extend([f'let p{i} := H {i}',f'let p{i+3} := L {i}',
                         f'have h{i} := c.high {i}',f'have h{i+3} := c.low {i}'])
@@ -55,24 +42,15 @@ def generate(stage):
             term = f'c.step {j-3}' if idx else f'c.diagonal {i}'
             a.steps.append(f'have e{i}{j} : JointRed M p{i} p{j} := {term}')
             a.add(f'rb (e{i}{j}.redFirst k h{i} h{j}) (br k)',-e(i,j,-2))
-            terms = ['back', 'forward'] if idx else ['hl', 'lh']
             sign = -1 if idx else 1
-            for h,l,d,field in [(i,j,sign,terms[0]),(j,i,-sign,terms[1])]:
-                directed.append((h,l,d))
-                if stage:
-                    a.add(f'unitEq (sg.{field} {j-3})',e(h,l,d))
-    if stage == 0:
-        args = [f'(g{i}{j} : first M p{i} p{j} = {"d" if d==1 else "3 - d"})'
-                for i,j,d in directed]
-        a.steps.append('have excluded')
-        a.steps.extend('    '+arg for arg in args)
-        a.steps.extend(['    : False := by','  apply denial',
-                        '  constructor <;> intro i <;> fin_cases i <;> assumption'])
-        a.add('excluded', *[-e(i,j,d) for i,j,d in directed])
-    if stage == 2:
-        for j in range(3,6):
-            a.steps.append(f'have e6{j} := all {j-3}')
-            a.add(f'rb (e6{j}.redFirst k h6 h{j}) (br k)', -e(6,j,-2))
+            directed.extend([(i,j,sign), (j,i,-sign)])
+    args = [f'(g{i}{j} : first M p{i} p{j} = {"d" if d==1 else "3 - d"})'
+            for i,j,d in directed]
+    a.steps.append('have excluded')
+    a.steps.extend('    '+arg for arg in args)
+    a.steps.extend(['    : False := by','  apply denial',
+                    '  constructor <;> intro i <;> fin_cases i <;> assumption'])
+    a.add('excluded', *[-e(i,j,d) for i,j,d in directed])
     for i,j,w,d in a.returns:
         if not d:
             a.steps.extend([f'obtain ⟨p{w},s{w}⟩ := e{i}{j}.separation k h{i} h{j}',
@@ -95,14 +73,11 @@ def generate(stage):
         if a.side[i] == -2:
             a.steps.append(f'rw [bd k] at hit{j}')
         a.add(f'hit{j}', -e(i,j,a.side[j]))
-    if stage == 1:
-        a.joint(0,3,-1,'bad')
     text += ''.join('  '+s+'\n' for s in a.steps)
     text += emit(roots,hints,a.proof)
-    (DIR.parent / (names[stage] + '.lean')).write_text(
+    (DIR.parent / 'HexagonOrdered.lean').write_text(
         text + '\nend RACatalog.S0N2.RA79.PairSamples\n')
 
 
 if __name__ == '__main__':
-    for i in range(3):
-        generate(i)
+    generate()

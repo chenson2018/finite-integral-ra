@@ -15,16 +15,8 @@ public import Solution.Theory.RA79.ReturnConflict1
 public import Solution.Theory.RA79.OneWayForced
 public import Solution.Theory.RA79.OneWayNegative
 public import Solution.Theory.RA79.OneWayPositive
-public import Solution.Theory.RA79.CrossEquivalence
-public import Solution.Theory.RA79.CrossRegions
 
-/-!
-# Joint separation and the finite graph theorem
-
-The sole input is a labelled representation of the catalog algebra.
-Every finite obstruction needed for this reduction is proved in an
-imported module. None of the calculations on paths or forests are used.
--/
+/-! # Joint separation from the witness requirements -/
 
 @[expose] public section
 namespace RACatalog.S0N2.RA79.PairSamples
@@ -54,31 +46,5 @@ theorem ReciprocityTests.checked : ReciprocityTests M where
 
 theorem jointSeparation (k : Blue b) : JointSeparation M b :=
   (ReciprocityTests.checked M).jointSeparation k
-
-theorem reciprocity (k : Blue b) {H L : Ultrafilter X} (h : AtEnd M b H)
-    (l : AtEnd M (7 - b) L) :
-    List.TFAE [
-      JointRed M H L,
-      Red (first M H L) ∨ Red (first M L H),
-      Red (first M H L) ∧ Red (first M L H),
-      ∃ W, Escapes W ∧ first M H W = b ∧ first M L W = 7 - b,
-      Rectangle M H L] :=
-  (jointSeparation M k).equivalences k h l
-
-/-- The graph is finite and has nonempty sides. After one finite test
-ordinary points belong to unique classes and adjacency exactly describes
-their red comparisons across the two ends. -/
-theorem finiteCrossingGraph [Nonempty X] (k : Blue b) :
-    Finite (Vertex M b) ∧ Finite (Vertex M (7 - b)) ∧
-    Nonempty (Vertex M b) ∧ Nonempty (Vertex M (7 - b)) ∧
-    ∃ F : Finset X,
-      (∀ x, Extreme M F b x → ∃! v : Vertex M b, x ∈ region v F) ∧
-      (∀ y, Extreme M F (7 - b) y → ∃! w : Vertex M (7 - b), y ∈ region w F) ∧
-      ∀ (v : Vertex M b) (w : Vertex M (7 - b)),
-        ∀ x ∈ region v F, ∀ y ∈ region w F, Red (M.L x y) ↔ adj v w := by
-  have s := jointSeparation M k
-  have t := s.flip k
-  exact ⟨finite k s,finite (br k) t,nonempty M k,nonempty M (br k),
-    ((region_cover k s).and ((region_cover (br k) t).and (region_edges k s))).exists⟩
 
 end RACatalog.S0N2.RA79.PairSamples

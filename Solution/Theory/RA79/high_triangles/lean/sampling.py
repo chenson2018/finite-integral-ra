@@ -175,14 +175,13 @@ set_option maxRecDepth 100000 in
 def turn(case):
     formula,data = info(turns,case)
     with gzip.open(DIR/'parallel/turns.json.gz') as f:
-        hints = json.load(f)[case]
+        hints = json.load(f)[case // 2]
     a = Sampling(**data)
     sign = 'd' if case == 2 else '3 - d'
     hs = [
         '(noB : ∀ Q, AtEnd M (7 - b) Q → first M p0 Q ≠ 7 - b → first M Q p0 = d → False)',
-        '(noB : ∀ Q, AtEnd M (7 - b) Q → first M p0 Q = d → first M Q p0 = d → False)',
         '(noA : ∀ Q, AtEnd M b Q → first M p2 Q = 3 - d → first M Q p2 = d → False)'
-    ][case]
+    ][case // 2]
     if case:
         hs += '\n    (noC : ∀ Q, AtEnd M b Q → first M p1 Q ≠ b → first M Q p1 ≠ 7 - b → False)'
     s = header + f"""theorem turnConflict{case} {{X : Type*}} {{M : code.Rep X}} {{b d : ℕ}}
@@ -207,8 +206,6 @@ def turn(case):
     for i,b in enumerate(a.side):
         if b == -2 and case == 0:
             a.add(f'noB p{i} h{i}',e(0,i,-2),-e(i,0,1))
-        if b == -2 and case == 1:
-            a.add(f'noB p{i} h{i}',-e(0,i,1),-e(i,0,1))
         if b == 2 and case:
             a.add(f'noC p{i} h{i}',e(1,i,2),e(i,1,-2))
         if b == 2 and case == 2:
@@ -218,12 +215,11 @@ def turn(case):
     (DIR.parent/f'TurnConflict{case}.lean').write_text(s+'\nend RACatalog.S0N2.RA79.PairSamples\n')
 
 
-
 def incoming_zero():
     import incoming
     formula,data = info(incoming,0)
     with gzip.open(DIR/'parallel/incoming.json.gz') as f:
-        hints = json.load(f)[0]
+        hints = json.load(f)
     a = Sampling(**data)
     s = header.replace('Two successive one-way crossings', 'A crossing into an unpaired probe') + """theorem incomingConflict {X : Type*} {M : code.Rep X} {b d : ℕ}
     (k : Blue b) (r : Red d) {p0 p1 p2 p4 : Ultrafilter X}
@@ -253,6 +249,6 @@ def incoming_zero():
 
 
 if __name__ == '__main__':
-    for case in range(3):
+    for case in (0, 2):
         turn(case)
     incoming_zero()

@@ -2,7 +2,6 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.DirectedSquareEnds
 public import Solution.Theory.RA79.DirectedCycle8
 public import Solution.Theory.RA79.DirectedCycle10
 public import Solution.Theory.RA79.DirectedPath11
@@ -10,20 +9,14 @@ public import Solution.Theory.RA79.DirectedPath11
 /-!
 # Excluding chordless directed cycles of even length at least eight
 
-The first eleven vertices of a longer cycle or path form a directed
-path with no chords. This includes both twelve-vertex tests.
+For eight vertices the proof uses red witnesses on the blue sides of
+returns. For ten vertices it tests an ordinary point and its four signed
+targets. The five permitted rows give `PentagonLabels`. Every longer
+cycle has an induced directed path on eleven vertices, ruled out by
+overlap and red witnesses.
 
-The square and eight-cycle proofs use the certificates of
-`high_triangles/parallel/cycles/check.py`. The eleven-vertex proof uses
-overlap and red witnesses on the two blue sides of each return.
-For ten vertices we test one ordinary point and its four signed
-targets directly. The five permitted rows give `PentagonLabels`.
-
-From `high_triangles/lean` run `python3 -B directed.py` and
-`python3 -B directed_ten.py` to regenerate all four certificates in
-Lean. The optional `lake env python3 -B directed_search.py` regenerates
-the hints for the two additional tests. Only the Lean files are
-needed for `lake build Solution.Theory.RA79.DirectedCycles`.
+Run `directed.py` and `directed_ten.py` in `high_triangles/lean` to
+regenerate the three certificates from the stored hints.
 -/
 
 @[expose] public section
@@ -49,19 +42,6 @@ theorem pathPrefix {p : Fin n → Ultrafilter X} {cycle : Bool}
     have := long c
     omega
   simp only [hi,hj,Bool.false_eq_true,false_and,or_false]
-
-theorem noLongPath (sep : JointSeparation M b) (k : Blue b) (r : Red d)
-    {p : Fin n → Ultrafilter X} (a : DirectedPattern M b d n false p)
-    (size : 11 ≤ n) : False :=
-  (a.pathPrefix size (by simp)).path11 sep k r
-
-theorem path12 (sep : JointSeparation M b) (k : Blue b) (r : Red d)
-    {p : Fin 12 → Ultrafilter X} (a : DirectedPattern M b d 12 false p) : False :=
-  a.noLongPath sep k r (by decide)
-
-theorem cycle12 (sep : JointSeparation M b) (k : Blue b) (r : Red d)
-    {p : Fin 12 → Ultrafilter X} (a : DirectedPattern M b d 12 true p) : False :=
-  (a.pathPrefix (by decide) (by decide)).path11 sep k r
 
 theorem noLong (sep : JointSeparation M b) (k : Blue b) (r : Red d)
     {p : Fin n → Ultrafilter X} (a : DirectedPattern M b d n true p)

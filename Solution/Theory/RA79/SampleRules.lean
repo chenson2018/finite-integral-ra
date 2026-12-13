@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.CrossOverlap
-public import Solution.Theory.RA79.SampleWitness
+public import Solution.Theory.RA79.MixedSamples
 
 /-!
 # Rules for finite arrays of samples

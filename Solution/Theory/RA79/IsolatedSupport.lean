@@ -27,9 +27,6 @@ namespace Supports
 theorem of_hit (u : U ∈ probes i) (e : first M P U = d) : Supports M P i d :=
   (read M P U).mono fun _ t ↦ ⟨U,u,(firstPureOfEventually t).trans e⟩
 
-theorem pure_iff {x : X} : Supports M (pure x) i d ↔
-    ∃ U ∈ probes i, first M (pure x) U = d := Iff.rfl
-
 theorem pair (r : Red d) (u : Supports M P i d) (v : Supports M P i (3 - d)) :
     ∀ᶠ x in P, Both (pure x) i := by
   apply (u.and v).mono
@@ -134,14 +131,6 @@ theorem incompatible (r : Red d) (t : Red f)
 
 variable (h : H ∈ probes i) (l : L ∈ probes j) (s : Separates M H L S b)
 include h l s
-
-theorem compulsory_high (m : first M P S = 7 - b) :
-    ∃ d, Red d ∧ Supports M P i d :=
-  ⟨_,a.hits_high k h l s m h,Supports.of_hit h rfl⟩
-
-theorem compulsory_low (m : first M P S = b) :
-    ∃ d, Red d ∧ Supports M P j d :=
-  ⟨_,a.hits_low k h l s m l,Supports.of_hit l rfl⟩
 
 theorem supported_high (r : Red d) (u : Supports M P i d) :
     first M P S ≠ b ∧ first M P S ≠ d := by

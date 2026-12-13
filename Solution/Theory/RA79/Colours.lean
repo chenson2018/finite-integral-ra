@@ -273,47 +273,4 @@ theorem colourCuts [Nonempty X] (T : Finset X) :
       exact by'.2 l (unique mono p).symm ((bot y (by simp)).resolve_left
         (comparable M hy rfl hl))
 
-include proper in
-/-- One fixed colour and direction admit arbitrarily fresh isolated points.
-Each finite set of the colour is simultaneously red to such a point, and
-all tested points of other colours see it in the opposite blue direction. -/
-theorem recurringCut [Nonempty X] :
-    ∃ i b, (b = 3 ∨ b = 4) ∧ ∀ F : Finset X, ∃ z ∉ F,
-      Isolated M k i b z ∧ Pure M k F z i ∧
-      ∀ y ∈ F, k y ≠ i → M.L y z = 7 - b := by
-  classical
-  let D := Fin 3 × Bool
-  let dir (d : D) := if d.2 then 3 else 4
-  let good (d : D) (F : Finset X) := ∃ z ∉ F, Isolated M k d.1 (dir d) z ∧
-    Pure M k F z d.1 ∧ ∀ y ∈ F, k y ≠ d.1 → M.L y z = 7 - dir d
-  suffices ∃ d, ∀ F, good d F by
-    obtain ⟨d,a⟩ := this
-    exact ⟨d.1,dir d,by unfold dir; split <;> simp,a⟩
-  by_contra! no
-  choose bad fail using no
-  obtain ⟨F,G,tf,fg,_,test,low,high⟩ :=
-    colourCuts M proper (Finset.univ.biUnion bad)
-  have sub (d) : bad d ⊆ F := fun _ e ↦ tf (Finset.mem_biUnion.mpr ⟨d,Finset.mem_univ _,e⟩)
-  obtain ⟨root⟩ := ‹Nonempty X›
-  obtain ⟨l,h,w,r,_⟩ := returns M root (.inl rfl) (.inl rfl) G
-  rcases test l h w r with ⟨_,_,p⟩ | ⟨_,_,p⟩
-  · let d : D := (k h,true)
-    apply fail d
-    refine ⟨l,?_,low l _ r.low p,fun y e ↦ p y (sub d e),fun y e n ↦ ?_⟩
-    · intro e
-      have t := r.low l (fg (sub d e))
-      rw [M.L_self] at t
-      unfold Red at t
-      omega
-    · exact (r.low y (fg (sub d e))).resolve_left fun ry ↦ n ((p y (sub d e)).mp ry)
-  · let d : D := (k l,false)
-    apply fail d
-    refine ⟨h,?_,high h _ r.high p,fun y e ↦ p y (sub d e),fun y e n ↦ ?_⟩
-    · intro e
-      have t := r.high h (fg (sub d e))
-      rw [M.L_self] at t
-      unfold Red at t
-      omega
-    · exact (r.high y (fg (sub d e))).resolve_left fun ry ↦ n ((p y (sub d e)).mp ry)
-
 end RACatalog.S0N2.RA79

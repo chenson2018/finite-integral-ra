@@ -78,21 +78,9 @@ theorem both_high (u : Both P i) : first M P S = 7 - b := by
     exact ((a.high_hit k h l s t (.inl e)).1 m).elim
   exact m
 
-theorem both_low (u : Both P j) : first M P S = b := by
-  rcases mark_cases M P k s.free with r|m|m
-  · obtain ⟨U,t,e⟩ := u _ r
-    exact ((a.low_hit k h l s t (e.symm ▸ r)).2 e.symm).elim
-  · exact m
-  obtain ⟨U,t,e⟩ := u 1 (.inl rfl)
-  exact ((a.low_hit k h l s t (.inl e)).1 m).elim
-
 theorem miss_high (u : Both P i) (v : first M Q S = first M P S) :
     ¬ JointRed M P Q :=
   u.miss fun _ g ↦ a.hits_high k h l s (v.trans (a.both_high k h l s u)) g
-
-theorem miss_low (u : Both P j) (v : first M Q S = first M P S) :
-    ¬ JointRed M P Q :=
-  u.miss fun _ g ↦ a.hits_low k h l s (v.trans (a.both_low k h l s u)) g
 
 end Separator
 
@@ -145,10 +133,6 @@ theorem one_blue (n : x ≠ y) :
   exact p.avoid_red q k n
     ⟨(mark_cases M p.H k f).resolve_right (fun e ↦ e.elim (g _ p.high) fail.1),
      (mark_cases M p.L k f).resolve_right (fun e ↦ e.elim fail.2 (h _ p.low))⟩
-
-theorem different (n : x ≠ y) : p.W ≠ q.W := by
-  intro e
-  exact n ((q.high_unique k p.high).mp (e ▸ p.sep.left))
 
 theorem no_equal_blue (n : x ≠ y) (t : Blue c)
     (u : first M p.W q.W = c) (v : first M q.W p.W = c) : False := by

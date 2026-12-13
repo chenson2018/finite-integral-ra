@@ -105,14 +105,6 @@ theorem Ring.reduce (a : Ring G p n) :
     · exact a.step hj s
     exact (a.step hi s).symm
 
-theorem ring_of_cycle {x : Y} {c : G.Walk x x} (a : c.IsCycle) :
-    Ring G c.getVert c.length := by
-  have h := a.three_le_length
-  refine ⟨h,a.getVert_injOn',fun i t ↦ c.adj_getVert_succ (by omega),?_⟩
-  have e := c.adj_getVert_succ (i := c.length - 1) (by omega)
-  rw [c.getVert_zero]
-  rwa [show c.length - 1 + 1 = c.length by omega,c.getVert_length] at e
-
 end Shortening
 
 variable {p : ℕ → Vertex M b ⊕ Vertex M (7 - b)}
@@ -206,41 +198,6 @@ theorem Ring.chordless (a : Ring (graph M b) p n) (c : NoChord (graph M b) p n) 
     cases t : p (n - 1) with
     | inl i => exact ⟨i,rfl⟩
     | inr i => rw [t] at e; exact False.elim e
-
-theorem Alternating.ring {f : Fin n → Vertex M b} {g : Fin n → Vertex M (7 - b)}
-    (a : Alternating f g) : ∃ p, Ring (graph M b) p (2 * n) := by
-  have size := a.size
-  let h (i : ℕ) : Fin n := ⟨if i / 2 < n then i / 2 else 0,by split <;> omega⟩
-  have hh (i : ℕ) (t : i < 2 * n) : (h i).val = i / 2 :=
-    ite_eq_left (show i / 2 < n by omega)
-  let v (i : ℕ) : Vertex M b ⊕ Vertex M (7 - b) :=
-    if i % 2 = 0 then Sum.inl (f (h i)) else Sum.inr (g (h i))
-  refine ⟨v,by omega,?_,?_,?_⟩
-  · intro i hi j hj eq
-    change i < 2 * n at hi
-    change j < 2 * n at hj
-    have u := hh i hi
-    have w := hh j hj
-    unfold v at eq
-    split_ifs at eq
-    · have := congrArg Fin.val (a.left (Sum.inl.inj eq))
-      omega
-    have := congrArg Fin.val (a.right (Sum.inr.inj eq))
-    omega
-  · intro i hi
-    have u := hh i (by omega)
-    have w := hh (i + 1) hi
-    unfold v
-    split_ifs
-    · omega
-    · exact a.edge (h i) (h (i + 1)) (.inl (Fin.ext (by omega)))
-    · exact a.edge (h (i + 1)) (h i) (.inr (.inl (by omega)))
-    omega
-  have u := hh (2 * n - 1) (by omega)
-  have w := hh 0 (by omega)
-  unfold v
-  rw [ite_eq_right (show (2 * n - 1) % 2 ≠ 0 by omega),ite_eq_left (show 0 % 2 = 0 by decide)]
-  exact a.edge (h 0) (h (2 * n - 1)) (.inr (.inr ⟨by omega,by omega⟩))
 
 theorem Alternating.notSmall (k : Blue b) (no : ¬ HasSix M b)
     {f : Fin n → Vertex M b} {g : Fin n → Vertex M (7 - b)}

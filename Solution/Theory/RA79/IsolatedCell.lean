@@ -3,8 +3,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.CrossMatching
-public import Solution.Theory.RA79.HiddenPartnerRules
-public import Solution.Theory.RA79.LateWindow
 
 /-!
 # Complete components of the crossing graph
@@ -100,21 +98,7 @@ theorem Isolated.high_of_joint (a : Isolated i j) (l : L ∈ probes j)
     (h : AtEnd M b H) (e : JointRed M L H) : H ∈ probes i :=
   a.2.2 _ ⟨H,mem_vertex h,L,l,e.symm⟩ ▸ mem_vertex h
 
-theorem Isolated.left (a : Isolated i j) (k : Blue b) (h : H ∈ probes i) (r : Red d) :
-    ∃ L ∈ probes j, Joint M H L d := a.terminal.left k H h d r
-
-theorem Isolated.right (a : Isolated i j) (k : Blue b) (l : L ∈ probes j) (r : Red d) :
-    ∃ H ∈ probes i, Joint M L H d := by
-  rcases k with rfl|rfl
-  · exact a.symm.left (b := 4) (.inr rfl) l r
-  exact a.symm.left (b := 3) (.inl rfl) l r
-
 variable [Nonempty X]
-
-theorem independent (k : Blue b) (h : H ∈ probes i) (p : P ∈ probes i) :
-    ¬ JointRed M H P :=
-  fun e ↦ jointRed_iff.mp e (comparable_neighbours k (jointSeparation M k)
-    h.1 p.1 (h.2.trans p.2.symm).subset)
 
 theorem Isolated.low_iff (a : Isolated i j) (k : Blue b)
     (h : H ∈ probes i) (l : L ∈ probes j) (s : Separates M H L S b)

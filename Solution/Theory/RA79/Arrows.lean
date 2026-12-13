@@ -4,50 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 module
 
-public import Solution.Theory.RA79.Chromatic
+public import Solution.Theory.RA79.Returns
 public import Mathlib.Algebra.Group.Basic
 import Mathlib.Tactic.Abel
 
-/-!
-# Restrictions on arrows between independent classes in 79₈₃
-
-The base need not carry a group action. Two disjoint pairs of colours
-cannot each omit a red direction in a four-colouring. Mixed red and
-blue paths also constrain the arrows at every repeated colour.
--/
+/-! # Arrows between independent classes -/
 
 @[expose] public section
 
 namespace RACatalog.S0N2.RA79
 
 variable {X Y : Type*} (M : code.Rep X) {d b : ℕ}
-
-theorem pairedBlock {A B : X → Prop} (a : Independent M A) (b : Independent M B)
-    (rd : Red d) (miss : ∀ x y, A x → B y → M.L x y ≠ d) :
-    Block M (fun x ↦ A x ∨ B x) := by
-  intro x hx
-  rcases hx with h | h
-  · refine ⟨d,rd,fun y hy ↦ ?_⟩
-    rcases hy with t | t
-    · exact fun e ↦ a x y h t (e.symm ▸ rd)
-    · exact miss x y h t
-  · refine ⟨3-d,by unfold Red at rd ⊢; omega,fun y hy e ↦ ?_⟩
-    rcases hy with t | t
-    · apply miss y x t h
-      rw [M.L_conv sound.lawful x y,e]
-      rcases rd with rfl | rfl <;> rfl
-    · exact b x y h t (by rw [e]; unfold Red at rd ⊢; omega)
-
-/-- Of any two pairs covering all but finitely many points, some pair
-has red arrows in both directions. The four sets may overlap. -/
-theorem noPairing [Nonempty X] {A B C D : X → Prop} (E : Finset X)
-    (cover : ∀ x, x ∉ E → A x ∨ B x ∨ C x ∨ D x)
-    (a : Independent M A) (b : Independent M B) (c : Independent M C) (d' : Independent M D)
-    {e : ℕ} (rd : Red d) (re : Red e)
-    (ab : ∀ x y, A x → B y → M.L x y ≠ d)
-    (cd : ∀ x y, C x → D y → M.L x y ≠ e) : False :=
-  noCofiniteCover M E (fun x hx ↦ or_assoc.mpr (cover x hx))
-    (pairedBlock M a b rd ab) (pairedBlock M c d' re cd)
 
 /-- A path of two d steps and one of two b steps, with prescribed and
 distinct intermediate points. Their common chord has only two options. -/

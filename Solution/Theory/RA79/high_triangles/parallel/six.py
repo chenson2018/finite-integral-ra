@@ -1,14 +1,12 @@
 """At most six separated reciprocal pairs under parallel sign hypotheses."""
 
-import gzip
-import json
 import sys
 from itertools import product, permutations, combinations
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "matching"))
-from octahedron import A, R, bad, replay
+sys.path.insert(0, str(HERE.parent / "alignment"))
+from aligned import A, R, bad
 
 
 def problem():
@@ -75,12 +73,3 @@ def problem():
             if b <= a:
                 add(*[-q for q in record(i, *a) + record(j, *b)])
     return F
-
-
-if __name__ == "__main__":
-    with gzip.open(HERE / "six.json.gz", "rt") as handle:
-        hints = json.load(handle)
-    f = problem()
-    if not replay(f, hints):
-        raise ValueError("invalid certificate")
-    print(len(f), len(hints))

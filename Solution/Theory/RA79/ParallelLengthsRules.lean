@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import Solution.Theory.RA79.OrderedRetained
 public import Solution.Theory.RA79.Arrows
+public import Solution.Theory.RA79.CrossGraph
 public import Solution.Theory.RA79.DirectedTenRules
 
 /-!

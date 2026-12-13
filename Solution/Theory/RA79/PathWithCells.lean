@@ -2,7 +2,7 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import Solution.Theory.RA79.IsolatedFew
+public import Solution.Theory.RA79.PathOrdering
 
 /-!
 # A path with a list of single-edge components

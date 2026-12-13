@@ -2,13 +2,12 @@
 
 from itertools import product
 from pathlib import Path
-import json
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parallel"))
-from turns import R, A, bad, sampling, replay
-from octahedron import legal
+from turns import A, bad, sampling
+from aligned import legal
 
 params = {
     0: ([(1, 1), (3, -1)], [3], [(0, -1)]),
@@ -94,13 +93,3 @@ def problem(case):
                     for k in range(n):
                         f.append(guard + [-e(row, k, c), -e(z, k, b)])
     return f
-
-
-if __name__ == "__main__":
-    cert = json.loads((HERE / "partner_sign.json").read_text())
-    for k in range(3):
-        f = problem(k)
-        indices, p = cert[str(k)]
-        if not replay([f[i] for i in indices], p):
-            raise ValueError("Invalid certificate")
-        print(k, len(f), len(indices), len(p))

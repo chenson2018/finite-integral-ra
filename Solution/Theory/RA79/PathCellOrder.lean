@@ -3,6 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.PathWithCells
+public import Solution.Theory.RA79.CheckedBounds
+public import Solution.Theory.RA79.PathSides
 
 /-!
 # Constructing a path numbering with selected isolated edges

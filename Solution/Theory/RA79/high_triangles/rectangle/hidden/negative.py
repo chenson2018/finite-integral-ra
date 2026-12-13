@@ -1,13 +1,12 @@
 """An ordered path through a witness determines the signs at a reciprocal target."""
 
 from itertools import product
-import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "parallel"))
-from turns import A, R, bad, replay, sampling
+from turns import A, R, bad, sampling
 
 
 def problem():
@@ -74,11 +73,3 @@ def problem():
         last(i, k, a)
         last(j, k, b)
     return f
-
-
-if __name__ == "__main__":
-    indices, hints = json.loads((HERE / "negative.json").read_text())
-    clauses = problem()
-    if not replay([clauses[i] for i in indices], hints):
-        raise ValueError("Invalid conflict proof")
-    print(len(clauses), len(indices), len(hints))

@@ -3,6 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import Solution.Theory.RA79.PathFixed
+public import Solution.Theory.RA79.PathTreeCount
 
 /-!
 # Numbering the vertices of a component
@@ -51,10 +52,6 @@ theorem inj (hi : i < m + extra.toNat) (hj : j < m + extra.toNat) (eq : v i = v 
   · exact ((a.leaf f).2.2 i (by omega) eq.symm).elim
   · exact ((a.leaf e).2.2 j (by omega) eq).elim
   rfl
-
-theorem bijective : Set.BijOn v (Set.Iio (m + extra.toNat))
-    {x | (graph M b).connectedComponentMk x = c} :=
-  ⟨fun _ h ↦ a.part h,fun _ hi _ hj ↦ a.inj hi hj,fun x h ↦ a.covers x h⟩
 
 theorem sides (k : Blue b) (hi : i < m + extra.toNat) :
     side (v i) = pathSide (side (v 0)) m i := by

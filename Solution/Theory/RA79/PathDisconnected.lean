@@ -71,11 +71,4 @@ theorem other_component (k : Blue b) (c : Part M b) : ∃ t : Part M b, t ≠ c 
     (target 0 (by decide)) (target 1 (by decide))).1
   contradiction
 
-theorem disconnected (M : code.Rep X) (k : Blue b) : ¬ (graph M b).Connected := by
-  intro h
-  obtain ⟨x⟩ := h.nonempty
-  obtain ⟨t,ne⟩ := other_component k ((graph M b).connectedComponentMk x)
-  induction t using ConnectedComponent.ind with
-  | h y => exact ne (ConnectedComponent.sound (h y x))
-
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph
