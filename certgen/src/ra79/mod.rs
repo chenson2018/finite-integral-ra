@@ -134,15 +134,21 @@ fn search(name: &str, key: &str) -> Result<Certificate> {
     for _ in 0..8 {
         let (sel, mut hints) = solver::solve(&roots)?;
         let mut small: Clauses = sel.iter().map(|&i| std::mem::take(&mut roots[i])).collect();
-        let (used, learned) = rup::select(&small, &hints)?;
+        let rup::Selection {
+            roots: used,
+            hints: learned,
+            references,
+        } = rup::select(&small, &hints)?;
         let done = used.len() == roots.len();
         roots = used
             .into_iter()
             .map(|i| std::mem::take(&mut small[i]))
             .collect();
-        // Approximate the printed size, allowing for a premise term per
-        // root and the propagation references following each learned row.
-        let size = roots.len() * 8 + learned.iter().map(|&i| hints[i].len() + 6).sum::<usize>();
+        // Count the actual propagation references, plus the binders of
+        // learned clauses. Keep the weight for elaborating an initial
+        // premise, which is more expensive than a local reference.
+        let size =
+            roots.len() * 8 + references + learned.iter().map(|&i| hints[i].len()).sum::<usize>();
         if size < score {
             let hints: Clauses = learned
                 .into_iter()

@@ -57,9 +57,6 @@ theorem fail7XR : ¬ (short 7 true false).possible := by
 0 12 11
 4 16
 5 16
-2 7 9 17 14
-1 17 18
-3 8 10 18 15
-6 20 13 19 21"
+6 1 13 2 7 9 17 14 3 8 10 18 15"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable

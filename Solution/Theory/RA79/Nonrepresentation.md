@@ -97,11 +97,23 @@ that at least one of its three labels is absent.
 
 For each contradiction, the [solver interface](../../../certgen/src/ra79/solver.rs)
 follows the proof dependencies back to the original clauses. Solving again
-with just these clauses often gives a smaller proof. The [Lean generator](../../../certgen/src/ra79/lean/mod.rs)
-provides a proof of each premise. The [trace generator](../../../certgen/src/ra79/rup.rs)
+with just these clauses often gives a smaller proof. The generator compares
+the candidates by counting references in the propagation chains, with an
+allowance for the initial premises and the lengths of the learned clauses.
+The [Lean generator](../../../certgen/src/ra79/lean/mod.rs) provides a proof
+of each premise. The [trace generator](../../../certgen/src/ra79/rup.rs)
 works backwards from each conflict to find which assumptions it actually
 needs. When that gives a stronger clause, it drops any later references
-made redundant by the stronger result. The comparison follows imports from
+made redundant by the stronger result.
+
+The [minimizer](../../../certgen/src/ra79/rup/minimize.rs) tries to fold a
+clause used only once into the deduction that uses it. It keeps the change
+only if unit propagation proves the same conclusion from the combined
+premises. Conversely, when many deductions resolve the same two clauses,
+it can prove their common consequence once and reuse it. Both changes use
+the same proof format checked by `closeRup`.
+
+The comparison follows imports from
 [Nonrepresentable.lean](Nonrepresentable.lean) and reports missing, extra,
 or changed modules. It leaves the repository untouched by default.
 

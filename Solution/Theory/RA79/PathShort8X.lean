@@ -65,8 +65,7 @@ private theorem deny0 {live link} (h : Realized (short 8 true true) live link) (
     gq.missing 7 (by decide) 1 (by decide),
     t1,
     need ap 1 (by decide) mqp 3] "
-0 1 2 3
-5 6 4"
+5 0 1 2 3 4"
 
 private theorem deny3 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 7 → 2 ∉ p 6 → False := by
@@ -84,8 +83,7 @@ private theorem deny3 {live link} (h : Realized (short 8 true true) live link) (
     gq.missing 8 (by decide) 1 (by decide),
     t1,
     need ap 1 (by decide) mqp 6] "
-0 1 2 3 4
-6 7 5"
+6 0 1 2 3 4 5"
 
 private theorem deny5 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 0 → 3 ∉ p 1 → False := by
@@ -102,8 +100,7 @@ private theorem deny5 {live link} (h : Realized (short 8 true true) live link) (
     gq.missing 7 (by decide) 0 (by decide),
     t1,
     need ap 0 (by decide) mqp 1] "
-0 1 2 3
-5 6 4"
+5 0 1 2 3 4"
 
 private theorem deny7 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 7 → 0 ∈ p 6 → False := by
@@ -126,12 +123,7 @@ private theorem deny7 {live link} (h : Realized (short 8 true true) live link) (
     unit t0,
     unit t1,
     need ap 0 (by decide) mqp 6] "
-4 5 6 7 8
-1 10
-2 10
-11 12
-0 13 14
-3 16 15 10 9"
+3 0 1 2 11 4 5 6 7 8 10 9"
 
 private theorem deny9 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 1 → 2 ∉ p 0 → False := by
@@ -149,8 +141,7 @@ private theorem deny9 {live link} (h : Realized (short 8 true true) live link) (
     gq.missing 8 (by decide) 1 (by decide),
     t1,
     need ap 1 (by decide) mqp 0] "
-0 1 2 3 4
-6 7 5"
+6 0 1 2 3 4 5"
 
 private theorem deny11 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 4 → 3 ∉ p 3 → False := by
@@ -167,8 +158,7 @@ private theorem deny11 {live link} (h : Realized (short 8 true true) live link) 
     gq.missing 7 (by decide) 1 (by decide),
     t1,
     need ap 1 (by decide) mqp 3] "
-0 1 2 3
-5 6 4"
+5 0 1 2 3 4"
 
 private theorem deny13 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 3 → 3 ∈ p 3 → 0 ∉ p 1 → False := by
@@ -184,7 +174,6 @@ private theorem deny13 {live link} (h : Realized (short 8 true true) live link) 
     present ap 8,
     coverHi ap 0 (by decide),
     coverLo ap 0 (by decide),
-    sameSign ap 2 3 0 (by decide) (by decide),
     sameSign ap 2 3 1 (by decide) (by decide),
     blocked ap 2 3 0 3 (by decide) (by decide) (by decide),
     blocked ap 2 3 3 3 (by decide) (by decide) (by decide),
@@ -205,24 +194,9 @@ private theorem deny13 {live link} (h : Realized (short 8 true true) live link) 
     t2,
     need ap 0 (by decide) mqp 4,
     need ap 0 (by decide) mqp 8] "
-6 21
-9 21
-14 21
-1 27
-7 22 21
-8 22 21
-10 22 21
-11 22 21
-16 22 21
-17 18 19 20
-0 5 26 31
-4 23 36 12 13
-30 3 37 0 15 22 2 33 29 28 21 26
-32 38
-34 38
-24 39
-25 40
-35 41 42"
+5 20
+4 11 12 3 6 7 22 0 14 2 10 21 1 8 13 20 25
+16 17 18 19 23 9 24 15 21 20 26"
 
 private theorem deny14 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 0 → 1 ∈ p 1 → False := by
@@ -244,12 +218,7 @@ private theorem deny14 {live link} (h : Realized (short 8 true true) live link) 
     unit t0,
     unit t1,
     need ap 1 (by decide) mqp 1] "
-4 5 6 7
-1 9
-2 9
-10 11
-0 13 12
-3 14 15 8 9"
+3 10 4 5 6 7 0 2 1 8 9"
 
 private theorem deny15 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 8 → 0 ∈ p 3 → False := by
@@ -271,12 +240,7 @@ private theorem deny15 {live link} (h : Realized (short 8 true true) live link) 
     unit t0,
     unit t1,
     need ap 0 (by decide) mqp 3] "
-4 5 6 7
-1 9
-2 9
-10 11
-0 12 13
-3 15 14 9 8"
+3 0 1 2 10 4 5 6 7 9 8"
 
 private theorem deny16 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 8 → 0 ∉ p 6 → 2 ∉ p 6 → False := by
@@ -302,11 +266,7 @@ private theorem deny16 {live link} (h : Realized (short 8 true true) live link) 
     t2,
     need ap 0 (by decide) mqp 6,
     either ap 0 (by decide) mqp 6] "
-14 12 11
-13 12
-1 5 8 15 10
-0 4 7 16 9
-2 3 6 18 17"
+2 3 6 0 4 7 13 9 1 5 8 14 12 11 10"
 
 private theorem deny17 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 6 → 3 ∉ p 7 → False := by
@@ -323,8 +283,7 @@ private theorem deny17 {live link} (h : Realized (short 8 true true) live link) 
     wrong gq 5 1 0 (by decide) (by decide),
     t1,
     need ap 0 (by decide) mqp 7] "
-0 1 2 3
-5 6 4"
+5 0 1 2 3 4"
 
 private theorem deny18 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 5 → 3 ∉ p 1 → False := by
@@ -344,10 +303,7 @@ private theorem deny18 {live link} (h : Realized (short 8 true true) live link) 
     gq.missing 7 (by decide) 1 (by decide),
     t1,
     need ap 1 (by decide) mqp 1] "
-0 4 3
-8 7
-2 9
-1 10 11 5 6"
+1 8 7 2 0 4 3 5 6"
 
 private theorem deny19 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 5 → 0 ∉ p 1 → 3 ∉ p 1 → False := by
@@ -368,10 +324,7 @@ private theorem deny19 {live link} (h : Realized (short 8 true true) live link) 
     t1,
     t2,
     either ap 0 (by decide) mqp 1] "
-0 4 3
-9 8 7
-2 10
-1 11 12 5 6"
+1 9 8 7 2 0 4 3 5 6"
 
 private theorem deny22 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 2 → 1 ∈ p 8 → False := by
@@ -452,49 +405,23 @@ private theorem deny22 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mrq 1,
     need aq 1 (by decide) mrq 3,
     either aq 1 (by decide) mrq 3] "
-3 27
 60 22
 18 25 24
-4 27
-20 65
-5 27
 61 24
 62 24 25
 14 28
 52 28
-58 65
-19 21 23 67 26
-29 65 71
-6 75 27 28
-59 74
-15 75 27 28
-53 76
-57 78
-1 63 68
-2 66 71
-9 28
-17 28
-39 77
-41 77
-44 73 72
-45 73 72
-46 73 72
-32 87 88 89
-34 64 69 38 48
-82 11 12 55 16 81
-36 49 47 90 31 35 79 91 80
-82 50 40 77 13 84 10 56 33 93 37 70 54 83 0 7 8 92
-34 64 69 94
-42 95
-93 96
-30 94
-86 95
-33 97 70 85 95 99
-50 100
-98 100
-82 101
-43 77 102 95
-51 103 104"
+58 64
+29 64 67
+59 19 21 23 20 64 26
+2 4 27 67
+34 63 65 38 48
+72 11 12 55 16 1 3 5 27
+36 49 47 32 44 45 46 69 68 31 35 53 6 73 57 15 70 27 28
+72 50 40 71 13 17 10 56 33 75 37 66 54 9 28 0 7 8 74
+34 63 65 76
+33 75 42 66 39 41 71 77
+51 72 50 43 71 30 76 78 77"
 
 private theorem deny24 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∉ p 6 → 1 ∉ p 1 → 0 ∉ p 3 → False := by
@@ -635,83 +562,52 @@ private theorem deny24 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mvq 1,
     need aq 1 (by decide) mvq 3,
     either aq 1 (by decide) mvq 3] "
-58 45
 71 45
 109 45
 41 49 48
-72 45 46
-43 115
-59 48
 73 48
-110 48
 111 48 49
-107 115
-42 44 47 117 50
-108 123
+107 114
+42 44 47 43 114 50
+108 118
 0 53
-6 52
 8 54
 9 53
-12 51
-13 51
-18 51
-20 51
-55 112 118
-60 113 119
-61 116
-66 113
-78 121
-79 114 120
-86 122
-90 124
-92 124
-95 124
-96 124
-36 39
-132 37 126
-20 51 39 5 35 144 145
-97 124 78 121 75
-138 142 143 147 105 9 53 104
-137 91 93 124
-137 90 92 124 138 149 148 146 102 82 74
-138 141 78 121 149
-133 56 27 57 33 38
-28 2 38 9 53 152 8 54
-133 56 25 1 22 24 57 32 3 52 29
-127 31 34 40
-135 64 65
-135 62 63 134 156 136 67 119 68 127 38 70 123 69 155 7 131 146 21 35
-30 3 52 26 4 152 128 154 153 157 100 81 99 114 106
-138 140 151 149
-157 125 11 146 148 159 158 101 150
-157 125 11 146 19
-30 3 52 26 4 152 128 154
-7 15 16 23 26 17 106 159 104 51
+55 58 45 59 48
+60 112 115
+61 72 45 46
+78 116
+79 113 110 48
+20 51 37 6 52
+20 51 5 35 36 39 128
+97 119 78 116 75
+127 95 96 119 130 105 9 53 104
+126 91 93 119
+126 90 92 119 127 132 131 129 102 82 74
+123 56 27 57 33 38
+28 2 38 9 53 134 8 54
+123 56 25 1 22 24 57 32 3 52 29
+121 31 34 40
+125 64 65
+125 62 63 124 138 66 112 67 115 68 121 38 70 118 69 137 7 18 51 129 21 35
+30 3 52 26 4 134 122 136 135 139 100 81 99 113 106
+92 78 90 127 119 116 132
+139 120 11 129 131 141 140 101 133
+139 120 11 129 19
+30 3 52 26 4 134 122 136
+7 15 16 23 26 17 106 141 104 51
 77 88 89
-76 80 82 139 98 87 122 103 7 15 16 17 106 51 77 94 138 164 83 84 85 100 114
-148 159 165 29 160 128 163 153 162 161
-10 166
-0 167 53
-130 166 168
-14 168 51 166
-129 166 168
-7 171 169 170
-153 167 162
-21 173
-67 173 119
-172 174
-66 175 113
-155 167 176
-38 178
-69 178
-8 167 54 179
-70 123 180
-68 181
-156 177 183 182
-134 184
-62 183 182 185
-63 183 182 185
-135 177 186 187"
+76 80 82 86 98 87 117 103 7 15 16 17 106 51 77 94 127 146 83 84 85 100 113
+131 141 147 29 142 122 145 135 144 143
+10 148
+0 149 53
+135 149 144
+66 67 151 115 112
+137 149 7 12 13 14 150 51 148 21 151
+70 118 69 153
+68 8 149 54 38 153
+124 138 152 155 154
+125 152 62 63 155 154 156"
 
 private theorem deny25 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∈ p 1 → 1 ∈ p 7 → False := by
@@ -756,31 +652,15 @@ private theorem deny25 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mvq 3,
     either aq 1 (by decide) mvq 3] "
 26 3
-1 5
-27 5
 28 5 6
 24 9
 23 8 29
-0 2 4 30 7
-25 35
-12 29 31
-16 36 33
-17 36 33
-18 36 33
-19 36 33
-22 29 32
-37 40 41
-11 32 43
-13 21 34 10 14 44 38 42 15
-37 45
-20 46
-39 46
-22 47 29 32
-11 32 48 43
-14 50
-21 50
-10 51 49
-13 52 34 50 53"
+25 0 2 4 1 5 7
+12 29 27 5
+34 18 19 33 31
+13 21 10 14 11 16 22 15 34 32 35 33 31 29 30
+11 30 17 33 31 36 35
+13 21 32 10 14 37 22 20 36 29 30"
 
 private theorem deny26 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∈ p 7 → 0 ∈ p 1 → False := by
@@ -825,29 +705,13 @@ private theorem deny26 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mrq 3,
     either aq 1 (by decide) mrq 3] "
 26 3
-1 5
-27 5
 28 5 6
 24 8
 23 9
-0 2 4 30 7
-25 35
-12 29 31
-16 36 33
-17 36 33
-18 36 33
-22 29 32
-13 21 34 10 14 11 32 38 40 41 15
-37 42
-20 43
-39 43
-19 36 33 43
-22 44 29 32
-11 32 45 46
-14 48
-21 48
-10 49 47
-13 50 34 48 51"
+25 0 2 4 1 5 7
+13 21 10 14 11 16 18 22 15 12 27 5 32 33 31 29 30
+11 30 17 19 33 31 34
+13 21 32 10 14 35 22 20 34 29 30"
 
 private theorem deny27 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∈ p 5 → False := by
@@ -907,46 +771,17 @@ private theorem deny27 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) msq 3] "
 38 20
 39 20 21
-18 23
-40 23
 7 26
-8 26
 9 26
 15 26
 35 26
-17 19 22 43 24
-0 45 47
-3 48 25
-4 48 25
-16 25 47
-27 41 44
-29 49
-30 49
-31 49
-32 49
-16 25 47 2 5
-51 12 60 53
-54 61
-6 62
-11 62
-13 62
-34 62
-0 60 45 47 64
-33 66 41
-52 67
-1 69 63 46 65
-14 70
-10 71 26 70
-36 72
-37 50 73
-57 74
-58 74
-59 74
-28 42 68 76 77
-55 78
-56 79 74
-75 79
-28 42 68 80 81"
+16 25 44 2 5
+0 12 4 16 43 44 47 45 25
+33 34 48 41
+1 3 45 25 0 47 43 44 11 6 8 26 13 48
+37 17 19 22 18 23 24 36 10 14 26 50
+28 31 32 27 41 40 23 42 49 46 51
+28 42 49 29 30 46 51 52"
 
 private theorem deny28 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∈ p 8 → 0 ∉ p 1 → False := by
@@ -1015,44 +850,19 @@ private theorem deny28 {live link} (h : Realized (short 8 true true) live link) 
     either aq 1 (by decide) mrq 3] "
 47 17
 13 20 19
-15 51
 48 19
 49 19 20
-12 22
-6 23
 8 23
-43 23
-45 51
-14 16 18 52 21
-1 24 56 55
-4 22 57 23
-2 10 22 23
-3 22 57 23
-46 60
-9 61
-42 61
-5 66 11 61
-0 63 64 68 62
-7 57 23 69
-44 70 62
-27 71
-28 54
-29 50 53
-34 65 67
-35 65 67
-36 65 67
-37 65 67
-38 59 58
-31 40 26 32 28 76 78 41 39 50 54
-31 40 26 32 73 75 77 41 33 74 80 50 54
-25 50 81
-30 82
-32 82
-29 50 53 33 39
-41 85 50 54
-72 83 84 85
-26 84 86
-79 88 87"
+1 24 6 23 12 22
+4 22 54 23
+46 14 16 18 15 51 21
+42 55
+5 9 11 55
+31 40 26 32 28 35 37 57 58 41 39 50 53
+28 34 36 29 60 25 57 58 52 50 53
+32 61
+29 50 52 33 39
+2 10 0 7 44 27 38 45 51 43 26 41 50 53 3 22 54 23 59 56 30 61 62 63"
 
 private theorem deny29 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 1 ∈ p 5 → False := by
@@ -1114,47 +924,21 @@ private theorem deny29 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mvq 3,
     either aq 1 (by decide) mvq 3] "
 41 15
-13 17
 42 17
 43 17 18
 5 21
 6 21
 7 21
 38 21
-12 14 16 45 19
-40 52
-1 48 49
+40 12 14 16 13 17 19
 2 20
-10 20 50
-23 47
-24 44 46
-28 51 53
-29 51 53
-30 51 53
-31 51 53
-34 44 47
-24 44 46 61 62
-55 0 3 4 50 11 20 36 44 54 37 9 56 35 25 33 22 26 63 27 39 57 59 64
-58 65
-32 66
-60 66
-34 67 44 47
-23 47 68 64
-37 69
-26 70
-33 70
-39 70
-22 72 69
-25 73 70 75
-35 76
-56 77
-8 78
-3 78
-4 78
-9 78
-0 80 81 50 79
-1 71 48 49 82
-55 83 84 74"
+10 20 49
+24 44 45 30 31 50 51
+52 0 3 4 11 36 1 37 9 53 35 25 33 22 26 34 27 39 23 28 24 45 49 20 47 48 44 46 50 51 54
+34 32 55 44 46
+23 46 29 50 51 55 54
+53 35 25 33 22 26 57 56
+52 0 3 4 49 8 1 37 56 47 48 9 58 39 57"
 
 private theorem deny31 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 5 → 2 ∉ p 2 → False := by
@@ -1261,45 +1045,18 @@ private theorem deny31 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) mwq 4,
     need aq 0 (by decide) mwq 6] "
 1 9 8
-30 8
-41 8
-55 8
-66 8
-31 12
 42 12
-56 12
 67 12
 32 12 13
 57 12 13
-26 17
-52 17
-63 17
-5 68
-3 82 11 15
-39 83
-64 83
-4 7 83
-19 79 69 73
-24 77
-27 17
-34 84
-38 17
-43 80 78
-59 85
-33 35 70 74 90
-20 28 18 89 21 77 22 87 23 88 29 86 2 6 40 36 74 94 91 37 16 68 10 14 25 0 17
-51 95
-62 95
-45 96
-50 96 78
-98 92 47 48 44 46 71 75 49 99 54 86 53
-2 100 10 14
-6 16 101 68
-65 102
-61 97 76 103
-60 104
-93 104 97
-58 105 81 72 76 106"
+3 5 68 11 15
+4 7 73
+33 35 41 8 69 34 39 73
+20 28 18 27 21 22 19 26 30 8 31 12 23 24 71 29 74 2 6 40 36 69 75 38 37 16 68 10 14 25 0 17
+51 76
+62 76
+45 43 47 48 44 46 49 50 54 74 53 2 6 65 61 78 70 16 52 17 55 8 56 12 77 72 10 14 68
+58 60 63 17 66 8 70 59 64 73 79 78"
 
 private theorem deny32 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 2 → 1 ∉ p 5 → 2 ∉ p 0 → False := by
@@ -1338,21 +1095,9 @@ private theorem deny32 {live link} (h : Realized (short 8 true true) live link) 
     either aq 0 (by decide) mrq 1,
     need aq 0 (by decide) mrq 3] "
 2 11
-19 8
-20 8 9
-3 11
 21 10
-4 11
-1 22 25 12
-5 28
-6 29 22 27
-7 30
-18 31 12
-0 17 12 31
-13 23 26 32
-16 33
-14 34
-15 35 36 24 26"
+7 6 5 1 3 12 22 4 11
+16 15 17 0 14 13 19 18 24 12 20 8 9 23"
 
 private theorem deny33 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 4 → 3 ∉ p 1 → 1 ∈ p 2 → False := by
@@ -1386,17 +1131,7 @@ private theorem deny33 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) msq 3,
     need aq 0 (by decide) msq 5] "
 15 3
-16 4
-1 5 4
-12 6
-0 7
-2 19
-13 6 21
-14 22
-8 23 17 18
-11 7 24
-9 25
-10 26 27 20 17"
+10 11 14 2 1 5 9 8 13 0 7 16 4 12 6 17"
 
 private theorem deny34 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 4 → 0 ∈ p 3 → 1 ∈ p 1 → 1 ∈ p 4 → False := by
@@ -1445,31 +1180,13 @@ private theorem deny34 {live link} (h : Realized (short 8 true true) live link) 
     need aq 1 (by decide) mvq 3,
     need aq 1 (by decide) mvq 5,
     either aq 1 (by decide) mvq 5] "
-29 3
-30 4
 1 5 4
-31 4 5
-0 6 7 9
-24 8
 25 9
-2 34
-27 34
-26 36
-28 39
-23 40
-14 37 43
-15 38 40
-16 38 40
-18 20
-21 43 41
-22 43
-10 42 45 47 19 46
-12 44 32 33 49
-11 51 41 35
-17 52
-50 52
-48 53
-13 54 55"
+27 32
+26 0 6 7 9
+23 34
+12 14 22 11 24 8 29 3 30 36 35 31 4 5
+18 20 10 13 28 2 32 15 19 16 33 34 21 36 35 17 37"
 
 private theorem deny35 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 4 → 3 ∉ p 1 → 0 ∉ p 1 → False := by
@@ -1532,44 +1249,19 @@ private theorem deny35 {live link} (h : Realized (short 8 true true) live link) 
     either aq 1 (by decide) mrq 2,
     need aq 1 (by decide) mrq 3,
     need aq 1 (by decide) mrq 5] "
-12 15 18 19
-44 16
-45 17
 11 18 17
-7 21
 8 21
 39 21
-10 20 21
-9 22 21
-13 46
-14 49
-41 49
-27 52 47 48
-0 51 54
-42 56
-43 56 55
-37 57
-30 58
-33 58
-40 58
-35 62 64 52
-36 62 58
-29 66
-31 66
-34 66
-23 67 52
-25 61 68 64 69
-24 69 70
-28 71 62 72
-26 74 60 63 70
-32 73 66 75
-38 76
-2 22 77 51
-6 78
-4 20 59 78
-3 20 59 78
-5 79 65 78
-1 50 53 81 82 80"
+14 46
+27 48 44 16 45 17
+0 47 9 22 21
+37 41 46
+33 50
+35 52 53 48
+31 54
+34 54
+2 22 38 32 24 26 28 23 36 48 52 25 43 13 12 15 18 19 29 54 53 55 42 49 30 50 56 47
+1 7 10 21 3 5 6 40 50 4 20 51 57"
 
 private theorem deny39 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 3 → 2 ∉ p 6 → 1 ∉ p 6 → 2 ∉ p 4 → False := by
@@ -1608,22 +1300,12 @@ private theorem deny39 {live link} (h : Realized (short 8 true true) live link) 
     either aq 0 (by decide) msq 2,
     need aq 0 (by decide) msq 4,
     need aq 0 (by decide) msq 8] "
-19 1
-0 2 1
-20 1 2
 21 3
-22 4
-16 5
-17 5 6
 15 7
-9 23 26 29 27
-18 24
-8 26 30
-11 31
-14 33 34
-13 35 32 31
-12 35 32 31
-10 37 25 30 28 36"
+9 19 1 23 17 5 6 22 4
+18 0 2 1
+14 8 23 24 11 25
+10 12 20 1 2 24 16 5 13 27 26 25"
 
 private theorem deny40 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 3 → 1 ∈ p 3 → False := by
@@ -1691,10 +1373,7 @@ private theorem deny40 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) mwq 4,
     need aq 0 (by decide) mwq 5,
     need aq 0 (by decide) mwq 8] "
-20 21
 46 21
-19 22 21
-47 21 22
 48 23
 50 24
 8 26
@@ -1702,40 +1381,17 @@ private theorem deny40 {live link} (h : Realized (short 8 true true) live link) 
 12 26
 42 26
 15 26 25
-49 51
-45 53
-5 61
-6 61
-41 63
-0 65 57
-9 67 25 26
-2 68 59
-13 25 69 26
-3 64 65 70 68
-4 57 58 59
-7 67 61
-11 16 71
-27 56
-31 66
-32 63 60
-34 63 60
-37 60
-40 63
-7 43 30 39 62 35 4 57 58 11 44 28 78 52 55 56 1 18 17 67 61 71 59
-75 81
-73 14
-72 83
-74 84
-44 85
-28 52 55 86 56
-38 87
-77 87
-33 63 60 87
-76 88 90
-80 88 86
-36 91
-79 92 82
-29 89 54 94 93 81"
+45 19 22 21
+6 58
+0 60 54
+9 61 25 26
+3 5 58 60 13 25 2 56 26 62
+7 43 30 39 49 20 21 35 4 54 55 11 44 28 34 59 57 51 52 53 1 18 17 61 58 63 56
+7 14 4 54 55 56 61 58
+44 11 16 63 65
+28 51 52 66 53
+38 67
+29 32 47 21 22 37 40 66 27 53 36 31 41 68 33 59 57 67 64"
 
 private theorem deny41 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 3 → 0 ∈ p 3 → False := by
@@ -1829,64 +1485,26 @@ private theorem deny41 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) msq 5,
     need aq 0 (by decide) msq 8] "
 24 26
-45 26
-64 26
 19 27 26
-65 26 27
-46 29
-66 29
-49 31
 68 31
-18 32
 6 33
 7 33
-9 33
 12 33
 15 33
 42 33
 60 33
-47 69
-67 69
-62 72
-0 79 80
-2 82 83
-41 84
-16 89
-17 89
-8 89 32 33
-13 32 90 33
-1 92 93
-4 94 80 95 83
-11 97
-5 78 93 98
-14 99
-3 100 79 81 82
-10 96 101 97
-43 102
-61 102
-34 70 74 103 76
-36 105
-35 106 91 86
-38 107
-48 107
-39 108 106
-50 77
-53 87
-110 37 84 105
-40 113
-44 114
-20 115 69
-23 30 109 116
-21 28 115 117
-22 25 118 72
-63 119
-112 120
-57 51 71 75 77 59 88 55 121
-58 122
-54 88 85 122
-111 123
-52 124 73 104 123
-56 85 125 122 126"
+62 70
+0 72 73
+17 79
+4 8 79 73 13 32 2 74 33 75
+10 1 16 79 3 14 5 18 32 80 11 72 9 33 74 81
+34 45 26 46 29 43 82 49 31
+36 83
+35 84 41 76 47 69
+39 37 40 44 38 85 84 76 83
+57 51 64 26 66 29 71 59 78 55 53 67 63 22 25 21 28 23 30 48 85 20 86 69 70
+58 87
+56 50 71 52 54 78 77 87 65 26 27 61 82 88"
 
 private theorem deny46 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 1 → 2 ∉ p 6 → 1 ∈ p 4 → False := by
@@ -1932,21 +1550,10 @@ private theorem deny46 {live link} (h : Realized (short 8 true true) live link) 
     need ap 0 (by decide) mvp 6,
     need av 0 (by decide) mqv 2,
     either aq 1 (by decide) mvq 2] "
-13 15 14
-28 14 15
-8 17
-26 17
-4 18
-5 18
-6 18
-27 29
+27 13 15 14
 3 10 16
-20 36
-19 21 30 25 11 18 38 22 36 32 24 12 1 37 35 31 23
-2 39 33 34
-7 40
-9 40
-0 42 41 17"
+19 21 25 11 20 22 24 12 1 30 23 2 28 14 15 29 26 6 8 17 4 5 18
+0 9 7 31 17"
 
 private theorem deny47 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 6 → 0 ∈ p 3 → 3 ∉ p 1 → False := by
@@ -1971,12 +1578,7 @@ private theorem deny47 {live link} (h : Realized (short 8 true true) live link) 
     need ap 1 (by decide) mrp 3,
     need aq 1 (by decide) mrq 5,
     need aq 1 (by decide) mrq 7] "
-8 1
-9 2
-0 3
-6 4
-7 12
-5 13 14 10 11"
+5 6 4 7 0 3 8 1 9 2"
 
 private theorem deny51 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 5 → 0 ∈ p 2 → False := by
@@ -2008,19 +1610,10 @@ private theorem deny51 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) mrq 3,
     need aq 0 (by decide) mrq 4,
     need aq 0 (by decide) mrq 6] "
-0 4 3
-16 3
-1 5 6 3
 17 5
 13 7
-2 5 18
-15 20
-11 22 21 24
-14 23
-9 25
-10 25
-12 22 26
-8 28 27 19 21 29"
+11 19 18 15 1 5 6 3
+8 10 9 20 16 18 12 19 14 2 5 0 4 3"
 
 private theorem deny52 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 5 → 0 ∈ p 5 → False := by
@@ -2053,20 +1646,10 @@ private theorem deny52 {live link} (h : Realized (short 8 true true) live link) 
     need aq 0 (by decide) mrq 3,
     need aq 0 (by decide) mrq 4,
     need aq 0 (by decide) mrq 6] "
-0 4 3
-17 3
-1 5 6 3
 18 5
-14 7
-2 5 19
-16 21
-13 23
-15 24
-11 26 22 25
-12 26 27
-9 28
-10 28
-8 31 30 20 22 29"
+13 14 7
+11 20 19 16 1 5 6 3
+8 10 9 21 17 19 12 20 15 2 5 0 4 3"
 
 private theorem deny53 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 5 → 0 ∉ p 2 → False := by
@@ -2099,16 +1682,7 @@ private theorem deny53 {live link} (h : Realized (short 8 true true) live link) 
     either aq 1 (by decide) mrq 3,
     either aq 1 (by decide) mrq 6] "
 2 7 6
-4 8 9 6
-3 17
-16 8 9
-1 10
-0 11 21
-5 8 17
-15 18 19
-13 22
-14 23
-12 25 20 26 24"
+12 13 0 11 1 10 16 14 5 15 4 8 9 6 3 17"
 
 private theorem deny54 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 2 → 0 ∉ p 1 → 1 ∉ p 3 → 0 ∉ p 6 → False := by
@@ -2227,55 +1801,23 @@ private theorem deny54 {live link} (h : Realized (short 8 true true) live link) 
 48 19
 76 19
 14 23 22
-53 19 20
-81 19 20
-16 86
-49 22
-54 22
 77 22
-82 22
 50 22 23
 78 22 23
-11 25
-13 25
 12 25 26
 17 86 19
-15 18 21 89 24
-55 99
-83 99
-47 100
-75 100
-51 101 87 91
-79 102 88 93
-52 105
-80 106
-0 26
-4 27 97
-5 25
-10 25 28
-31 94
-32 84 90
-35 103
-36 103
-58 95
-59 85 92
-62 104
-63 104
-64 104
-57 67 61 104 66 95 59 85 92 68
-69 122
-33 37 42 113 44 116 29 43
-115 30 41 114 124
-34 30 39 103 38 84 94 114 40
-70 60 65 117 121 56 71 57 119 123 122
-60 65 70 117 72 120 56 71 118 127 73 2 111 109 108 7 9 74 110 8 1 107 6 28 98 122
-3 26 128 96
-112 128
-46 129
-8 130
-125 126 131
-1 132 107 28 98
-45 134 133"
+15 18 21 16 86 24
+47 92
+75 92
+52 51 55 91 53 19 20 54 22
+32 84 49 22
+58 89
+57 67 61 94 66 89 59 85 87 68
+33 37 42 31 88 44 36 93 29 43
+34 30 39 93 38 84 88 96 40
+70 60 65 97 64 56 71 57 62 94 69 98
+60 65 70 97 72 63 94 56 71 59 85 87 101 73 2 5 0 26 80 79 83 91 81 19 20 82 22 7 9 74 4 27 13 25 8 1 95 6 28 90 98
+35 30 96 99 45 1 8 10 95 28 90 93 41 100 46 3 26 102 11 25"
 
 private theorem deny61 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 4 → 1 ∈ p 1 → False := by
@@ -2344,45 +1886,18 @@ private theorem deny61 {live link} (h : Realized (short 8 true true) live link) 
     need av 0 (by decide) mqv 2,
     need aq 1 (by decide) mvq 3] "
 34 23
-44 23
-35 24
-21 25 24
-5 27
 6 27
 7 27
-14 27
-40 27
-22 48
-19 51
-0 51 50
-33 54
-43 54
-16 56
-1 55 59
-2 52 51
-3 49 50
-4 55
-8 56 27
-9 56 27
-38 58
-10 13 26 61 65 20 56 64
-31 30 57 45 29
-28 45 47 68
-32 69
-64 70
-67 70
-12 72
-63 71 73
-15 74
-18 74
-17 26 74 27
-41 76
-62 77 75
-11 60 72 79
-42 80
-39 58 46 81
-66 78 81
-36 37 53 82 83"
+22 21 25 24
+19 47
+0 47 46
+43 48
+8 50 27
+31 30 29 28 32 35 24 33 48 45
+10 13 26 2 14 47 9 27 20 50 52 53
+4 49 52 53 12 54
+42 11 1 49 16 50 54 3 5 46 17 26 27 15 55
+36 37 40 27 39 44 23 38 51 41 18 55 56"
 
 private theorem deny65 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     2 ∈ p 0 → 0 ∈ p 2 → False := by
@@ -2426,27 +1941,13 @@ private theorem deny65 {live link} (h : Realized (short 8 true true) live link) 
     need ar 0 (by decide) mpr 2,
     need ap 1 (by decide) mrp 3,
     need aq 1 (by decide) mrq 1] "
-27 17
-6 19
 7 19
-8 19
-12 19
 16 19
 25 19
-0 29 30
-23 34
-5 18 35 19
-4 18 35 19
-20 28 36
-24 34
-1 9 2 38 37 10 32 33 14 13 11 30 31
-3 30 33 41
-15 42
-26 43
-39 44
-21 45
-22 34 45
-40 47 44 46"
+0 6 19 28
+1 9 2 10 14 13 11 3 15 26 4 5 18 31 12 29 28 8 19
+20 27 17 23 30 32
+24 22 30 32 21 33"
 
 private theorem deny75 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     3 ∈ p 7 → 1 ∈ p 2 → False := by
@@ -2491,27 +1992,10 @@ private theorem deny75 {live link} (h : Realized (short 8 true true) live link) 
     need ap 0 (by decide) mwp 1,
     need aw 1 (by decide) mqw 3,
     need aq 0 (by decide) mwq 6] "
-15 16
-27 18
-3 21
-4 21
-5 21
-24 21
-14 28 17 19
-26 34
-22 35
-23 33 36 29
-25 37
-1 30 31
-6 20
-10 21
-2 9 38 21
-13 41 11 12
-0 42 32 43
-8 44
-40 45 44
-7 45 20 44
-39 46 47"
+13 10 21 11 12
+2 9 0 25 23 24 22 26 14 15 16 17 19 27 18 5 21 28
+8 29
+1 3 4 21 6 7 30 20 29"
 
 private theorem deny77 {live link} (h : Realized (short 8 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 3 → 1 ∉ p 1 → False := by
@@ -2556,23 +2040,10 @@ private theorem deny77 {live link} (h : Realized (short 8 true true) live link) 
 8 11
 9 12
 4 12 11
-22 24
-6 25 24
-15 24 25
-10 26
 16 26
-7 28
-23 30
-5 32 13
-21 34
-19 35
-17 36 27 33
-18 37
-20 38
-0 14 39 29
-1 40
-2 31 40
-3 31 42 39 41"
+20 18 17 19 21 5 7 6 25 13 22 24 23 10 26
+0 14 28 15 24 25
+3 2 27 28 1 29"
 
 theorem fail8X : ¬ (short 8 true true).possible := by
   rintro ⟨live,link,h⟩
@@ -2585,7 +2056,6 @@ theorem fail8X : ¬ (short 8 true true).possible := by
     gp.missing 5 (by decide) 0 (by decide),
     gp.missing 7 (by decide) 0 (by decide),
     deny77 h p lp] "
-0 1 3 4
-5 6 2"
+5 0 1 3 4 2"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable

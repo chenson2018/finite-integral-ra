@@ -43,8 +43,6 @@ theorem fail6 : ¬ (short 6 false true).possible := by
     gp.missing 2 (by decide) 0 (by decide),
     adjacent gp 3 (by decide) (by decide),
     wrong gp 3 0 1 (by decide) (by decide)] "
-0 6 5
-1 3 4
-2 7 8"
+2 0 6 5 1 3 4"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable

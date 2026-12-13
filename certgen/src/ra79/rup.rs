@@ -1,5 +1,6 @@
 //! Reverse unit propagation. Trace each contradiction in dependency order,
 //! then discard clauses unreachable from the final empty clause.
+mod minimize;
 use anyhow::{ensure, Context, Result};
 
 const UNKNOWN: usize = usize::MAX;
@@ -155,11 +156,22 @@ fn trace(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<Trace> {
     Ok(Trace { ids, deps })
 }
 
-pub fn select(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, Vec<usize>)> {
-    let mut ids = trace(roots, hints)?.ids;
+pub(super) struct Selection {
+    pub roots: Vec<usize>,
+    pub hints: Vec<usize>,
+    pub references: usize,
+}
+
+pub(super) fn select(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<Selection> {
+    let Trace { mut ids, deps } = trace(roots, hints)?;
+    let references = ids.iter().map(|&i| deps[i].len()).sum();
     ids.pop();
     let used = ids.split_off(ids.partition_point(|&j| j < roots.len()));
-    Ok((ids, used.into_iter().map(|i| i - roots.len()).collect()))
+    Ok(Selection {
+        roots: ids,
+        hints: used.into_iter().map(|i| i - roots.len()).collect(),
+        references,
+    })
 }
 
 /// Turn a propagation proof into chains of clause references. Reading one
@@ -193,12 +205,7 @@ pub fn trim(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, Vec<V
                 row.clone_from(&clauses[j]);
                 chain.clear();
             } else {
-                row.retain(|&x| x != -pivot);
-                for &x in &clauses[j] {
-                    if x != pivot && !row.contains(&x) {
-                        row.push(x);
-                    }
-                }
+                minimize::resolve(&mut row, &clauses[j], pivot);
             }
             chain.push(j);
         }
@@ -210,22 +217,14 @@ pub fn trim(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, Vec<V
         clauses[i] = row;
     }
 
-    // Strengthening can disconnect entire subproofs. Number only what is
-    // reachable, with the initial clauses first.
-    let mut live = vec![false; chains.len()];
-    live[chains.len() - 1] = true;
-    for i in (base..chains.len()).rev() {
-        if live[i] {
-            for &j in &chains[i] {
-                live[j] = true;
-            }
-        }
-    }
+    // Both strengthening and inlining can disconnect entire subproofs.
+    let chains = minimize::run(clauses, chains, base);
+    let counts = minimize::uses(&chains, base);
     let mut used = Vec::new();
     let mut steps = Vec::new();
     let mut index = vec![0; chains.len()];
-    for i in ids {
-        if live[i] {
+    for i in 0..chains.len() {
+        if counts[i] != 0 {
             index[i] = used.len() + steps.len();
             if i < base {
                 used.push(i);
@@ -253,7 +252,9 @@ mod tests {
             vec![4, 5],
         ];
         assert!(trim(&roots, &[]).is_err());
-        let (ids, steps) = select(&roots, &[vec![1]]).unwrap();
+        let selection = select(&roots, &[vec![1]]).unwrap();
+        assert_eq!(selection.references, 5);
+        let (ids, steps) = (selection.roots, selection.hints);
         assert_eq!(ids, [0, 1, 2, 3]);
         assert_eq!(steps, [0]);
         let (used, proof) = trim(&roots, &[vec![1]]).unwrap();
@@ -268,7 +269,7 @@ mod tests {
         // The unit [-4] is no longer needed to use this result.
         let roots = [vec![1, 2], vec![1, -2], vec![-1, 3], vec![-1, -3], vec![-4]];
         let hints = [vec![1, 4]];
-        assert_eq!(select(&roots, &hints).unwrap().0.len(), 5);
+        assert_eq!(select(&roots, &hints).unwrap().roots.len(), 5);
         let (used, proof) = trim(&roots, &hints).unwrap();
         assert_eq!(used, [0, 1, 2, 3]);
         assert_eq!(proof, [vec![1, 0], vec![3, 2, 4]]);
@@ -288,9 +289,11 @@ mod tests {
             vec![-4, -5],
         ];
         let hints = [vec![1, 4]];
-        assert_eq!(select(&roots, &hints).unwrap().0.len(), 7);
+        assert_eq!(select(&roots, &hints).unwrap().roots.len(), 7);
         let (used, proof) = trim(&roots, &hints).unwrap();
         assert_eq!(used, [0, 1, 2, 3, 4]);
-        assert_eq!(proof, [vec![3, 2, 1, 0], vec![5, 4]]);
+        // The stronger unit is needed just once, so its derivation can
+        // now be folded into the final contradiction.
+        assert_eq!(proof, [vec![3, 2, 1, 0, 4]]);
     }
 }

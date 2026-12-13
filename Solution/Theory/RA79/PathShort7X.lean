@@ -67,12 +67,7 @@ private theorem deny3 {live link} (h : Realized (short 7 true true) live link) (
     unit t0,
     unit t1,
     need ap 1 (by decide) mqp 3] "
-4 5 6
-1 8
-2 8
-9 10
-0 12 11
-3 13 14 7 8"
+3 9 4 5 6 0 2 1 7 8"
 
 private theorem deny6 {live link} (h : Realized (short 7 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 7 → 0 ∈ p 3 → False := by
@@ -93,12 +88,7 @@ private theorem deny6 {live link} (h : Realized (short 7 true true) live link) (
     unit t0,
     unit t1,
     need ap 0 (by decide) mqp 3] "
-4 5 6
-1 8
-2 8
-9 10
-0 11 12
-3 14 13 8 7"
+3 0 1 2 9 4 5 6 8 7"
 
 private theorem deny10 {live link} (h : Realized (short 7 true true) live link) (p) (lp : p ∈ live) :
     1 ∈ p 5 → 3 ∈ p 5 → False := by
@@ -140,29 +130,16 @@ private theorem deny10 {live link} (h : Realized (short 7 true true) live link) 
     either ap 0 (by decide) mqp 1,
     either ap 0 (by decide) mqp 4,
     need ap 0 (by decide) mqp 6] "
-17 20 21 23 25
-9 26
 16 23 22
-11 26
-30 31
-19 33
-12 27 35 26
-13 27 35 26
-14 27 35 26
-18 36 24
-29 33 37
-10 41 27 26
-3 38
-3 5 7 38
-1 44 37 39 42
-4 45
-43 46
-28 40 46
-8 47
-15 47
-0 44 49
-2 49 32 34 50
-6 48 51 45 52"
+30 17 20 21 23 25
+12 27 32 26
+13 27 32 26
+3 5 7 34
+1 35 14 32 10 29 31 33 27 26
+4 36
+3 34 37
+8 38
+6 28 18 19 31 24 37 0 35 36 2 39 9 11 26 15 38"
 
 private theorem deny25 {live link} (h : Realized (short 7 true true) live link) (p) (lp : p ∈ live) :
     0 ∈ p 3 → 1 ∉ p 1 → False := by
@@ -214,28 +191,13 @@ private theorem deny25 {live link} (h : Realized (short 7 true true) live link) 
     need aq 1 (by decide) mrq 7] "
 1 11 10
 2 15 14
-30 14 15
-32 16
-6 33
 7 34
-28 34
-4 37 13
-3 12 38
-8 40
-5 9 41 33
-31 42
-18 42 38
-29 43
-0 17 45
-21 46 44
-26 47
-25 48
-23 49 39 48
-19 50 36
-24 49 52 48
-27 33 53
-20 53 35 51 50
-22 54 49 55 48"
+8 4 6 33 13
+21 29 5 9 3 12 35 33 31 36
+26 0 17 18 36 35
+25 37
+24 38 19 39 32 16 37
+22 27 33 20 40 30 14 15 23 38 28 34 39 37"
 
 theorem fail7X : ¬ (short 7 true true).possible := by
   rintro ⟨live,link,h⟩
@@ -247,7 +209,6 @@ theorem fail7X : ¬ (short 7 true true).possible := by
     gp.missing 1 (by decide) 1 (by decide),
     gp.missing 5 (by decide) 0 (by decide),
     deny25 h p lp] "
-0 1 3
-4 5 2"
+4 0 1 3 2"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable
