@@ -1,2 +1,11 @@
 /.lake
 /certgen/target
+
+# Python bytecode, tool caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/

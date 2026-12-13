@@ -100,6 +100,8 @@ pub enum Cert {
     Orders { rows: Vec<String> },
     /// A model that a Lean file gives for this one algebra, by its name.
     Model { name: String },
+    /// A named Lean proof excluding representations of a specific algebra.
+    Obstruction { name: String },
     /// A marked ultrametric space: the role of each atom, and whether a triangle with two marked
     /// edges may not have a marked third edge (`triangle`) or one of the role `4` (`wedge`).
     Ultrametric { roles: Vec<usize>, triangle: bool, wedge: bool },
@@ -247,6 +249,7 @@ impl Entry {
                 | Cert::Lemmas { .. }
                 | Cert::Chunks { .. }
                 | Cert::Subalgebra { .. }
+                | Cert::Obstruction { .. }
                 | Cert::Bounded { .. },
             ) => {
                 Status::NonRepresentable
@@ -338,7 +341,8 @@ struct RawEntry {
     circle: Option<RawCircle>,
     classes: Option<RawStrategy>,
     orders: Option<RawStrategy>,
-    model: Option<RawModel>,
+    model: Option<RawNamed>,
+    obstruction: Option<RawNamed>,
     ultrametric: Option<RawUltrametric>,
     patches: Option<RawPatches>,
     quads: Option<RawQuads>,
@@ -410,7 +414,7 @@ struct RawCircle {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RawModel {
+struct RawNamed {
     name: String,
 }
 
@@ -506,6 +510,7 @@ impl From<RawEntry> for Entry {
             raw.classes.map(|c| Cert::Classes { rows: c.rows }),
             raw.orders.map(|c| Cert::Orders { rows: c.rows }),
             raw.model.map(|c| Cert::Model { name: c.name }),
+            raw.obstruction.map(|c| Cert::Obstruction { name: c.name }),
             raw.ultrametric.map(|c| Cert::Ultrametric { roles: c.roles, triangle: c.triangle, wedge: c.wedge }),
             raw.patches.map(Cert::from),
             raw.quads.map(|c| Cert::Quads { description: c.description, quartets: c.quartets, rules: c.rules }),
@@ -707,6 +712,9 @@ impl Catalog {
                             ("orders", vec![], "rows", rows.iter().map(|r| quote(r)).collect())
                         }
                         Cert::Model { name } => ("model", vec![format!("\"name\": {}", quote(name))], "", vec![]),
+                        Cert::Obstruction { name } => {
+                            ("obstruction", vec![format!("\"name\": {}", quote(name))], "", vec![])
+                        }
                         Cert::Bounded { data } => ("bounded", vec![format!("\"data\": {}", quote(data))], "", vec![]),
                         Cert::Ultrametric { roles, triangle, wedge } => (
                             "ultrametric",
@@ -893,6 +901,11 @@ pub struct Algebra {
 }
 
 impl Algebra {
+    /// Exact converse and cycle table checked by `RA79.sound` in `Solution.Theory.RA79.Separator`.
+    pub fn is_ra79(&self) -> bool {
+        self.conv == [0, 2, 1, 4, 3] && mask_literal(self) == "0x16ffbd0fbbde47bdac93decf05041041"
+    }
+
     pub fn new(symm: &[String], nsymm: &[String], cycles: &[String]) -> Algebra {
         let mut names = vec!["1'".to_string()];
         names.extend(symm.iter().cloned());
@@ -1499,6 +1512,21 @@ end {namespace}.RA{index}
 
 fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
     let (module, theorem): (&str, String) = match cert {
+        Some(Cert::Obstruction { name: proof }) => {
+            assert_eq!(proof, "crossing-graph");
+            assert_eq!(own, module_name(0, 2, 79));
+            assert!(own_alg.is_ra79());
+            (
+                "Solution.Theory.RA79.Nonrepresentable",
+                format!(
+                    "
+/-- The algebra {name} has no representation on any base. -/
+theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index}) :=
+  RA79.not_representable
+"
+                ),
+            )
+        }
         Some(Cert::Bounded { data }) => return crate::bounded::theorem(own, name, index, data),
         Some(Cert::Chunks { sizes, lemmas, .. }) => {
             assert!(lemmas.last().is_some_and(|l| l.net.len() == 1), "the last lemma is not the single point");
@@ -2660,7 +2688,7 @@ fn catalog_proof_file(modules: &[String], undecided: &[String], tallies: &[Strin
         match undecided.split_last() {
             None => paragraph(
                 "Every algebra that is settled in the literature recorded in `certgen/catalog.json` \
-                 has a proof, and the others have none."
+                 has a proof. The literature and Lean results are recorded separately."
             ),
             Some((last, rest)) => paragraph(&format!(
                 "The other algebras that are settled in the literature recorded in \

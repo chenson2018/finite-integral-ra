@@ -9,6 +9,7 @@ target/release/certgen gen <s> <n> <repo-root> [bmax]     # write Solution/Count
 target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of certificate size and check time
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
+target/release/certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write] # reproduce the Lean proofs for 79₈₃
 target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
 target/release/certgen literature [catalog.json] [literature.json]  # record what the literature says
@@ -268,7 +269,9 @@ cycles, the two agree.
   with a SAT solver on the cosets (`src/cayley.rs`), then patches (`src/patches.rs`): a
   certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
-  For non-representability it tries a subalgebra with fewer atoms that has a certificate of
+  For non-representability it first checks for a named proof (`obstruction`). The proof for
+  $79_{83}$ is selected by its converse and cycle tables. The other methods are a subalgebra
+  with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
@@ -488,7 +491,7 @@ certificate in `catalog.json`. The table and the list are printed by `certgen st
 
 [`PROVING-RUN.md`](PROVING-RUN.md) records the session of 30 November and 1 December 2026 in
 which most of the algebras with five atoms were settled: the agents and what they proved, the
-build times, and what is known about the algebras in the list below, in particular $79_{83}$.
+build times, and the earlier attempts on $79_{83}$.
 Its addendum records the session of 11 December 2026, in which three algebras of its list were
 settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 
@@ -501,14 +504,13 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 2, 0⟩ | 7 | 7 | 0 |
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
-| ⟨1, 0, 2⟩ | 83 | 82 | 1 |
+| ⟨1, 0, 2⟩ | 83 | 83 | 0 |
 | ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4475** | **52** |
+| **All** | **4527** | **4476** | **51** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 0, 2⟩, 1 of 83: 79.
 * ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
   1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
@@ -525,10 +527,22 @@ with networks of at most six points exists.
 The recorded literature does not settle 635 of the algebras with five atoms. All of them
 except those in the list above are proved here to be representable or to be not representable.
 None of the algebras in the list has a refutation with networks of at most six points, and none
-of the certificates of representability is found for it. $79_{83}$, whose only forbidden
-triangles are the transitive triangle of `r` and the cyclic triangle of `s`, has no refutation
-with networks of seven points either. For comparison, the slide of Jipsen cited above counts
-15, 235 and 485 algebras of the types ⟨1, 0, 2⟩, ⟨1, 2, 1⟩ and ⟨1, 4, 0⟩ as unknown.
+of the certificates of representability is found for it. For comparison, the slide of Jipsen
+cited above counts 15, 235 and 485 algebras of the types ⟨1, 0, 2⟩, ⟨1, 2, 1⟩ and ⟨1, 4, 0⟩
+as unknown.
+
+The last entry settled in type ⟨1, 0, 2⟩ was $79_{83}$. Its only forbidden diversity triangles
+are the transitive triangle of `r` and the cyclic triangle of `s`. The search for a refutation
+with networks of at most seven points did not settle it. The
+[Lean proof](../Solution/Theory/RA79/Nonrepresentable.lean) constructs a finite graph from
+any proposed representation and shows that none of its possible shapes can satisfy the
+witness requirements. The [proof guide](../Solution/Theory/RA79/Nonrepresentation.md)
+explains the reduction and gives the command for `certgen ra79`. This command uses Varisat to
+repeat the searches and compares the generated Lean modules with the checked-in proofs.
+Use `--write` to update them. The optional `--out` and `--from` flags save and replay
+the proof inputs.
+Both `scripts/check-regen.sh` and `scripts/check-regen.sh --catalog` run the comparison
+from scratch without updating the proof files.
 
 ### Possibly new results
 

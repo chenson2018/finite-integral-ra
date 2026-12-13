@@ -84,6 +84,7 @@ pub fn kind(cert: &Cert) -> &'static str {
         Cert::Classes { .. } => "classes",
         Cert::Orders { .. } => "orders",
         Cert::Model { .. } => "model",
+        Cert::Obstruction { .. } => "obstruction",
         Cert::Ultrametric { .. } => "ultrametric",
         Cert::Patches { .. } => "patches",
         Cert::Quads { .. } => "quads",

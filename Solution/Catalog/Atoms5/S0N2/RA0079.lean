@@ -8,9 +8,10 @@ module
 
 public import Catalog.Atoms5.S0N2.RA0079
 public import Solution.Theory.Distinct
+public import Solution.Theory.RA79.Nonrepresentable
 
 /-!
-# The integral relation algebra $79_{83}$
+# The integral relation algebra $79_{83}$ is not representable
 -/
 
 @[expose] public section
@@ -26,5 +27,9 @@ theorem mask_ra79 :
       [31, 93, 32, 94, 33, 34, 91, 92, 81, 41, 43, 83]
       ⟦⟨_, (inferInstance : LawfulAtomStructure ra79)⟩⟧ 0x16ffbd0fbbde47bdac93decf05041041 :=
   ⟨⟨_, _, rfl, by decide +kernel⟩, by decide +kernel⟩
+
+/-- The algebra $79_{83}$ has no representation on any base. -/
+theorem not_representable_ra79 : ¬Representable (ComplexAlgebra ra79) :=
+  RA79.not_representable
 
 end RACatalog.S0N2

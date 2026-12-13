@@ -41,6 +41,7 @@ mod pebbles;
 mod slowgame;
 mod problem;
 mod refine;
+mod ra79;
 mod slow;
 mod row;
 mod symm;
@@ -61,6 +62,13 @@ fn split_catalog(args: &[String]) -> (Vec<String>, PathBuf) {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("ra79") {
+        if let Err(err) = ra79::run(&args[2..]) {
+            eprintln!("certgen ra79: {err:#}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if args.len() >= 6 && args[1] == "plan" {
         lean::plan(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap());
         return;
@@ -248,7 +256,7 @@ fn main() {
     if args.len() < 5 || args[1] != "gen" {
         eprintln!(
             "usage: certgen gen <s> <n> <repo-root> [bmax]\n       certgen plan <s> <n> <bmin> <bmax>\n       \
-             certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
+             certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write]\n       certgen catalog <repo-root> [catalog.json]\n       certgen certify [--redo | --redo-all] [catalog.json]\n       \
              certgen enumerate [catalog.json]\n       certgen literature [catalog.json] [literature.json]\n       certgen status [catalog.json]\n       certgen pebbles <pebbles> [catalog.json]\n       \
              certgen refine <s> <n> <index> <split> [--seconds T] [--out file] [catalog.json]\n       \
              certgen refine-splits <s> <n> <index> <atoms> [catalog.json]\n       \
