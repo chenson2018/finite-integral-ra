@@ -44,17 +44,8 @@ theorem fail5 : ¬ (short 5 false true).possible := by
     gp.missing 2 (by decide) 1 (by decide),
     unit (gp.comparable 2 (by decide)),
     absent gp 3 (by decide) (by decide)] "
-1 9 17
-2 10 18
--11 -16 -17 -18
--1
--2
--9
--10
-11
-16
-17 0 5 0 3 0 0 3
-18 0 6 0 4 0 1 3
-0 10 0 9 0 8 0 7 0 2 4"
+0 3 5
+1 4 6
+2 7 8 9 10"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable

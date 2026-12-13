@@ -217,12 +217,6 @@ theorem fail7R {X : Type*} [Nonempty X] {M : code.Rep X} {base b d : ℕ}
     missing t g3 a3_6 r,
     missing t g3 a3_7 r,
     high p3 _ r] "
--1217
--1225
--1233
--1241
--1245
-1217 1225 1233 1241 1245
-0 4 0 3 0 2 0 1 0 0 0 5 5"
+5 0 1 2 3 4"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ShortCell

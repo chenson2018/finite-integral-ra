@@ -64,10 +64,20 @@ lake build Solution.Catalog.Atoms5.S0N2.RA0079
 ```
 
 The generated files use [`closeRup`](ClauseProof.lean) to reconstruct
-deductions by reverse unit propagation. Starting with Lean proofs of
-the initial clauses, the tactic uses hints to build proof terms.
-Lean's kernel checks those terms. The build uses only the checked-in
-Lean sources and the project's Lean dependencies.
+deductions by reverse unit propagation. The tactic reads the initial
+clauses from the types of Lean proofs. For repeated applications,
+`cases4 k r M p_ f_ withIndices "2 4  3 5"` expands to two proofs, one
+using `p2 f4` and the other using `p3 f5`.
+
+The final string lists one deduction per line. Each number refers to an
+earlier clause, starting at zero and counting the expanded initial proofs
+first. For example, if clauses 0 and 1 are `P ∨ Q` and `P ∨ ¬Q`, the line
+`1 0` proves `P`. The tactic identifies the opposite occurrences of `Q`
+and sees that only `P` remains. Assuming `¬P`, clause 0 forces `Q`, which
+contradicts clause 1. The last line must yield a contradiction with no
+remaining assumptions. Lean's kernel checks the resulting proof terms.
+The build uses only the checked-in Lean sources and the project's Lean
+dependencies.
 
 ## Regenerating the proofs
 
@@ -88,8 +98,10 @@ that at least one of its three labels is absent.
 For each contradiction, the [solver interface](../../../certgen/src/ra79/solver.rs)
 follows the proof dependencies back to the original clauses. Solving again
 with just these clauses often gives a smaller proof. The [Lean generator](../../../certgen/src/ra79/lean/mod.rs)
-provides a proof of each premise and [reconstructs the deductions](../../../certgen/src/ra79/rup.rs)
-in the order needed by `closeRup`. The comparison follows imports from
+provides a proof of each premise. The [trace generator](../../../certgen/src/ra79/rup.rs)
+works backwards from each conflict to find which assumptions it actually
+needs. When that gives a stronger clause, it drops any later references
+made redundant by the stronger result. The comparison follows imports from
 [Nonrepresentable.lean](Nonrepresentable.lean) and reports missing, extra,
 or changed modules. It leaves the repository untouched by default.
 

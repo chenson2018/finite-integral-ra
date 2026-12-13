@@ -1,7 +1,6 @@
 //! Reverse unit propagation. Trace each contradiction in dependency order,
 //! then discard clauses unreachable from the final empty clause.
-use anyhow::{ensure, Result};
-use std::fmt::Write;
+use anyhow::{ensure, Context, Result};
 
 const UNKNOWN: usize = usize::MAX;
 const ASSUMED: usize = usize::MAX - 1;
@@ -163,38 +162,79 @@ pub fn select(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, Vec
     Ok((ids, used.into_iter().map(|i| i - roots.len()).collect()))
 }
 
-pub fn trim(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, String)> {
-    let Trace { mut ids, deps } = trace(roots, hints)?;
-    let mut index = vec![0; deps.len()];
-    let mut lines = String::new();
-    for (n, &i) in ids.iter().enumerate() {
-        index[i] = n;
-        if n > 0 {
-            lines.push('\n');
-        }
-        let row = if i < roots.len() {
-            &roots[i][..]
-        } else {
-            hints.get(i - roots.len()).map_or(&[][..], Vec::as_slice)
-        };
-        for (k, x) in row.iter().enumerate() {
-            if k > 0 {
-                lines.push(' ');
+/// Turn a propagation proof into chains of clause references. Reading one
+/// chain backwards, start at the conflict and resolve away each propagated
+/// literal. The remaining literals are the assumptions actually needed,
+/// sometimes a strict subset of the solver's learned clause.
+pub fn trim(roots: &[Vec<i32>], hints: &[Vec<i32>]) -> Result<(Vec<usize>, Vec<Vec<usize>>)> {
+    let Trace { ids, deps } = trace(roots, hints)?;
+    let base = roots.len();
+    let mut clauses = roots.to_vec();
+    clauses.resize_with(deps.len(), Vec::new);
+    let mut chains = vec![Vec::new(); deps.len()];
+    for &i in ids.iter().filter(|&&i| i >= base) {
+        let (&(conflict, _), reasons) = deps[i].split_last().context("missing conflict")?;
+        let chain = &mut chains[i];
+        chain.push(conflict);
+        let mut row = clauses[conflict].clone();
+        for &(j, hole) in reasons.iter().rev() {
+            let original = if j < base {
+                &roots[j]
+            } else {
+                &hints[j - base]
+            };
+            let pivot = original[hole];
+            // A stronger conflict may no longer use this reason. Conversely,
+            // if the reason no longer needs the pivot, it is itself a conflict.
+            if !row.contains(&-pivot) {
+                continue;
             }
-            write!(lines, "{x}")?;
-        }
-        if !deps[i].is_empty() {
-            if !row.is_empty() {
-                lines.push(' ');
+            if !clauses[j].contains(&pivot) {
+                row.clone_from(&clauses[j]);
+                chain.clear();
+            } else {
+                row.retain(|&x| x != -pivot);
+                for &x in &clauses[j] {
+                    if x != pivot && !row.contains(&x) {
+                        row.push(x);
+                    }
+                }
             }
-            lines.push('0');
-            for &(j, k) in &deps[i] {
-                write!(lines, " {} {k}", index[j])?;
+            chain.push(j);
+        }
+        let expected = hints.get(i - base).map_or(&[][..], Vec::as_slice);
+        ensure!(
+            row.iter().all(|x| expected.contains(x)),
+            "invalid resolution chain {i}"
+        );
+        clauses[i] = row;
+    }
+
+    // Strengthening can disconnect entire subproofs. Number only what is
+    // reachable, with the initial clauses first.
+    let mut live = vec![false; chains.len()];
+    live[chains.len() - 1] = true;
+    for i in (base..chains.len()).rev() {
+        if live[i] {
+            for &j in &chains[i] {
+                live[j] = true;
             }
         }
     }
-    ids.retain(|&j| j < roots.len());
-    Ok((ids, lines))
+    let mut used = Vec::new();
+    let mut steps = Vec::new();
+    let mut index = vec![0; chains.len()];
+    for i in ids {
+        if live[i] {
+            index[i] = used.len() + steps.len();
+            if i < base {
+                used.push(i);
+            } else {
+                steps.push(chains[i].iter().map(|&j| index[j]).collect());
+            }
+        }
+    }
+    Ok((used, steps))
 }
 
 #[cfg(test)]
@@ -218,7 +258,39 @@ mod tests {
         assert_eq!(steps, [0]);
         let (used, proof) = trim(&roots, &[vec![1]]).unwrap();
         assert_eq!(used, ids);
-        // Each (reason, position) pair resolves all the other literals.
-        assert_eq!(proof, "1 2\n1 -2\n-1 3\n-1 -3\n1 0 0 1 1 2\n0 4 0 2 1 3 2");
+        // Start with the conflict and work backwards through the reasons.
+        assert_eq!(proof, [vec![1, 0], vec![3, 2, 4]]);
+    }
+
+    #[test]
+    fn stronger_clause_drops_an_unused_reason() {
+        // The first pair proves [1] even though the solver asked for [1,4].
+        // The unit [-4] is no longer needed to use this result.
+        let roots = [vec![1, 2], vec![1, -2], vec![-1, 3], vec![-1, -3], vec![-4]];
+        let hints = [vec![1, 4]];
+        assert_eq!(select(&roots, &hints).unwrap().0.len(), 5);
+        let (used, proof) = trim(&roots, &hints).unwrap();
+        assert_eq!(used, [0, 1, 2, 3]);
+        assert_eq!(proof, [vec![1, 0], vec![3, 2, 4]]);
+    }
+
+    #[test]
+    fn stronger_reason_becomes_the_conflict() {
+        // With -1, [1,4] forces 4, and the last two clauses conflict.
+        // Once [1,4] strengthens to [1], the conflict occurs immediately.
+        let roots = [
+            vec![1, 2],
+            vec![-2, 3],
+            vec![-3, 6],
+            vec![-3, -6],
+            vec![-1],
+            vec![-4, 5],
+            vec![-4, -5],
+        ];
+        let hints = [vec![1, 4]];
+        assert_eq!(select(&roots, &hints).unwrap().0.len(), 7);
+        let (used, proof) = trim(&roots, &hints).unwrap();
+        assert_eq!(used, [0, 1, 2, 3, 4]);
+        assert_eq!(proof, [vec![3, 2, 1, 0], vec![5, 4]]);
     }
 }

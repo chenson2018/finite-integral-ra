@@ -163,22 +163,24 @@ theorem fail5 {X : Type*} [Nonempty X] {M : code.Rep X} {base b d : ℕ}
     missing t g0 a0_6 r,
     missing t g0 a0_6 (rr r),
     low p0 _ r,
+    low p12 _ r,
     low p0 _ (rr r),
     unitEq sep8.right,
     noMark t s1 g1 (w8.flip k) sep8.right c1_1 r p0,
     noMark t s1 g1 (w8.flip k) sep8.right c1_1 (rr r) p0,
     unitEq sep8.left,
-    cases4 k r M p0 f2,
+    cases4 k r M p_ f_ withIndices "
+      0 2  0 3  0 8  3 8  12 1  12 8",
     fromFirst p0 g2 d,
+    fromFirst p0 g3 d,
     fromFirst p0 g2 (3 - d),
+    fromFirst p0 g3 (3 - d),
     endMark k p0 h2,
     Rules.forbid (bad6 k) (triangle M p0 p2 p8),
-    cases4 k r M p0 f3,
-    fromFirst p0 g3 d,
-    fromFirst p0 g3 (3 - d),
     endBack k p0 h3,
+    endBack k p12 h1,
     Rules.forbid (bad7 k) (triangle M p0 p3 p8),
-    cases4 k r M p0 f8,
+    Rules.forbid (bad7 k) (triangle M p12 p1 p8),
     missing t g2 a2_0 r,
     missing t g2 a2_0 (rr r),
     notBlue t g2 e21 s1,
@@ -188,140 +190,67 @@ theorem fail5 {X : Type*} [Nonempty X] {M : code.Rep X} {base b d : ℕ}
     missing t g2 a2_4 r,
     missing t g2 a2_4 (rr r),
     blue g2 a2_6 s6,
-    high p2 _ r,
+    high p_ _ r withIndices "
+      2  3  12",
     high p2 _ (rr r),
+    high p12 _ (rr r),
     blocked t e56 s5 s6 r (.inl c5_5) (.inl c5_5) p2,
     unitEq (TwoTrees.carry fix21 g2 g1),
     Rules.unique (first M p2 p8) (neqB k),
     missing t g3 a3_0 r,
     wrong t g3 fix32 (neqR r),
     missing t g3 a3_5 r,
-    high p3 _ r,
     noMark t s2 g2 w8 sep8.left c2_4 r p3,
+    noMark t s2 g2 w8 sep8.left c2_4 r p12,
     unitEq (TwoTrees.carry fix32 g3 g2),
     markUp k (rr r) p3 w8 h2,
-    cases4 k r M p3 f8,
-    high p12 _ r,
-    low p12 _ r,
-    high p12 _ (rr r),
     noTip t tip5 (rr r) r p12,
     noMark t s2 g2 w8 sep8.left c2_0 r p12,
     noMark t s2 g2 w8 sep8.left c2_0 (rr r) p12,
     noMark t s2 g2 w8 sep8.left c2_2 r p12,
     noMark t s2 g2 w8 sep8.left c2_2 (rr r) p12,
-    noMark t s2 g2 w8 sep8.left c2_4 r p12,
     noMark t s2 g2 w8 sep8.left c2_4 (rr r) p12,
-    cases4 k r M p12 f1,
-    endBack k p12 h1,
-    Rules.forbid (bad7 k) (triangle M p12 p1 p8),
-    cases4 k r M p12 f8,
     Rules.left (bad4 r) (j2_12.after p1),
     Rules.left (bad5 r) (j2_12.after p1),
-    need r s1 (back (rr r) (neqR r).symm r j2_12),
-    need r s3 (back (rr r) (neqR r).symm r j2_12),
-    need r s5 (back (rr r) (neqR r).symm r j2_12),
+    need r s_ (back (rr r) (neqR r).symm r j2_12) withIndices "
+      1  3  5",
     Rules.left (bad7 k) (j3_12.after p8)] "
--633
--634
--637
--638
--649
--650
-629 637 649
-630 638 650
-84
--33 -629
--34 -630
-131
-9 10 11 12
--9 633
--10 634
--12
--11 -131 -36
-13 14 15 16
--13 637
--14 638
--15
--16 -180 -35
-33 34 35 36
--721
--722
--728
--729
--730
--736
--737
--738
-748
-721 729 737 741
-722 730 738 742
--743 -748 -741 -742
-102
--131 -132
--769
--777
--789
-769 777 785 789
--177 -785
-154
--178 -154 132
-177 178 179 180
-1201 1209 1217 1221
-1205 1213 1225
-1202 1210 1218 1222
--1222 -1225
--609 -1201
--610 -1202
--609 -1209
--610 -1210
--609 -1217
--610 -1218
-581 582 583 584
--583
--584 -84 -611
-609 610 611 612
--581 -102
--582 -102
--1205 728
--1213 736
--1221 743
--612 -179
--9 0 0 0 13 2
--10 0 1 0 14 2
--13 0 2 0 18 2
-629 0 4 0 2 0 6 3
--14 0 3 0 19 2
-630 0 5 0 3 0 7 3
--132 0 11 0 36 2
-741 0 29 0 26 0 23 0 32 4
-742 0 30 0 27 0 24 0 33 4
--1205 0 25 0 61 2
--1213 0 28 0 62 2
--581 0 35 0 59 2
--582 0 35 0 60 2
-785 0 39 0 38 0 37 0 40 4
-11 0 15 0 66 0 65 0 12 4
--33 0 68 0 9 2
-16 0 20 0 69 0 67 0 17 4
--34 0 70 0 10 2
--178 0 71 0 42 0 43 3
--743 0 73 0 72 0 31 0 34 4
-1225 0 75 0 74 0 46 3
-584 0 56 0 77 0 76 0 55 4
--177 0 78 0 41 2
--36 0 11 0 79 0 16 3
-35 0 88 0 82 0 80 0 22 4
--1221 0 84 0 63 2
--1222 0 85 0 48 2
--611 0 8 0 86 0 57 3
--180 0 89 0 81 0 21 3
-179 0 93 0 83 0 87 0 44 4
--612 0 94 0 64 2
--609 0 90 0 53 1 51 1 49 1 45 4
-610 0 95 0 92 0 96 0 58 4
--1202 0 97 0 50 2
--1210 0 97 0 52 2
--1218 0 97 0 54 2
-0 91 0 100 0 99 0 98 0 47 4"
+19 0
+21 1
+20 2
+6 2 4
+22 3
+8 3 5
+45 12
+38 29 32 35
+41 30 33 36
+61 31
+62 34
+59 44
+60 44
+39 46 47 48
+13 65 66 23
+10 68
+14 67 69 25
+11 70
+52 51 71
+43 37 72 73
+7 74 75
+17 76 77 26
+49 78
+24 79 12
+15 80 82 88
+63 84
+53 85
+28 86 9
+27 81 89
+16 87 83 93
+64 94
+40 54 56 50 90
+18 96 92 95
+55 97
+57 97
+58 97
+42 98 99 100 91"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ShortCell

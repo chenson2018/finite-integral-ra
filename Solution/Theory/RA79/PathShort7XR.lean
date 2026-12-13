@@ -54,28 +54,12 @@ theorem fail7XR : ¬ (short 7 true false).possible := by
     absent gp 5 (by decide) (by decide),
     gp.missing 7 (by decide) 0 (by decide),
     gp.missing 7 (by decide) 1 (by decide)] "
-13 14 16
-17 18 19
-1 9 17 25 29
-2 10 18 26 30
--13 -17
--13 -18
--19 -24 -25 -26
--1
--2
--9
--10
--16
--14
-24
--29
--30
-13 0 11 0 12 0 0 3
--17 0 16 0 4 2
--18 0 16 0 5 2
-25 0 14 0 17 0 9 0 7 0 2 5
-19 0 18 0 17 0 1 3
-26 0 15 0 18 0 10 0 8 0 3 5
-0 21 0 19 0 13 0 20 0 6 4"
+0 12 11
+4 16
+5 16
+2 7 9 17 14
+1 17 18
+3 8 10 18 15
+6 20 13 19 21"
 
 end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable

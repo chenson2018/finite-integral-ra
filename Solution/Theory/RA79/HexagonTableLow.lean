@@ -214,650 +214,138 @@ theorem Hexagon.Frame.testLow {X : Type*} {M : code.Rep X} {b d : ℕ}
   obtain ⟨p74,q74⟩ := (a14.wl.revBlue k).redWitnessRow (br k) (rr r) r
   obtain ⟨p75,q75⟩ := (a14.wl.revBlue k).redWitnessRow (br k) (rr r) (rr r)
   closeRup [
-    Rules.unique (first M p0 p9) (neqB k),
-    cases4 k r M p0 f11,
-    cases4 k r M p0 f13,
-    cases4 k r M p0 f14,
-    cases4 k r M p0 f19,
-    cases4 k r M p1 f9,
-    Rules.unique (first M p1 p11) (neqB k),
-    cases4 k r M p1 f13,
-    cases4 k r M p1 f14,
-    cases4 k r M p1 f15,
-    endBack k p1 h15,
-    cases4 k r M p2 f9,
-    cases4 k r M p2 f11,
-    Rules.unique (first M p2 p13) (neqB k),
-    Rules.unique (first M p2 p14) (neqB k),
-    cases4 k r M p2 f15,
-    endBack k p2 h15,
-    Rules.unique (first M p3 p9) (neqB k),
-    Rules.unique (first M p3 p11) (neqB k),
-    cases4 k r M p3 f13,
-    cases4 k r M p3 f14,
-    cases4 k r M p3 f15,
-    endBack k p3 h15,
-    cases4 k r M p4 f7,
-    endBack k p4 h7,
-    cases4 k r M p4 f8,
-    cases4 k r M p4 f9,
-    cases4 k r M p4 f11,
-    Rules.unique (first M p4 p13) (neqB k),
-    cases4 k r M p4 f14,
-    cases4 k r M p4 f15,
-    endBack k p4 h15,
-    cases4 k r M p4 f19,
-    cases4 k r M p5 f7,
-    endBack k p5 h7,
-    cases4 k r M p5 f9,
-    cases4 k r M p5 f11,
-    cases4 k r M p5 f13,
-    Rules.unique (first M p5 p14) (neqB k),
-    cases4 k r M p5 f15,
-    endBack k p5 h15,
-    cases4 k r M p6 f11,
-    cases4 k r M p6 f13,
-    cases4 k r M p6 f14,
-    cases4 k r M p6 f15,
-    endBack k p6 h15,
-    cases4 k r M p6 f18,
-    endMark k p6 h18,
-    cases4 k r M p7 f9,
-    cases4 k r M p7 f11,
-    cases4 k r M p7 f13,
-    cases4 k r M p7 f15,
-    endBack k p7 h15,
-    cases4 k r M p9 f0,
-    endMark k p9 h0,
-    cases4 k r M p9 f1,
-    endMark k p9 h1,
-    cases4 k r M p9 f2,
-    endMark k p9 h2,
-    cases4 k r M p9 f3,
-    endBack k p9 h3,
-    cases4 k r M p9 f5,
-    endBack k p9 h5,
-    Rules.diagonal k M f9,
-    cases4 k r M p9 f11,
-    cases4 k r M p9 f13,
-    cases4 k r M p9 f14,
-    cases4 k r M p9 f19,
-    cases4 k r M p11 f1,
-    endMark k p11 h1,
-    cases4 k r M p11 f3,
-    endBack k p11 h3,
-    cases4 k r M p11 f4,
-    endBack k p11 h4,
-    cases4 k r M p11 f5,
-    endBack k p11 h5,
-    cases4 k r M p11 f8,
-    cases4 k r M p11 f9,
-    Rules.diagonal k M f11,
-    cases4 k r M p11 f13,
-    cases4 k r M p11 f14,
-    cases4 k r M p11 f15,
-    endBack k p11 h15,
-    cases4 k r M p11 f19,
-    cases4 k r M p13 f14,
-    cases4 k r M p14 f0,
-    endMark k p14 h0,
-    cases4 k r M p14 f1,
-    endMark k p14 h1,
-    cases4 k r M p14 f2,
-    endMark k p14 h2,
-    cases4 k r M p14 f5,
-    endBack k p14 h5,
-    cases4 k r M p14 f9,
-    cases4 k r M p14 f11,
-    cases4 k r M p14 f13,
-    Rules.diagonal k M f14,
-    cases4 k r M p14 f18,
-    endMark k p14 h18,
-    cases4 k r M p15 f0,
-    endMark k p15 h0,
-    cases4 k r M p15 f1,
-    endMark k p15 h1,
-    cases4 k r M p15 f2,
-    endMark k p15 h2,
-    cases4 k r M p15 f3,
-    endBack k p15 h3,
-    cases4 k r M p15 f4,
-    endBack k p15 h4,
-    cases4 k r M p15 f5,
-    endBack k p15 h5,
-    cases4 k r M p15 f6,
-    endMark k p15 h6,
-    cases4 k r M p15 f7,
-    endBack k p15 h7,
-    cases4 k r M p15 f8,
-    cases4 k r M p15 f9,
-    cases4 k r M p15 f11,
-    cases4 k r M p15 f13,
-    cases4 k r M p15 f14,
-    cases4 k r M p15 f18,
-    endMark k p15 h18,
-    cases4 k r M p16 f0,
-    endMark k p16 h0,
-    cases4 k r M p16 f2,
-    endMark k p16 h2,
-    cases4 k r M p18 f0,
-    endMark k p18 h0,
-    cases4 k r M p18 f1,
-    endMark k p18 h1,
-    cases4 k r M p18 f2,
-    endMark k p18 h2,
-    cases4 k r M p18 f4,
-    endBack k p18 h4,
-    cases4 k r M p18 f9,
-    cases4 k r M p18 f14,
-    cases4 k r M p19 f9,
-    cases4 k r M p30 f0,
-    endMark k p30 h0,
-    cases4 k r M p30 f2,
-    endMark k p30 h2,
-    cases4 k r M p30 f5,
-    endBack k p30 h5,
-    cases4 k r M p30 f9,
-    cases4 k r M p30 f14,
-    cases4 k r M p49 f1,
-    endMark k p49 h1,
-    cases4 k r M p49 f5,
-    endBack k p49 h5,
-    cases4 k r M p49 f9,
-    cases4 k r M p49 f13,
-    cases4 k r M p50 f1,
-    endMark k p50 h1,
-    cases4 k r M p50 f4,
-    endBack k p50 h4,
-    cases4 k r M p50 f5,
-    endBack k p50 h5,
-    cases4 k r M p50 f13,
-    cases4 k r M p50 f14,
-    cases4 k r M p51 f0,
-    endMark k p51 h0,
-    cases4 k r M p51 f1,
-    endMark k p51 h1,
-    cases4 k r M p51 f2,
-    endMark k p51 h2,
-    cases4 k r M p51 f3,
-    endBack k p51 h3,
-    cases4 k r M p51 f4,
-    endBack k p51 h4,
-    cases4 k r M p51 f5,
-    endBack k p51 h5,
-    cases4 k r M p51 f9,
-    cases4 k r M p51 f11,
-    cases4 k r M p51 f13,
-    cases4 k r M p51 f14,
-    cases4 k r M p70 f0,
-    endMark k p70 h0,
-    cases4 k r M p70 f1,
-    endMark k p70 h1,
-    cases4 k r M p70 f5,
-    endBack k p70 h5,
-    cases4 k r M p70 f9,
-    cases4 k r M p70 f11,
-    cases4 k r M p71 f0,
-    endMark k p71 h0,
-    cases4 k r M p71 f1,
-    endMark k p71 h1,
-    cases4 k r M p71 f2,
-    endMark k p71 h2,
-    cases4 k r M p71 f3,
-    endBack k p71 h3,
-    cases4 k r M p71 f4,
-    endBack k p71 h4,
-    cases4 k r M p71 f9,
-    cases4 k r M p71 f11,
-    cases4 k r M p71 f13,
-    cases4 k r M p72 f0,
-    endMark k p72 h0,
-    cases4 k r M p72 f1,
-    endMark k p72 h1,
-    cases4 k r M p72 f5,
-    endBack k p72 h5,
-    cases4 k r M p72 f9,
-    cases4 k r M p72 f11,
-    cases4 k r M p72 f15,
-    endBack k p72 h15,
-    Rules.forbid (bad7 k) (triangle M p0 p4 p9),
-    Rules.forbid (bad7 k) (triangle M p0 p11 p9),
-    Rules.forbid (bad6 k) (triangle M p0 p11 p13),
-    Rules.forbid (bad7 k) (triangle M p1 p5 p9),
-    Rules.forbid (bad7 k) (triangle M p1 p5 p11),
-    Rules.forbid (bad1 r) (triangle M p1 p9 p14),
-    Rules.forbid (bad2 r) (triangle M p1 p9 p14),
-    Rules.forbid (bad3 r) (triangle M p1 p15 p4),
-    Rules.forbid (bad3 r) (triangle M p1 p15 p9),
-    Rules.forbid (bad6 k) (triangle M p2 p0 p11),
-    Rules.forbid (bad1 r) (triangle M p2 p1 p15),
-    Rules.forbid (bad7 k) (triangle M p2 p3 p13),
-    Rules.forbid (bad7 k) (triangle M p2 p3 p14),
-    Rules.forbid (bad3 r) (triangle M p2 p9 p1),
-    Rules.forbid (bad3 r) (triangle M p2 p9 p5),
-    Rules.forbid (bad4 r) (triangle M p2 p9 p11),
-    Rules.forbid (bad5 r) (triangle M p2 p9 p11),
-    Rules.forbid (bad3 r) (triangle M p2 p11 p1),
-    Rules.forbid (bad7 k) (triangle M p2 p11 p13),
-    Rules.forbid (bad7 k) (triangle M p2 p11 p14),
-    Rules.forbid (bad7 k) (triangle M p2 p15 p13),
-    Rules.forbid (bad7 k) (triangle M p3 p4 p14),
-    Rules.forbid (bad4 r) (triangle M p3 p13 p14),
-    Rules.forbid (bad5 r) (triangle M p3 p13 p14),
-    Rules.forbid (bad6 k) (triangle M p3 p14 p9),
-    Rules.forbid (bad0 r) (triangle M p3 p15 p5),
-    Rules.forbid (bad3 r) (triangle M p3 p15 p5),
-    Rules.forbid (bad4 r) (triangle M p4 p5 p7),
-    Rules.forbid (bad5 r) (triangle M p4 p5 p7),
-    Rules.forbid (bad1 r) (triangle M p4 p7 p3),
-    Rules.forbid (bad6 k) (triangle M p4 p9 p13),
-    Rules.forbid (bad6 k) (triangle M p4 p11 p13),
-    Rules.forbid (bad7 k) (triangle M p4 p11 p19),
-    Rules.forbid (bad6 k) (triangle M p4 p14 p13),
-    Rules.forbid (bad2 r) (triangle M p4 p15 p1),
-    Rules.forbid (bad1 r) (triangle M p4 p15 p2),
-    Rules.forbid (bad7 k) (triangle M p4 p15 p9),
-    Rules.forbid (bad2 r) (triangle M p5 p7 p15),
-    Rules.forbid (bad5 r) (triangle M p5 p7 p15),
-    Rules.forbid (bad0 r) (triangle M p5 p11 p13),
-    Rules.forbid (bad3 r) (triangle M p5 p11 p13),
-    Rules.forbid (bad6 k) (triangle M p6 p1 p13),
-    Rules.forbid (bad7 k) (triangle M p6 p4 p8),
-    Rules.forbid (bad0 r) (triangle M p6 p15 p0),
-    Rules.forbid (bad3 r) (triangle M p6 p15 p0),
-    Rules.forbid (bad7 k) (triangle M p6 p15 p8),
-    Rules.forbid (bad6 k) (triangle M p6 p18 p14),
-    Rules.forbid (bad7 k) (triangle M p7 p5 p9),
-    Rules.forbid (bad7 k) (triangle M p7 p5 p13),
-    Rules.forbid (bad2 r) (triangle M p7 p9 p3),
-    Rules.forbid (bad6 k) (triangle M p7 p11 p8),
-    Rules.forbid (bad1 r) (triangle M p7 p11 p9),
-    Rules.forbid (bad1 r) (triangle M p7 p15 p4),
-    Rules.forbid (bad7 k) (triangle M p7 p15 p11),
-    Rules.forbid (bad6 k) (triangle M p9 p1 p13),
-    Rules.forbid (bad4 r) (triangle M p9 p2 p1),
-    Rules.forbid (bad7 k) (triangle M p9 p5 p9),
-    Rules.forbid (bad3 r) (triangle M p9 p5 p13),
-    Rules.forbid (bad4 r) (triangle M p9 p5 p13),
-    Rules.forbid (bad7 k) (triangle M p9 p19 p9),
-    Rules.forbid (bad0 r) (triangle M p11 p1 p9),
-    Rules.forbid (bad6 k) (triangle M p11 p1 p13),
-    Rules.forbid (bad2 r) (triangle M p11 p3 p13),
-    Rules.forbid (bad5 r) (triangle M p11 p3 p13),
-    Rules.forbid (bad0 r) (triangle M p11 p4 p3),
-    Rules.forbid (bad3 r) (triangle M p11 p4 p3),
-    Rules.forbid (bad4 r) (triangle M p11 p4 p3),
-    Rules.forbid (bad1 r) (triangle M p11 p4 p5),
-    Rules.forbid (bad2 r) (triangle M p11 p4 p5),
-    Rules.forbid (bad5 r) (triangle M p11 p4 p5),
-    Rules.forbid (bad3 r) (triangle M p11 p4 p8),
-    Rules.forbid (bad7 k) (triangle M p11 p5 p9),
-    Rules.forbid (bad0 r) (triangle M p11 p15 p5),
-    Rules.forbid (bad3 r) (triangle M p11 p15 p5),
-    Rules.forbid (bad4 r) (triangle M p11 p19 p9),
-    Rules.forbid (bad5 r) (triangle M p11 p19 p9),
-    Rules.forbid (bad2 r) (triangle M p14 p0 p1),
-    Rules.forbid (bad0 r) (triangle M p14 p0 p2),
-    Rules.forbid (bad3 r) (triangle M p14 p0 p2),
-    Rules.forbid (bad4 r) (triangle M p14 p0 p2),
-    Rules.forbid (bad6 k) (triangle M p14 p0 p14),
-    Rules.forbid (bad6 k) (triangle M p14 p1 p13),
-    Rules.forbid (bad3 r) (triangle M p14 p2 p1),
-    Rules.forbid (bad0 r) (triangle M p14 p5 p13),
-    Rules.forbid (bad2 r) (triangle M p14 p9 p5),
-    Rules.forbid (bad1 r) (triangle M p14 p18 p1),
-    Rules.forbid (bad6 k) (triangle M p14 p18 p9),
-    Rules.forbid (bad0 r) (triangle M p15 p0 p2),
-    Rules.forbid (bad6 k) (triangle M p15 p0 p14),
-    Rules.forbid (bad4 r) (triangle M p15 p1 p9),
-    Rules.forbid (bad6 k) (triangle M p15 p1 p13),
-    Rules.forbid (bad0 r) (triangle M p15 p2 p1),
-    Rules.forbid (bad0 r) (triangle M p15 p3 p5),
-    Rules.forbid (bad3 r) (triangle M p15 p3 p5),
-    Rules.forbid (bad4 r) (triangle M p15 p3 p5),
-    Rules.forbid (bad1 r) (triangle M p15 p3 p13),
-    Rules.forbid (bad2 r) (triangle M p15 p3 p13),
-    Rules.forbid (bad0 r) (triangle M p15 p4 p3),
-    Rules.forbid (bad3 r) (triangle M p15 p4 p3),
-    Rules.forbid (bad4 r) (triangle M p15 p4 p3),
-    Rules.forbid (bad2 r) (triangle M p15 p4 p5),
-    Rules.forbid (bad5 r) (triangle M p15 p4 p5),
-    Rules.forbid (bad2 r) (triangle M p15 p4 p8),
-    Rules.forbid (bad7 k) (triangle M p15 p4 p11),
-    Rules.forbid (bad7 k) (triangle M p15 p5 p9),
-    Rules.forbid (bad3 r) (triangle M p15 p5 p13),
-    Rules.forbid (bad4 r) (triangle M p15 p5 p13),
-    Rules.forbid (bad2 r) (triangle M p15 p6 p11),
-    Rules.forbid (bad2 r) (triangle M p15 p7 p3),
-    Rules.forbid (bad5 r) (triangle M p15 p7 p3),
-    Rules.forbid (bad0 r) (triangle M p15 p7 p4),
-    Rules.forbid (bad3 r) (triangle M p15 p7 p4),
-    Rules.forbid (bad7 k) (triangle M p15 p9 p13),
-    Rules.forbid (bad2 r) (triangle M p15 p11 p4),
-    Rules.forbid (bad1 r) (triangle M p15 p11 p9),
-    Rules.forbid (bad2 r) (triangle M p15 p11 p9),
-    Rules.forbid (bad5 r) (triangle M p15 p11 p9),
-    Rules.forbid (bad3 r) (triangle M p15 p14 p1),
-    Rules.forbid (bad0 r) (triangle M p15 p14 p9),
-    Rules.forbid (bad1 r) (triangle M p15 p14 p9),
-    Rules.forbid (bad1 r) (triangle M p15 p14 p13),
-    Rules.forbid (bad2 r) (triangle M p15 p14 p13),
-    Rules.forbid (bad2 r) (triangle M p15 p14 p18),
-    Rules.forbid (bad0 r) (triangle M p16 p0 p2),
-    Rules.forbid (bad3 r) (triangle M p16 p0 p2),
-    Rules.forbid (bad6 k) (triangle M p16 p0 p14),
-    Rules.forbid (bad2 r) (triangle M p18 p0 p1),
-    Rules.forbid (bad5 r) (triangle M p18 p0 p1),
-    Rules.forbid (bad3 r) (triangle M p18 p0 p2),
-    Rules.forbid (bad4 r) (triangle M p18 p0 p2),
-    Rules.forbid (bad6 k) (triangle M p18 p0 p14),
-    Rules.forbid (bad4 r) (triangle M p18 p1 p9),
-    Rules.forbid (bad6 k) (triangle M p18 p1 p13),
-    Rules.forbid (bad0 r) (triangle M p18 p2 p1),
-    Rules.forbid (bad3 r) (triangle M p18 p2 p1),
-    Rules.forbid (bad5 r) (triangle M p30 p2 p9),
-    Rules.forbid (bad7 k) (triangle M p30 p5 p9),
-    Rules.forbid (bad6 k) (triangle M p49 p1 p13),
-    Rules.forbid (bad7 k) (triangle M p49 p5 p9),
-    Rules.forbid (bad7 k) (triangle M p49 p9 p13),
-    Rules.forbid (bad6 k) (triangle M p50 p1 p13),
-    Rules.forbid (bad2 r) (triangle M p50 p4 p5),
-    Rules.forbid (bad5 r) (triangle M p50 p4 p5),
-    Rules.forbid (bad6 k) (triangle M p50 p13 p14),
-    Rules.forbid (bad4 r) (triangle M p51 p1 p9),
-    Rules.forbid (bad6 k) (triangle M p51 p1 p13),
-    Rules.forbid (bad2 r) (triangle M p51 p2 p9),
-    Rules.forbid (bad5 r) (triangle M p51 p2 p9),
-    Rules.forbid (bad4 r) (triangle M p51 p11 p9),
-    Rules.forbid (bad3 r) (triangle M p51 p14 p11),
-    Rules.forbid (bad2 r) (triangle M p70 p0 p1),
-    Rules.forbid (bad5 r) (triangle M p70 p0 p1),
-    Rules.forbid (bad7 k) (triangle M p70 p5 p9),
-    Rules.forbid (bad7 k) (triangle M p70 p9 p11),
-    Rules.forbid (bad2 r) (triangle M p71 p3 p13),
-    Rules.forbid (bad5 r) (triangle M p71 p3 p13),
-    Rules.forbid (bad7 k) (triangle M p71 p4 p11),
-    Rules.forbid (bad7 k) (triangle M p72 p5 p9),
-    Rules.forbid (bad1 r) (triangle M p72 p11 p9),
-    Rules.forbid (bad2 r) (triangle M p72 p11 p9),
-    Rules.forbid (bad7 k) (triangle M p72 p15 p11),
-    Rules.mid (bad6 k) (a8.hw.before p15),
-    Rules.mid (bad6 k) (a8.wl.before p4),
-    Rules.mid (bad6 k) (a8.wl.before p15),
-    markDown k r p4 w8 h3,
-    markDown k (rr r) p4 w8 h15,
-    markDown k (rr r) p11 w8 h4,
-    markDown k r p15 w8 h4,
-    Rules.mid (bad3 r) (a9.hl.before p15),
-    Rules.mid (bad4 r) (a9.hl.before p15),
-    Rules.left (bad6 k) (a9.hw.after p11),
-    Rules.left (bad6 k) (a9.hw.after p14),
-    Rules.left (bad6 k) (a9.hw.after p19),
-    Rules.mid (bad6 k) (a9.hw.before p1),
-    Rules.mid (bad6 k) (a9.hw.before p2),
-    Rules.mid (bad6 k) (a9.hw.before p7),
-    Rules.mid (bad6 k) (a9.hw.before p9),
-    Rules.mid (bad6 k) (a9.hw.before p14),
-    Rules.mid (bad6 k) (a9.hw.before p15),
-    Rules.mid (bad6 k) (a9.hw.before p18),
-    Rules.mid (bad6 k) (a9.hw.before p30),
-    Rules.mid (bad6 k) (a9.hw.before p51),
-    Rules.mid (bad6 k) (a9.hw.before p70),
-    Rules.mid (bad6 k) (a9.hw.before p71),
-    Rules.mid (bad6 k) (a9.hw.before p72),
-    Rules.left (bad6 k) (a9.wl.after p14),
-    Rules.mid (bad6 k) (a9.wl.before p2),
-    Rules.mid (bad6 k) (a9.wl.before p5),
-    Rules.mid (bad6 k) (a9.wl.before p9),
-    Rules.mid (bad6 k) (a9.wl.before p11),
-    Rules.mid (bad6 k) (a9.wl.before p15),
-    Rules.mid (bad6 k) (a9.wl.before p51),
-    Rules.mid (bad6 k) (a9.wl.before p71),
-    markDown k (rr r) p1 w9 h3,
-    markDown k r p1 w9 h15,
-    markUp k r p2 w9 h1,
-    markDown k (rr r) p2 w9 h15,
-    markUp k (rr r) p4 w9 h1,
-    markDown k r p4 w9 h3,
-    markUp k r p5 w9 h0,
-    markUp k (rr r) p5 w9 h2,
-    markDown k (rr r) p7 w9 h3,
-    markDown k (rr r) p11 w9 h3,
-    markDown k (rr r) p14 w9 h5,
-    markUp k r p15 w9 h0,
-    markUp k (rr r) p15 w9 h0,
-    markDown k r p15 w9 h5,
-    markDown k (rr r) p51 w9 h5,
-    childDown k w9 c18,
-    Rules.mid (bad1 r) (a10.hl.before p14),
-    Rules.mid (bad1 r) (a10.hl.before p15),
-    Rules.mid (bad2 r) (a10.hl.before p9),
-    Rules.mid (bad2 r) (a10.hl.before p14),
-    Rules.mid (bad2 r) (a10.hl.before p15),
+    Rules.unique (first M p_ p_) (neqB k) withIndices "
+      0 9  1 11  2 13  2 14  3 9  3 11  4 13  5 14",
+    cases4 k r M p_ f_ withIndices "
+      0 11  0 13  0 14  0 19  1 9  1 13  1 14  1 15  2 9  2 11  2 15  3 13  3 14  3 15  4 7  4 8
+      4 9  4 11  4 14  4 15  4 19  5 7  5 9  5 11  5 13  5 15  6 11  6 13  6 14  6 15  6 18  7 9
+      7 11  7 13  7 15  9 0  9 1  9 2  9 3  9 5  9 11  9 13  9 14  9 19  11 1  11 3  11 4  11 5  11 8
+      11 9  11 13  11 14  11 15  11 19  13 14  14 0  14 1  14 2  14 5  14 9  14 11  14 13  14 18
+      15 0  15 1  15 2  15 3  15 4  15 5  15 6  15 7  15 8  15 9  15 11  15 13  15 14  15 18  16 0
+      16 2  18 0  18 1  18 2  18 4  18 9  18 14  19 9  30 0  30 2  30 5  30 9  30 14  49 1  49 5
+      49 9  49 13  50 1  50 4  50 5  50 13  50 14  51 0  51 1  51 2  51 3  51 4  51 5  51 9  51 11
+      51 13  51 14  70 0  70 1  70 5  70 9  70 11  71 0  71 1  71 2  71 3  71 4  71 9  71 11  71 13
+      72 0  72 1  72 5  72 9  72 11  72 15",
+    endBack k p_ h_ withIndices "
+      1 15  2 15  3 15  4 7  4 15  5 7  5 15  6 15  7 15  9 3  9 5  11 3  11 4  11 5  11 15  14 5
+      15 3  15 4  15 5  15 7  18 4  30 5  49 5  50 4  50 5  51 3  51 4  51 5  70 5  71 3  71 4  72 5
+      72 15",
+    endMark k p_ h_ withIndices "
+      6 18  9 0  9 1  9 2  11 1  14 0  14 1  14 2  14 18  15 0  15 1  15 2  15 6  15 18  16 0  16 2
+      18 0  18 1  18 2  30 0  30 2  49 1  50 1  51 0  51 1  51 2  70 0  70 1  71 0  71 1  71 2  72 0
+      72 1",
+    Rules.diagonal k M f_ withIndices "
+      9  11  14",
+    Rules.forbid (bad7 k) (triangle M p_ p_ p_) withIndices "
+      0 4 9  0 11 9  1 5 9  1 5 11  2 3 13  2 3 14  2 11 13  2 11 14  2 15 13  3 4 14  4 11 19  4 15 9
+      6 4 8  6 15 8  7 5 9  7 5 13  7 15 11  9 5 9  9 19 9  11 5 9  15 4 11  15 5 9  15 9 13  30 5 9
+      49 5 9  49 9 13  70 5 9  70 9 11  72 5 9  72 15 11",
+    Rules.forbid (bad6 k) (triangle M p_ p_ p_) withIndices "
+      0 11 13  2 0 11  3 14 9  4 9 13  4 11 13  4 14 13  6 1 13  6 18 14  7 11 8  9 1 13  11 1 13
+      14 0 14  14 1 13  14 18 9  15 0 14  15 1 13  16 0 14  18 0 14  18 1 13  49 1 13  50 1 13  50 13 14
+      51 1 13",
+    Rules.forbid (bad1 r) (triangle M p_ p_ p_) withIndices "
+      1 9 14  2 1 15  4 7 3  4 15 2  7 11 9  7 15 4  11 4 5  14 18 1  15 3 13  15 11 9  15 14 9  15 14 13
+      72 11 9",
+    Rules.forbid (bad2 r) (triangle M p_ p_ p_) withIndices "
+      1 9 14  4 15 1  5 7 15  7 9 3  11 3 13  11 4 5  14 0 1  14 9 5  15 3 13  15 4 5  15 4 8  15 6 11
+      15 7 3  15 11 4  15 11 9  15 14 13  15 14 18  18 0 1  50 4 5  51 2 9  70 0 1  71 3 13  72 11 9",
+    Rules.forbid (bad3 r) (triangle M p_ p_ p_) withIndices "
+      1 15 4  1 15 9  2 9 1  2 9 5  2 11 1  3 15 5  5 11 13  6 15 0  9 5 13  11 4 3  11 4 8  11 15 5
+      14 0 2  14 2 1  15 3 5  15 4 3  15 5 13  15 7 4  15 14 1  16 0 2  18 0 2  18 2 1  51 14 11",
+    Rules.forbid (bad4 r) (triangle M p_ p_ p_) withIndices "
+      2 9 11  3 13 14  4 5 7  9 2 1  9 5 13  11 4 3  11 19 9  14 0 2  15 1 9  15 3 5  15 4 3  15 5 13
+      18 0 2  18 1 9  51 1 9  51 11 9",
+    Rules.forbid (bad5 r) (triangle M p_ p_ p_) withIndices "
+      2 9 11  3 13 14  4 5 7  5 7 15  11 3 13  11 4 5  11 19 9  15 4 5  15 7 3  15 11 9  18 0 1  30 2 9
+      50 4 5  51 2 9  70 0 1  71 3 13",
+    Rules.forbid (bad0 r) (triangle M p_ p_ p_) withIndices "
+      3 15 5  5 11 13  6 15 0  11 1 9  11 4 3  11 15 5  14 0 2  14 5 13  15 0 2  15 2 1  15 3 5  15 4 3
+      15 7 4  15 14 9  16 0 2  18 2 1",
+    Rules.mid (bad6 k) (a_.hw.before p_) withIndices "
+      8 15  9 1  9 2  9 7  9 9  9 14  9 15  9 18  9 30  9 51  9 70  9 71  9 72  11 6  11 7  11 11
+      11 14  11 15  11 18  11 51  11 70  11 71  11 72  13 1  13 7  13 9  13 14  13 15  13 18  13 71
+      14 1  14 14  14 15  14 16  14 18  14 30  14 51  19 4",
+    Rules.mid (bad6 k) (a_.wl.before p_) withIndices "
+      8 4  8 15  9 2  9 5  9 9  9 11  9 15  9 51  9 71  11 2  11 5  11 6  11 11  11 15  11 51  11 71
+      13 0  13 3  13 5  13 6  13 11  13 15  13 50  13 51  13 71  14 1  14 6  14 9  14 11  14 14  14 15
+      14 30  14 50  14 51  19 0  19 3  19 5  19 11",
+    markDown k r p_ w_ h_ withIndices "
+      4 8 3  15 8 4  1 9 15  4 9 3  15 9 5  0 11 3  4 11 3  5 11 15  6 11 15  14 11 5  1 13 4  7 13 4
+      1 14 4  3 14 5  0 19 3  4 19 3  9 19 3  11 19 5",
+    markDown k (rr r) p_ w_ h_ withIndices "
+      4 8 15  11 8 4  1 9 3  2 9 15  7 9 3  11 9 3  14 9 5  51 9 5  2 11 4  7 11 3  15 11 4  1 13 3
+      7 13 3  15 13 4  0 14 5  1 14 3  4 14 5  0 19 5  4 19 5  9 19 5",
+    Rules.mid (bad3 r) (a_.hl.before p_) withIndices "
+      9 15  12 11  12 15  14 14",
+    Rules.mid (bad4 r) (a_.hl.before p_) withIndices "
+      9 15  12 11  14 15",
+    Rules.left (bad6 k) (a_.hw.after p_) withIndices "
+      9 11  9 14  9 19  14 11  19 9",
+    Rules.left (bad6 k) (a_.wl.after p_) withIndices "
+      9 14  11 8  13 14",
+    markUp k r p_ w_ h_ withIndices "
+      2 9 1  5 9 0  15 9 0  2 11 1  5 11 0  0 13 2  3 13 1  6 13 18  15 13 1  0 14 2  4 14 2  6 14 0
+      9 14 2  11 14 1  15 14 1  15 14 18",
+    markUp k (rr r) p_ w_ h_ withIndices "
+      4 9 1  5 9 2  15 9 0  0 11 1  4 11 1  5 11 2  15 11 6  0 13 1  5 13 2  6 13 2  11 13 1  14 13 1
+      14 13 2  71 13 1  6 14 2  15 14 2",
+    childDown k w_ c_ withIndices "
+      9 18  11 18  13 18  14 16  14 18",
+    Rules.mid (bad1 r) (a_.hl.before p_) withIndices "
+      10 14  10 15  11 11  13 15",
+    Rules.mid (bad2 r) (a_.hl.before p_) withIndices "
+      10 9  10 14  10 15  11 11",
     Rules.mid (bad5 r) (a10.hl.before p14),
-    Rules.mid (bad1 r) (a11.hl.before p11),
-    Rules.mid (bad2 r) (a11.hl.before p11),
-    Rules.mid (bad6 k) (a11.hw.before p6),
-    Rules.mid (bad6 k) (a11.hw.before p7),
-    Rules.mid (bad6 k) (a11.hw.before p11),
-    Rules.mid (bad6 k) (a11.hw.before p14),
-    Rules.mid (bad6 k) (a11.hw.before p15),
-    Rules.mid (bad6 k) (a11.hw.before p18),
-    Rules.mid (bad6 k) (a11.hw.before p51),
-    Rules.mid (bad6 k) (a11.hw.before p70),
-    Rules.mid (bad6 k) (a11.hw.before p71),
-    Rules.mid (bad6 k) (a11.hw.before p72),
-    Rules.left (bad6 k) (a11.wl.after p8),
-    Rules.mid (bad6 k) (a11.wl.before p2),
-    Rules.mid (bad6 k) (a11.wl.before p5),
-    Rules.mid (bad6 k) (a11.wl.before p6),
-    Rules.mid (bad6 k) (a11.wl.before p11),
-    Rules.mid (bad6 k) (a11.wl.before p15),
-    Rules.mid (bad6 k) (a11.wl.before p51),
-    Rules.mid (bad6 k) (a11.wl.before p71),
-    markUp k (rr r) p0 w11 h1,
-    markDown k r p0 w11 h3,
-    markUp k r p2 w11 h1,
-    markDown k (rr r) p2 w11 h4,
-    markUp k (rr r) p4 w11 h1,
-    markDown k r p4 w11 h3,
-    markUp k r p5 w11 h0,
-    markUp k (rr r) p5 w11 h2,
-    markDown k r p5 w11 h15,
-    markDown k r p6 w11 h15,
-    markDown k (rr r) p7 w11 h3,
-    markDown k r p14 w11 h5,
-    markDown k (rr r) p15 w11 h4,
-    markUp k (rr r) p15 w11 h6,
-    childDown k w11 c18,
-    Rules.mid (bad0 r) (a12.hl.before p11),
-    Rules.mid (bad0 r) (a12.hl.before p15),
+    Rules.mid (bad0 r) (a_.hl.before p_) withIndices "
+      12 11  12 15  14 14",
     Rules.left (bad2 r) (a12.hl.after p15),
-    Rules.mid (bad3 r) (a12.hl.before p11),
-    Rules.mid (bad3 r) (a12.hl.before p15),
-    Rules.mid (bad4 r) (a12.hl.before p11),
-    Rules.mid (bad1 r) (a13.hl.before p15),
-    Rules.mid (bad6 k) (a13.hw.before p1),
-    Rules.mid (bad6 k) (a13.hw.before p7),
-    Rules.mid (bad6 k) (a13.hw.before p9),
-    Rules.mid (bad6 k) (a13.hw.before p14),
-    Rules.mid (bad6 k) (a13.hw.before p15),
-    Rules.mid (bad6 k) (a13.hw.before p18),
-    Rules.mid (bad6 k) (a13.hw.before p71),
-    Rules.left (bad6 k) (a13.wl.after p14),
-    Rules.mid (bad6 k) (a13.wl.before p0),
-    Rules.mid (bad6 k) (a13.wl.before p3),
-    Rules.mid (bad6 k) (a13.wl.before p5),
-    Rules.mid (bad6 k) (a13.wl.before p6),
-    Rules.mid (bad6 k) (a13.wl.before p11),
-    Rules.mid (bad6 k) (a13.wl.before p15),
-    Rules.mid (bad6 k) (a13.wl.before p50),
-    Rules.mid (bad6 k) (a13.wl.before p51),
-    Rules.mid (bad6 k) (a13.wl.before p71),
-    markUp k (rr r) p0 w13 h1,
-    markUp k r p0 w13 h2,
-    markDown k (rr r) p1 w13 h3,
-    markDown k r p1 w13 h4,
-    markUp k r p3 w13 h1,
-    markUp k (rr r) p5 w13 h2,
-    markUp k (rr r) p6 w13 h2,
-    markUp k r p6 w13 h18,
-    markDown k (rr r) p7 w13 h3,
-    markDown k r p7 w13 h4,
-    markUp k (rr r) p11 w13 h1,
-    markUp k (rr r) p14 w13 h1,
-    markUp k (rr r) p14 w13 h2,
-    markUp k r p15 w13 h1,
-    markDown k (rr r) p15 w13 h4,
-    markUp k (rr r) p71 w13 h1,
-    childDown k w13 c18,
-    Rules.mid (bad0 r) (a14.hl.before p14),
-    Rules.mid (bad3 r) (a14.hl.before p14),
-    Rules.mid (bad4 r) (a14.hl.before p15),
-    Rules.left (bad6 k) (a14.hw.after p11),
-    Rules.mid (bad6 k) (a14.hw.before p1),
-    Rules.mid (bad6 k) (a14.hw.before p14),
-    Rules.mid (bad6 k) (a14.hw.before p15),
-    Rules.mid (bad6 k) (a14.hw.before p16),
-    Rules.mid (bad6 k) (a14.hw.before p18),
-    Rules.mid (bad6 k) (a14.hw.before p30),
-    Rules.mid (bad6 k) (a14.hw.before p51),
-    Rules.mid (bad6 k) (a14.wl.before p1),
-    Rules.mid (bad6 k) (a14.wl.before p6),
-    Rules.mid (bad6 k) (a14.wl.before p9),
-    Rules.mid (bad6 k) (a14.wl.before p11),
-    Rules.mid (bad6 k) (a14.wl.before p14),
-    Rules.mid (bad6 k) (a14.wl.before p15),
-    Rules.mid (bad6 k) (a14.wl.before p30),
-    Rules.mid (bad6 k) (a14.wl.before p50),
-    Rules.mid (bad6 k) (a14.wl.before p51),
-    markUp k r p0 w14 h2,
-    markDown k (rr r) p0 w14 h5,
-    markDown k (rr r) p1 w14 h3,
-    markDown k r p1 w14 h4,
-    markDown k r p3 w14 h5,
-    markUp k r p4 w14 h2,
-    markDown k (rr r) p4 w14 h5,
-    markUp k r p6 w14 h0,
-    markUp k (rr r) p6 w14 h2,
-    markUp k r p9 w14 h2,
-    markUp k r p11 w14 h1,
-    markUp k r p15 w14 h1,
-    markUp k (rr r) p15 w14 h2,
-    markUp k r p15 w14 h18,
-    childDown k w14 c16,
-    childDown k w14 c18,
     Rules.left (bad5 r) (a17.hl.after p2),
-    Rules.left (bad0 r) (j19.after p0),
-    Rules.left (bad0 r) (j19.after p1),
-    Rules.left (bad0 r) (j19.after p9),
-    Rules.left (bad0 r) (j19.after p14),
+    Rules.left (bad0 r) (j19.after p_) withIndices "
+      0  1  9  14",
     Rules.left (bad1 r) (j19.after p4),
     Rules.left (bad2 r) (j19.after p4),
     Rules.mid (bad4 r) (j19.before p6),
-    Rules.left (bad6 k) (a19.hw.after p9),
-    Rules.mid (bad6 k) (a19.hw.before p4),
-    Rules.mid (bad6 k) (a19.wl.before p0),
-    Rules.mid (bad6 k) (a19.wl.before p3),
-    Rules.mid (bad6 k) (a19.wl.before p5),
-    Rules.mid (bad6 k) (a19.wl.before p11),
-    markDown k r p0 w19 h3,
-    markDown k (rr r) p0 w19 h5,
-    markDown k r p4 w19 h3,
-    markDown k (rr r) p4 w19 h5,
-    markDown k r p9 w19 h3,
-    markDown k (rr r) p9 w19 h5,
-    markDown k r p11 w19 h5,
-    leftRev (bad3 r) (q30 p2).1,
-    leftRev (bad4 r) (q30 p5).1,
-    leftRev (bad5 r) (q30 p5).1,
-    leftRev (bad0 r) (q30 p0).2,
-    leftRev (bad0 r) (q30 p14).2,
-    leftRev (bad1 r) (q30 p0).2,
-    leftRev (bad1 r) (q30 p14).2,
-    leftRev (bad0 r) (q49 p1).1,
-    leftRev (bad0 r) (q49 p5).1,
-    leftRev (bad1 r) (q49 p1).1,
-    leftRev (bad1 r) (q49 p5).1,
+    leftRev (bad3 r) (q_ p_).1 withIndices "
+      30 2  50 1  50 5  51 1  51 5  70 1  70 5  71 1",
+    leftRev (bad4 r) (q_ p_).1 withIndices "
+      30 5  50 13  50 14  51 0  51 13  70 9  70 11  71 4  71 9  71 11",
+    leftRev (bad5 r) (q_ p_).1 withIndices "
+      30 5  50 13  50 14  51 0  51 13  51 14  70 9  70 11  71 4  71 9  71 11",
+    leftRev (bad0 r) (q_ p_).2 withIndices "
+      30 0  30 14  72 1  72 5",
+    leftRev (bad1 r) (q_ p_).2 withIndices "
+      30 0  30 14  50 1  70 5  72 1  72 5",
+    leftRev (bad0 r) (q_ p_).1 withIndices "
+      49 1  49 5  72 0  72 15",
+    leftRev (bad1 r) (q_ p_).1 withIndices "
+      49 1  49 5  72 0  72 15",
     leftRev (bad2 r) (q49 p13).1,
-    leftRev (bad4 r) (q49 p9).2,
-    leftRev (bad4 r) (q49 p13).2,
-    leftRev (bad5 r) (q49 p9).2,
-    leftRev (bad3 r) (q50 p1).1,
-    leftRev (bad3 r) (q50 p5).1,
-    leftRev (bad4 r) (q50 p13).1,
-    leftRev (bad4 r) (q50 p14).1,
-    leftRev (bad5 r) (q50 p13).1,
-    leftRev (bad5 r) (q50 p14).1,
-    leftRev (bad1 r) (q50 p1).2,
-    leftRev (bad2 r) (q50 p1).2,
-    leftRev (bad3 r) (q51 p1).1,
-    leftRev (bad3 r) (q51 p5).1,
-    leftRev (bad4 r) (q51 p0).1,
-    leftRev (bad4 r) (q51 p13).1,
-    leftRev (bad5 r) (q51 p0).1,
-    leftRev (bad5 r) (q51 p13).1,
-    leftRev (bad5 r) (q51 p14).1,
-    leftRev (bad3 r) (q51 p4).2,
-    leftRev (bad3 r) (q51 p9).2,
-    leftRev (bad3 r) (q51 p14).2,
-    leftRev (bad4 r) (q51 p3).2,
-    leftRev (bad4 r) (q51 p14).2,
-    leftRev (bad5 r) (q51 p3).2,
-    leftRev (bad3 r) (q70 p1).1,
-    leftRev (bad3 r) (q70 p5).1,
-    leftRev (bad4 r) (q70 p9).1,
-    leftRev (bad4 r) (q70 p11).1,
-    leftRev (bad5 r) (q70 p9).1,
-    leftRev (bad5 r) (q70 p11).1,
-    leftRev (bad1 r) (q70 p5).2,
-    leftRev (bad3 r) (q71 p1).1,
-    leftRev (bad4 r) (q71 p4).1,
-    leftRev (bad4 r) (q71 p9).1,
-    leftRev (bad4 r) (q71 p11).1,
-    leftRev (bad5 r) (q71 p4).1,
-    leftRev (bad5 r) (q71 p9).1,
-    leftRev (bad5 r) (q71 p11).1,
-    leftRev (bad3 r) (q71 p0).2,
-    leftRev (bad3 r) (q71 p11).2,
-    leftRev (bad3 r) (q71 p13).2,
-    leftRev (bad4 r) (q71 p2).2,
-    leftRev (bad4 r) (q71 p11).2,
-    leftRev (bad5 r) (q71 p2).2,
-    leftRev (bad5 r) (q71 p11).2,
-    leftRev (bad0 r) (q72 p0).1,
-    leftRev (bad0 r) (q72 p15).1,
-    leftRev (bad1 r) (q72 p0).1,
-    leftRev (bad1 r) (q72 p15).1,
     leftRev (bad2 r) (q72 p11).1,
-    leftRev (bad0 r) (q72 p1).2,
-    leftRev (bad0 r) (q72 p5).2,
-    leftRev (bad1 r) (q72 p1).2,
-    leftRev (bad1 r) (q72 p5).2,
+    leftRev (bad4 r) (q_ p_).2 withIndices "
+      49 9  49 13  51 3  51 14  71 2  71 11",
+    leftRev (bad5 r) (q_ p_).2 withIndices "
+      49 9  51 3  71 2  71 11",
+    leftRev (bad2 r) (q50 p1).2,
+    leftRev (bad3 r) (q_ p_).2 withIndices "
+      51 4  51 9  51 14  71 0  71 11  71 13",
     HiddenRules.implies (missReverseBack k h0 h15),
-    HiddenRules.implies (missReverse k h1 h15),
-    HiddenRules.implies (missReverse k h2 h15),
-    HiddenRules.implies (missReverse k h18 h4),
+    HiddenRules.implies (missReverse k h_ h_) withIndices "
+      1 15  2 15  18 4",
     hit18,
-    unitEq s8.left,
-    unitEq s8.right,
-    unitEq s9.left,
-    unitEq s9.right,
-    unitEq s11.left,
-    unitEq s11.right,
-    unitEq s13.left,
-    unitEq s13.right,
-    unitEq s14.left,
-    unitEq s14.right,
+    unitEq s_.left withIndices "
+      8  9  11  13  14",
+    unitEq s_.right withIndices "
+      8  9  11  13  14",
     cutHR F k r 0 p30 p9 r,
     cutH F k r 1 p2 p9 (rr r),
+    cutH F k r 1 p18 p14 (rr r),
     cutHR F k r 1 p15 p11 r,
     cutHR F k r 1 p15 p11 (rr r),
-    cutH F k r 1 p18 p14 (rr r),
     cutHR F k r 1 p71 p11 (rr r),
     cutLR F k r 2 p11 p14 (rr r),
-    cutL F k r 2 p14 p11 (rr r),
     cutLR F k r 2 p51 p14 (rr r),
+    cutL F k r 2 p14 p11 (rr r),
     unitEq (base.rows 0 1),
     unitEq (base.rows 0 2),
     unitEq (base.rows 0 3),
@@ -902,994 +390,306 @@ theorem Hexagon.Frame.testLow {X : Type*} {M : code.Rep X} {b d : ℕ}
     no4,
     no5,
     no7] "
--39 -40
-45 46 47 48
-53 54 55 56
-57 58 59 60
-77 78 79 80
-117 118 119 120
--127 -128
-133 134 135 136
-137 138 139 140
-141 142 143 144
--143
-197 198 199 200
-205 206 207 208
--215 -216
--219 -220
-221 222 223 224
--223
--279 -280
--287 -288
-293 294 295 296
-297 298 299 300
-301 302 303 304
--303
-349 350 351 352
--351
-353 354 355 356
-357 358 359 360
-365 366 367 368
--375 -376
-377 378 379 380
-381 382 383 384
--383
-397 398 399 400
-429 430 431 432
--431
-437 438 439 440
-445 446 447 448
-453 454 455 456
--459 -460
-461 462 463 464
--463
-525 526 527 528
-533 534 535 536
-537 538 539 540
-541 542 543 544
--543
-553 554 555 556
--556
-597 598 599 600
-605 606 607 608
-613 614 615 616
-621 622 623 624
--623
-721 722 723 724
--724
-725 726 727 728
--728
-729 730 731 732
--732
-733 734 735 736
--735
-741 742 743 744
--743
-759 760
-765 766 767 768
-773 774 775 776
-777 778 779 780
-797 798 799 800
-885 886 887 888
--888
-893 894 895 896
--895
-897 898 899 900
--899
-901 902 903 904
--903
-913 914 915 916
-917 918 919 920
-927 928
-933 934 935 936
-937 938 939 940
-941 942 943 944
--943
-957 958 959 960
-1097 1098 1099 1100
-1121 1122 1123 1124
--1124
-1125 1126 1127 1128
--1128
-1129 1130 1131 1132
--1132
-1141 1142 1143 1144
--1143
-1157 1158 1159 1160
-1165 1166 1167 1168
-1173 1174 1175 1176
-1179 1180
-1193 1194 1195 1196
--1196
-1201 1202 1203 1204
--1204
-1205 1206 1207 1208
--1208
-1209 1210 1211 1212
--1212
-1213 1214 1215 1216
--1215
-1217 1218 1219 1220
--1219
-1221 1222 1223 1224
--1223
-1225 1226 1227 1228
--1228
-1229 1230 1231 1232
--1231
-1233 1234 1235 1236
-1237 1238 1239 1240
-1245 1246 1247 1248
-1253 1254 1255 1256
-1257 1258 1259 1260
-1273 1274 1275 1276
--1276
-1281 1282 1283 1284
--1284
-1289 1290 1291 1292
--1292
-1441 1442 1443 1444
--1444
-1445 1446 1447 1448
--1448
-1449 1450 1451 1452
--1452
-1457 1458 1459 1460
--1459
-1477 1478 1479 1480
-1497 1498 1499 1500
-1557 1558 1559 1560
-2401 2402 2403 2404
--2404
-2409 2410 2411 2412
--2412
-2421 2422 2423 2424
--2423
-2437 2438 2439 2440
-2457 2458 2459 2460
-3925 3926 3927 3928
--3928
-3941 3942 3943 3944
--3943
-3957 3958 3959 3960
-3973 3974 3975 3976
-4005 4006 4007 4008
--4008
-4017 4018 4019 4020
--4019
-4021 4022 4023 4024
--4023
-4053 4054 4055 4056
-4057 4058 4059 4060
-4081 4082 4083 4084
--4084
-4085 4086 4087 4088
--4088
-4089 4090 4091 4092
--4092
-4093 4094 4095 4096
--4095
-4097 4098 4099 4100
--4099
-4101 4102 4103 4104
--4103
-4117 4118 4119 4120
-4125 4126 4127 4128
-4133 4134 4135 4136
-4137 4138 4139 4140
-5601 5602 5603 5604
--5604
-5605 5606 5607 5608
--5608
-5621 5622 5623 5624
--5623
-5637 5638 5639 5640
-5645 5646 5647 5648
-5681 5682 5683 5684
--5684
-5685 5686 5687 5688
--5688
-5689 5690 5691 5692
--5692
-5693 5694 5695 5696
--5695
-5697 5698 5699 5700
--5699
-5717 5718 5719 5720
-5725 5726 5727 5728
-5733 5734 5735 5736
-5761 5762 5763 5764
--5764
-5765 5766 5767 5768
--5768
-5781 5782 5783 5784
--5783
-5797 5798 5799 5800
-5805 5806 5807 5808
-5821 5822 5823 5824
--5823
--20 -360 -39
--48 -920 -39
--47 -935 -56
--104 -440 -119
--104 -448 -127
--117 -778 -137
--117 -778 -138
--142 -1217 -97
--142 -1237 -117
--163 -47 -208
--165 -142 -221
--176 -296 -215
--176 -300 -219
--198 -725 -165
--198 -741 -181
--198 -765 -206
--198 -766 -206
--206 -885 -165
--208 -936 -215
--208 -940 -219
--224 -1256 -215
--260 -380 -299
--294 -1097 -298
--294 -1098 -298
--299 -1159 -280
--301 -1221 -261
--302 -1221 -261
--342 -429 -350
--342 -430 -350
--349 -574 -333
--359 -775 -376
--367 -935 -376
--368 -960 -399
--379 -1175 -376
--381 -1206 -326
--381 -1210 -329
--384 -1240 -359
--429 -622 -462
--430 -622 -462
--445 -933 -453
--446 -933 -453
--487 -135 -536
--500 -356 -515
--541 -1201 -481
--542 -1201 -481
--544 -1236 -515
--555 -1499 -540
--584 -440 -599
--584 -456 -615
--597 -734 -574
--607 -915 -596
--605 -918 -597
--621 -1218 -577
--624 -1248 -607
--727 -135 -776
--730 -165 -726
--744 -440 -759
--742 -453 -773
--742 -453 -774
--800 -1560 -759
--885 -117 -917
--887 -135 -936
--893 -294 -934
--894 -294 -934
--897 -333 -893
--898 -333 -893
--898 -333 -894
--897 -342 -901
--897 -342 -902
--898 -342 -902
--898 -353 -913
--904 -440 -919
--941 -1221 -901
--942 -1221 -901
--958 -1557 -918
--958 -1558 -918
--1121 -6 -1126
--1121 -9 -1129
--1122 -9 -1129
--1122 -9 -1130
--1123 -59 -1180
--1127 -135 -1176
--1130 -165 -1125
--1141 -453 -1173
--1157 -742 -1142
--1193 -1446 -1125
--1195 -1479 -1160
--1201 -9 -1209
--1203 -59 -1260
--1206 -117 -1238
--1207 -135 -1256
--1209 -165 -1205
--1213 -261 -1221
--1214 -261 -1221
--1214 -261 -1222
--1213 -294 -1253
--1213 -294 -1254
--1217 -333 -1213
--1218 -333 -1213
--1218 -333 -1214
--1217 -342 -1222
--1218 -342 -1222
--1217 -354 -1234
--1220 -368 -1247
--1224 -440 -1239
--1222 -453 -1253
--1222 -453 -1254
--1225 -526 -1246
--1229 -574 -1214
--1230 -574 -1214
--1229 -577 -1217
--1230 -577 -1217
--1240 -776 -1255
--1245 -898 -1218
--1245 -918 -1237
--1245 -918 -1238
--1246 -918 -1238
--1258 -1125 -1205
--1257 -1157 -1237
--1257 -1158 -1237
--1257 -1174 -1253
--1257 -1174 -1254
--1257 -1194 -1274
--1281 -9 -1289
--1282 -9 -1289
--1283 -59 -1340
--1441 -6 -1446
--1442 -6 -1446
--1442 -9 -1449
--1442 -9 -1450
--1443 -59 -1500
--1446 -117 -1478
--1447 -135 -1496
--1449 -165 -1445
--1450 -165 -1445
--2410 -198 -2438
--2424 -440 -2439
--3927 -135 -3976
--3944 -440 -3959
--3960 -776 -3975
--4007 -135 -4056
--4017 -342 -4022
--4018 -342 -4022
--4055 -1099 -4060
--4086 -117 -4118
--4087 -135 -4136
--4089 -198 -4118
--4090 -198 -4118
--4126 -917 -4118
--4138 -1165 -4125
--5601 -6 -5606
--5602 -6 -5606
--5624 -440 -5639
--5640 -768 -5647
--5693 -294 -5734
--5694 -294 -5734
--5700 -368 -5727
--5784 -440 -5799
--5805 -918 -5797
--5805 -918 -5798
--5824 -1248 -5807
--1227 -1236
--355 -352
--1235 -1232
--353 -333 275
--354 -382 1235
--914 -898 355
--1233 -1217 355
--1202 -1213
--1202 -1214
--767 -48
--779 -60
--799 -80
--83 -120
--163 -200
--563 -600
--723 -760
--1123 -1160
--1203 -1240
--1443 -1480
--2403 -2440
--4083 -4120
--5603 -5640
--5683 -5720
--5763 -5800
--299 -780
--199 -176
--439 -416
--759 -736
--919 -896
--1239 -1216
--4119 -4096
--5719 -5696
--118 -94 279
--117 -141 1239
--197 -165 120
--198 -222 1239
--358 -326 120
--357 -333 279
--437 -401 40
--438 -410 200
--598 -574 279
--918 -894 279
--1158 -1142 439
--1237 -1201 40
--1238 -1202 40
--1237 -1221 439
--4118 -4102 439
--1238 1480
--1121 -1141
--1201 -1221
--721 -742
--1121 -1142
--1201 -1222
--1122 -1142
--885 -893
--885 -894
--487 -528
--567 -608
--887 -928
--1127 -1168
--1207 -1248
--1447 -1488
--4087 -4128
--5607 -5648
--5687 -5728
--5767 -5808
--275 -916
--207 -176
--447 -416
--527 -496
--927 -896
--1247 -1216
--4127 -4096
--5727 -5696
--46 -6 128
--45 -13 287
--205 -165 128
--206 -178 367
--366 -326 128
--365 -333 287
--445 -401 48
--446 -410 208
--445 -461 1247
--525 -541 1247
--606 -574 287
--1165 -1141 447
--1246 -1218 367
--1246 -1226 528
--1246 1488
--885 -897
--1205 -1217
--382 -142
--886 -897
--1206 -1217
--886 -898
--1209 -1217
--91 -136
--571 -616
--731 -776
--1131 -1176
--1211 -1256
--1451 -1496
--5691 -5736
--379 -1100
--55 -20
--295 -260
--455 -420
--535 -500
--935 -900
--1255 -1220
--4055 -4020
--4135 -4100
--5735 -5700
--54 -6 136
--53 -9 216
--134 -94 295
--133 -97 375
--293 -245 136
--454 -410 216
--534 -490 216
--533 -553 1496
--614 -574 295
--613 -577 375
--934 -886 136
--1174 -1126 136
--1174 -1130 216
--1253 -1205 136
--1254 -1218 375
--5734 -5686 136
--1254 1496
--1129 -1141
--1130 -1141
--1210 -1222
--1167 -208
--91 -140
--1131 -1180
--1211 -1260
--1291 -1340
--1451 -1500
--2411 -2460
--4091 -4140
--139 -104
--539 -504
--779 -744
--939 -904
--1179 -1144
--1259 -1224
--2459 -2424
--4059 -4024
--4139 -4104
--57 -9 220
--58 -22 459
--138 -94 299
--137 -97 379
--297 -261 459
--377 -329 220
--378 -342 459
--537 -481 60
--538 -490 220
--777 -729 220
--937 -885 140
--1257 -1205 140
--1258 -1210 220
--1257 -1273 1500
--1257 1340
--1258 1500
--1210 -1290
--1201 -1441
--1205 -1445
--1237 -1477
--1257 -1497
--1218 -1457
--1218 -1458
--554 -542
--1559 -1480
--395 -400
--79 -64
--319 -304
--479 -464
--959 -944
--77 -13 319
--78 -22 479
--397 -333 319
--398 -342 479
--797 -733 319
--798 -742 479
--957 -901 479
--9 -2409
--22 -2421
--22 -2422
--721 -2401
--777 -2457
--721 -2402
--777 -2458
--245 -3925
--261 -3941
--245 -3926
--261 -3942
--294 -3974
--918 -3957
--934 -3973
--918 -3958
--245 -4005
--261 -4021
--294 -4053
--298 -4057
--294 -4054
--298 -4058
--885 -4006
--886 -4006
--245 -4085
--261 -4101
--242 -4081
--294 -4133
--242 -4082
--294 -4134
--298 -4138
--897 -4097
--917 -4117
--937 -4137
--894 -4093
--938 -4137
--894 -4094
--165 -5605
--181 -5621
--198 -5637
--206 -5645
--198 -5638
--206 -5646
--1141 -5622
--165 -5685
--178 -5697
--198 -5717
--206 -5725
--178 -5698
--198 -5718
--206 -5726
--1121 -5681
--1165 -5725
--1173 -5733
--1130 -5689
--1166 -5725
--1130 -5690
--1166 -5726
--401 -5761
--461 -5821
--401 -5762
--461 -5822
--446 -5806
--1125 -5765
--1141 -5781
--1125 -5766
--1141 -5782
--1203 64
--144 1207
--224 1211
--1460 395
--1275
-515
-596
-39
-280
-127
-288
-215
-376
-219
-460
--721 -2410 -2437
--165 -722 -198
--885 -1202 -1245
--885 -1202 -1246
--1445 -1122 -1498
--885 -5682 -5726
--1141 -898 -938
--1141 -898 -1166
--1141 -4098 -4138
-6
-9
-13
-20
-22
-83
-91
-94
-97
-104
-163
-165
-176
-178
-181
-242
-245
-260
-261
-326
-329
-333
-342
-401
-410
-416
-420
-481
-487
-490
-496
-500
-504
-563
-567
-571
-574
-577
-584
--432
--1202 -1205 -1211 -1216 -1220 -1221
--1203 -1206 -1209 -1213 -1220 -1222
--1201 -1207 -1210 -1216 -1220 -1224
--1203 -1207 -1211 -1214 -1217 -1224
--40 0 627 0 0 2
--360 0 627 0 647 0 206 3
--279 0 628 0 17 2
--128 0 629 0 6 2
--448 0 629 0 653 0 210 3
--287 0 630 0 18 2
--216 0 631 0 13 2
--296 0 631 0 656 0 217 3
--375 0 632 0 28 2
--220 0 633 0 14 2
--300 0 633 0 656 0 218 3
--459 0 634 0 38 2
--2409 0 645 0 554 2
--55 0 647 0 471 2
--2421 0 648 0 555 2
--2422 0 648 0 556 2
--120 0 649 0 379 2
--136 0 650 0 463 2
--140 0 650 0 501 2
--139 0 653 0 508 2
--200 0 654 0 380 2
--5605 0 655 0 590 2
--5685 0 655 0 597 2
--199 0 656 0 392 2
--207 0 656 0 434 2
--5697 0 657 0 598 2
--5698 0 657 0 601 2
--5621 0 658 0 591 2
--4081 0 659 0 579 2
--4082 0 659 0 581 2
--3925 0 660 0 561 2
--3926 0 660 0 563 2
--4005 0 660 0 569 2
--4085 0 660 0 577 2
--295 0 661 0 472 2
--3941 0 662 0 562 2
--3942 0 662 0 564 2
--4021 0 662 0 570 2
--4101 0 662 0 578 2
--5761 0 667 0 611 2
--5762 0 667 0 613 2
--439 0 669 0 393 2
--447 0 669 0 435 2
--455 0 670 0 473 2
--528 0 672 0 423 2
--527 0 674 0 436 2
--535 0 675 0 474 2
--356 0 625 0 675 0 248 3
--539 0 676 0 509 2
--600 0 677 0 381 2
--608 0 678 0 424 2
--616 0 679 0 464 2
--349 0 665 0 680 0 235 3
--437 0 688 0 667 0 405 3
--118 0 690 0 651 0 399 3
--357 0 690 0 665 0 404 3
--598 0 690 0 680 0 407 3
--46 0 691 0 644 0 441 3
--205 0 691 0 655 0 443 3
--366 0 691 0 663 0 445 3
--45 0 693 0 646 0 442 3
--365 0 693 0 665 0 446 3
--606 0 693 0 680 0 451 3
--53 0 694 0 645 0 481 3
--454 0 694 0 668 0 485 3
--534 0 694 0 673 0 486 3
--133 0 696 0 652 0 483 3
--613 0 696 0 681 0 489 3
--57 0 697 0 645 0 517 3
--377 0 697 0 664 0 522 3
--538 0 697 0 673 0 525 3
--58 0 699 0 648 0 518 3
--297 0 699 0 662 0 521 3
--378 0 699 0 666 0 523 3
-2424 0 142 0 703 0 702 0 141 4
--197 0 704 0 655 0 401 3
--358 0 704 0 663 0 403 3
--54 0 705 0 644 0 480 3
--293 0 705 0 660 0 484 3
--438 0 708 0 668 0 406 3
-5700 0 192 0 714 0 713 0 191 4
-4083 0 160 0 717 0 716 0 159 4
-3927 0 146 0 719 0 718 0 145 4
--134 0 722 0 651 0 482 3
--614 0 722 0 680 0 488 3
-3944 0 148 0 724 0 723 0 147 4
-5763 0 197 0 728 0 727 0 196 4
--2459 0 762 0 514 2
-198 0 708 0 711 0 763 0 11 4
-359 0 689 0 764 0 743 0 26 4
-56 0 701 0 765 0 751 0 2 4
-294 0 695 0 722 0 766 0 19 4
-440 0 729 0 767 0 741 0 35 4
--5735 0 768 0 479 2
--4120 0 769 0 387 2
-135 0 705 0 771 0 754 0 7 4
-615 0 739 0 772 0 755 0 50 4
--5800 0 774 0 390 2
--5637 0 776 0 592 2
--5638 0 776 0 594 2
--5717 0 776 0 599 2
--5718 0 776 0 602 2
--725 0 655 0 776 0 219 3
--741 0 658 0 776 0 220 3
--722 0 776 0 655 0 636 3
--775 0 632 0 777 0 236 3
--3974 0 779 0 565 2
--4053 0 779 0 571 2
--4054 0 779 0 573 2
--4133 0 779 0 580 2
--4134 0 779 0 582 2
--119 0 780 0 653 0 209 3
--599 0 780 0 682 0 253 3
--2439 0 780 0 762 0 342 3
--3959 0 780 0 773 0 344 3
--536 0 783 0 672 0 247 3
--3976 0 783 0 770 0 343 3
--456 0 784 0 682 0 254 3
-117 0 704 0 799 0 742 0 5 4
-597 0 737 0 800 0 744 0 48 4
-533 0 803 0 734 0 753 0 42 4
-453 0 805 0 731 0 752 0 37 4
--734 0 680 0 807 0 255 3
-141 142 144 0 10 0 9 4
-726 727 0 56 0 790 0 55 4
-733 736 0 60 0 810 0 59 4
-742 744 0 62 0 791 0 61 4
-1201 1202 1203 0 100 0 99 4
-1221 1222 1224 0 110 0 109 4
-3973 3975 0 804 0 794 0 150 4
-4055 4056 0 796 0 795 0 157 4
-4135 4136 0 798 0 797 0 173 4
--727 -776 0 783 0 260 3
--742 -773 0 809 0 263 3
--742 -774 0 809 0 264 3
--897 -901 0 666 0 273 3
--1206 -1238 0 806 0 295 3
--1213 -1221 0 662 0 298 3
--1214 -1221 0 662 0 299 3
--1442 -1446 0 644 0 333 3
--141 1239 0 806 0 400 3
--894 -918 0 690 0 408 3
--1226 -1246 0 732 0 454 3
--553 1496 0 808 0 487 3
--1126 -1174 0 705 0 491 3
--1205 -1257 0 706 0 528 3
--933 0 692 0 730 0 809 0 246 0 245 0 36 4
-934 935 936 0 834 0 79 4
-896 -934 0 71 0 779 0 269 0 268 0 70 4
--894 919 920 4118 0 782 0 166 0 589 1 587 1 165 3 397 0 690 0 408 0 77 0 585 1 171 4
-4020 -4022 0 154 0 666 0 348 0 347 0 153 4
--721 -2410 0 801 0 776 0 341 2 635 2 143 3 138 0 559 1 557 1 137 2 386 2
--778 0 706 0 707 0 806 0 212 2 211 2 8 4
-777 779 780 0 840 0 66 4
--777 2460 0 775 0 560 1 558 1 144 4
--298 1100 -4055 0 156 0 477 1 838 1 725 0 155 3 779 0 229 1 228 1 84 2 349 2 574 1 572 1 158 2 515 2
--742 -1142 1159 0 729 0 409 0 290 0 93 3 86 0 420 0 418 0 85 2 383 2
-5725 5726 -5734 0 186 0 705 0 495 1 710 0 185 2 431 1 190 0 779 0 361 0 360 0 189 3 440 0 194 4
-379 0 761 0 757 0 29 3 661 0 227 2 651 0 706 0 707 0 652 0 520 0 8 1 519 3
--1100 0 846 0 470 2
--1175 0 632 0 846 0 239 3
--298 -4055 0 847 0 843 3
--1121 1142 5734 0 188 0 90 0 92 0 415 1 91 3 512 0 96 1 502 0 645 0 283 2 89 1 609 1 607 1 187 2 469 1 781 0 195 0 783 0 88 0 644 0 282 2 655 0 288 2 87 2 287 2 848 0 694 0 492 0 95 0 606 2
--768 -5640 5645 5646 0 176 0 388 0 178 0 359 2 182 3 430 0 709 0 177 1 644 0 357 0 356 0 175 4
--777 0 793 0 809 0 54 0 792 0 140 0 842 1 506 0 700 0 139 1 839 0 53 2 382 1 63 0 780 0 262 0 814 0 264 2 821 1 65 3 820 0 812 0 655 0 58 0 465 0 697 0 526 1 57 1 261 3
-779 780 0 852 0 841 3
--59 1121 -1180 0 90 0 502 0 645 0 86 0 286 0 85 1 285 2 284 2 89 4
-208 -5640 0 667 0 692 0 730 0 668 0 448 0 36 0 447 2 712 0 746 0 12 1 595 1 593 1 851 0 776 0 222 1 221 1 64 2 376 2
--886 900 0 73 0 461 1 459 1 72 4
-367 -898 -1218 1248 0 106 0 665 0 305 2 304 2 105 3 453 0 319 0 117 2 438 2
-355 -898 915 -1217 1236 0 372 0 735 0 114 0 681 0 317 0 316 0 113 3 369 0 373 0 115 1 308 1 25 0 276 2 76 3 665 0 370 2 433 2
--350 0 683 0 34 0 666 0 234 1 233 1 33 4
-352 0 24 0 859 0 740 0 23 4
--355 0 860 0 368 2
--898 -914 0 861 0 372 3
--898 915 -1217 1236 0 861 0 858 5
-544 -1201 0 45 0 671 0 250 0 249 0 44 4
--898 1218 -1247 0 123 0 698 0 783 0 152 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 377 1 759 0 756 0 3 2 100 0 438 1 106 0 632 0 631 0 712 0 655 0 223 0 746 0 12 3 224 1 793 0 809 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 747 0 749 0 27 3 309 0 108 0 107 0 303 2 105 1 375 0 625 0 626 0 738 0 750 0 807 0 257 0 49 2 256 1 863 3 251 0 864 1 99 2 294 2 110 0 666 0 306 2 662 0 299 2 109 3 513 0 697 0 104 0 102 0 460 0 457 0 101 2 687 2 462 0 103 1 529 0 119 0 531 1 331 0 125 0 504 0 533 1 124 0 645 0 330 0 329 0 122 4
--1445 1451 0 131 0 655 0 340 0 339 0 130 4
--59 -1125 -1160 -1257 -1446 1477 0 98 0 127 0 644 0 333 0 332 0 126 2 385 1 806 0 337 2 134 2 292 0 121 0 624 0 336 2 530 1 120 1 328 1 291 0 97 4
--918 1239 1240 -1245 0 321 2 320 2 116 4
--885 -1202 1247 1248 0 638 2 637 2 117 4
-544 -898 -1122 -1125 -1160 -1203 1218 -1237 -1246 1253 1254 -1257 0 108 0 112 0 830 0 732 0 733 0 865 2 45 0 47 0 736 0 758 0 698 0 783 0 152 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 377 1 671 0 524 0 43 3 129 0 455 1 428 0 536 1 759 0 756 0 3 2 867 4 128 0 866 1 505 1 639 2 537 1 135 2 252 0 468 1 831 0 46 1 540 1 44 0 450 0 41 1 313 0 111 2 367 1 626 0 738 0 750 0 807 0 627 0 712 0 655 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 257 0 49 2 256 1 861 0 858 3 107 3 476 0 118 3 296 0 621 0 10 0 214 0 9 0 400 2 780 0 310 0 110 0 729 0 412 1 109 1 396 1 106 0 662 0 300 0 105 0 104 0 467 0 499 0 103 0 102 0 833 0 101 1 685 6
--1203 1205 1216 1218 -1222 1253 1254 0 108 0 666 0 306 0 107 3 106 0 662 0 300 0 105 0 104 0 476 0 118 3 467 0 499 0 103 0 102 0 783 0 296 0 101 1 685 6
--1203 1205 1218 -1239 1253 1254 0 396 1 106 0 780 0 310 0 110 0 871 4 109 0 826 0 825 0 105 4
-544 -898 1121 1202 1218 -1246 -1257 0 86 0 628 0 698 0 783 0 152 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 230 1 100 0 864 1 99 2 384 1 90 0 391 1 853 0 377 1 759 0 756 0 3 2 854 2 96 0 512 1 92 0 510 1 814 0 844 1 91 0 498 0 497 0 89 2 466 1 848 0 809 0 289 2 95 1 327 2 326 2 833 0 872 3 627 0 712 0 655 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 322 2 116 0 325 1 324 1 93 3 383 0 88 0 500 0 642 2 730 0 452 0 94 3 426 0 705 0 491 1 87 0 870 2 85 4
-144 224 1239 0 16 0 776 0 402 1 15 0 10 0 828 0 9 1 655 0 216 3
-1202 1205 1218 -1239 1253 1254 0 780 0 310 0 110 0 100 0 872 0 99 0 419 1 416 1 109 4
-1239 -1256 0 783 0 296 0 631 0 226 0 874 0 621 2
--898 1121 1248 -1257 0 632 0 631 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 224 1 793 0 809 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 857 2 865 2 90 0 377 1 759 0 756 0 3 2 854 2 96 0 512 1 92 0 628 0 230 1 844 1 91 0 498 0 497 0 89 2 466 1 848 0 289 2 95 1 327 2 326 2 833 0 869 1 875 3 876 1 118 2 318 0 868 3 117 1 625 0 476 1 108 0 107 0 626 0 738 0 750 0 807 0 257 0 49 2 256 1 863 3 251 0 873 7
--59 1447 -1500 0 127 0 336 0 129 0 505 0 866 0 128 1 827 0 644 0 332 0 126 4
--1222 1255 1256 0 809 0 312 2 311 2 118 4
--59 -1203 1222 1238 1239 1257 1258 0 294 2 119 2 513 1 110 0 729 0 384 1 116 0 412 1 109 4
--353 -898 0 627 0 71 0 665 0 272 2 271 2 70 3 395 0 807 0 738 0 626 0 370 2 433 1 862 1 276 2 76 2 256 0 750 0 49 0 257 1 806 0 69 0 437 0 78 1 425 0 461 0 68 0 266 2 77 3 207 0 712 0 655 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 4
--898 1203 1213 1218 1222 1239 -1246 1257 0 777 0 627 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 322 2 688 0 100 0 638 1 99 0 410 0 116 3 242 0 31 0 664 0 104 0 110 0 416 1 109 3 513 0 455 1 428 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 377 1 759 0 756 0 3 2 878 2 532 0 119 3 503 0 645 0 293 2 103 1 241 0 30 1 735 0 861 0 881 0 25 1 371 2 369 1 114 0 108 0 625 0 864 0 251 1 626 0 738 0 750 0 807 0 257 0 49 2 256 1 863 2 107 3 622 0 874 0 621 1 686 3 106 0 105 1 680 0 315 0 314 0 113 4
--354 384 -1201 1211 1213 -1220 -1224 1239 0 31 0 664 0 104 0 645 0 293 2 103 1 241 0 30 1 371 2 369 1 114 0 622 0 874 0 621 1 686 3 106 0 105 1 680 0 315 0 314 0 113 4
--59 -354 384 -1201 1213 -1220 1222 1239 1257 0 131 0 110 0 416 1 109 3 883 3 503 1 513 0 119 1 532 1 505 0 645 0 127 0 336 0 534 1 126 1 335 2 334 2 130 4
-141 384 1205 1207 0 31 0 621 0 811 1 458 0 663 0 102 0 101 1 240 0 30 4
-384 -898 1203 1205 1213 1218 1222 1239 1257 0 108 0 625 0 100 0 828 0 885 3 427 1 865 2 882 6 117 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 637 1 99 0 864 0 251 1 626 0 738 0 750 0 807 0 627 0 712 0 655 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 257 0 49 2 256 1 863 2 107 3 735 0 861 0 881 0 25 1 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 377 1 759 0 756 0 3 2 884 9
--898 1203 1218 1222 1239 -1253 1257 0 777 0 779 0 301 0 705 0 493 1 886 0 242 1 806 0 102 0 865 2 882 6 627 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 266 2 77 1 868 3 117 3 427 0 101 1 295 2 621 0 828 0 811 1 214 1 116 4
--59 1203 1207 1218 1222 1239 1253 1257 0 621 0 874 1 622 1 503 1 876 1 108 0 652 0 828 0 811 1 213 1 107 3 476 0 118 1 496 1 783 0 338 0 878 2 532 0 119 2 513 1 110 0 109 0 106 0 826 0 779 0 302 0 105 3 100 0 416 0 99 1 684 1 777 0 127 0 129 0 468 0 866 0 128 1 827 0 644 0 332 0 126 2 385 1 414 0 806 0 214 1 116 3 242 0 885 4
--898 1203 1218 1222 1239 1257 0 887 5 698 0 783 0 152 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 377 1 759 0 756 0 3 2 888 2 427 1 865 2 876 1 108 0 625 0 100 0 869 1 99 0 864 0 251 1 626 0 738 0 750 0 807 0 627 0 712 0 655 0 223 0 746 0 12 3 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 257 0 49 2 256 1 863 2 107 3 476 0 118 1 779 0 302 0 882 6 117 0 777 0 735 0 861 0 881 0 25 1 884 2 242 1 868 4
--885 -1121 5727 0 88 0 644 0 282 2 655 0 90 0 92 0 418 1 415 1 91 3 512 0 96 1 502 0 645 0 283 2 89 1 288 2 87 2 426 1 712 0 223 0 746 0 12 3 500 0 850 2 184 0 190 0 779 0 361 0 360 0 189 3 398 0 789 0 788 0 193 3 389 0 604 1 183 1 640 2 845 0 608 0 605 0 94 4
--898 1239 -1257 0 777 0 632 0 631 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 224 1 793 0 809 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 747 0 749 0 27 3 768 0 362 2 890 1 877 2 427 0 833 0 828 0 885 1 242 1 102 0 101 1 295 2 621 0 811 1 214 1 116 4
--1125 1203 1207 1222 -1238 1257 1260 0 110 0 688 0 411 1 815 0 416 1 109 3 102 0 824 0 101 0 323 0 119 2 513 2
--898 1203 1207 1222 1239 0 705 0 777 0 621 0 874 1 622 1 503 1 891 2 88 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 500 0 632 0 631 0 224 1 793 0 809 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 747 0 749 0 27 3 768 0 362 2 890 1 377 1 759 0 756 0 3 2 854 2 96 0 512 1 92 0 628 0 230 1 844 1 91 0 642 2 730 0 452 0 94 3 426 0 90 0 498 0 497 0 89 2 466 1 848 0 289 2 95 1 832 0 87 0 892 4 10 0 828 0 9 1 214 1 116 3 242 0 885 2 876 1 318 2 696 0 889 2 494 0 118 0 493 3
-1443 -1446 0 127 0 827 0 644 0 332 0 126 4
-77 79 -368 397 400 479 -742 797 -901 -918 959 1559 0 54 0 792 0 417 0 53 2 382 1 63 0 648 0 548 0 4 3 378 0 552 0 67 3 265 1 666 0 550 0 32 2 238 1 553 0 83 1 281 1 280 1 136 4
--462 -622 0 683 0 34 0 244 0 243 0 33 4
--918 5799 -5805 0 785 0 365 2 364 2 202 4
--898 1207 1222 1239 0 199 0 88 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 500 0 632 0 631 0 224 1 793 0 809 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 747 0 749 0 27 3 768 0 362 2 890 1 377 1 759 0 756 0 3 2 854 2 96 0 512 1 92 0 628 0 230 1 844 1 91 0 642 2 730 0 452 0 94 3 426 0 90 0 498 0 497 0 89 2 466 1 848 0 289 2 95 1 832 0 87 0 618 1 616 1 198 2 432 1 106 0 876 1 129 0 893 1 384 1 621 0 10 0 828 0 9 1 214 1 116 1 414 1 385 0 894 1 102 0 824 0 101 0 535 1 128 2 338 2 496 0 705 0 493 0 118 2 476 1 108 0 652 0 213 1 107 1 305 2 304 2 105 3 438 0 428 1 455 0 868 3 117 3 205 0 541 0 82 0 633 0 225 1 641 2 706 0 527 0 80 2 511 1 75 0 666 0 275 2 74 0 874 1 622 1 503 1 323 0 891 2 119 2 513 1 110 0 109 0 279 0 278 0 81 3 546 0 22 0 662 0 232 0 231 0 21 3 544 0 54 0 792 0 417 0 53 2 382 1 63 0 394 1 813 0 551 0 133 0 539 1 538 1 132 3 623 1 542 1 549 0 620 1 543 0 646 0 547 0 895 5 545 1 40 0 738 0 750 0 807 0 257 0 49 2 259 0 52 0 681 0 258 0 51 1 896 0 39 0 614 1 612 1 204 3 366 2 692 0 449 0 36 1 615 1 780 0 201 0 619 1 617 1 200 3 363 2 897 2 203 4
--898 1222 1239 0 898 1 427 1 632 0 631 0 712 0 655 0 69 0 71 0 665 0 272 2 271 2 70 3 437 0 78 1 425 0 461 0 68 0 223 0 746 0 12 3 224 1 793 0 809 0 698 0 783 0 152 0 575 1 720 0 151 2 346 2 818 0 849 0 760 0 20 2 391 1 853 0 510 1 814 0 264 2 821 1 65 3 802 0 627 0 654 0 215 1 745 0 748 0 1 3 207 1 395 0 806 0 266 2 77 1 568 1 566 1 149 3 345 2 817 0 567 0 834 0 79 2 237 0 857 2 865 2 891 2 889 1 384 1 868 3 117 1 455 1 428 0 377 1 759 0 756 0 3 2 878 2 322 2 880 6 532 2
--898 1239 0 108 0 899 1 666 0 307 0 306 0 107 3 876 1 879 1 476 2
--1222 -1239 0 104 0 108 0 666 0 307 0 306 0 107 3 476 0 879 2 467 0 499 0 809 0 312 2 311 2 396 1 106 0 662 0 300 0 105 0 374 0 875 1 655 0 297 0 103 4
--1239 0 396 1 106 0 780 0 310 0 901 0 816 0 826 0 825 0 105 4
--898 0 902 0 900 2
-897 900 0 73 0 903 0 72 4
--298 0 633 0 712 0 632 0 783 0 69 0 152 0 847 0 843 2 818 1 346 0 720 0 151 1 576 0 575 0 68 2 267 2 425 1 78 0 437 1 836 1 834 0 79 2 237 0 657 0 444 0 746 0 12 3 225 1 75 0 666 0 475 1 73 0 903 0 72 0 274 2 273 2 74 3 511 0 164 0 627 0 778 0 208 0 745 0 748 0 1 3 207 1 780 0 277 2 71 0 665 0 270 2 70 1 837 3 776 0 353 0 352 0 163 2 507 1 170 0 729 0 413 1 726 0 169 3 516 0 583 1 174 0 588 0 586 0 80 4
-299 0 698 0 905 0 760 0 20 4
--780 0 906 0 391 2
--1159 0 628 0 906 0 230 3
-779 0 907 0 852 0 841 3
--60 0 909 0 377 2
--744 0 909 0 510 2
-59 0 910 0 759 0 756 0 3 4
-742 0 911 0 62 0 791 0 61 4
--773 0 913 0 821 2
--774 0 913 0 822 2
--1142 0 908 0 913 0 844 3
-776 0 793 0 915 0 914 0 65 4
--3960 -3975 0 917 0 345 3
--897 901 -1141 4100 4139 4140 0 633 0 75 0 666 0 274 2 74 3 511 0 168 0 584 1 167 1 643 2 174 0 588 0 586 0 80 3 780 0 180 0 596 1 715 0 179 3 358 2 787 0 786 0 181 3 855 0 225 3
-885 -934 0 69 0 705 0 490 1 68 2 425 1 836 0 437 0 78 2
--1166 -5734 0 610 1 608 1 845 3
-208 0 92 0 916 0 855 1 787 0 786 0 181 2 780 0 358 0 180 0 715 0 179 1 596 0 91 3 712 0 746 0 12 1 603 1 600 1 845 2 850 0 912 0 854 2 96 0 512 2
--1167 0 922 0 500 2
--47 0 922 0 654 0 215 3
--936 0 631 0 922 0 224 3
--940 0 633 0 922 0 225 3
-48 0 924 0 745 0 748 0 1 4
--920 0 627 0 927 0 207 3
-1165 1166 1168 0 923 0 94 4
--885 0 804 0 794 0 925 0 456 1 904 1 475 0 835 0 567 1 150 2 802 0 928 0 71 0 422 1 421 1 70 3 395 0 806 0 266 2 77 1 568 1 566 1 149 3 918 2
--934 0 930 0 920 2
-935 0 925 0 931 0 835 3
--900 0 932 0 475 2
--886 0 933 0 856 2
-897 0 933 0 904 2
-887 0 69 0 934 0 930 0 68 4
--893 0 665 0 935 0 270 3
--901 0 935 0 823 2
--902 0 666 0 935 0 274 3
--928 0 936 0 425 2
-904 0 75 0 939 0 938 0 74 4
-927 0 940 0 78 2
--939 0 941 0 511 2
--919 0 780 0 941 0 277 3
--896 0 942 0 437 2
-894 0 945 0 71 0 937 0 70 4
--4093 0 946 0 587 2
--4094 0 946 0 589 2
--918 0 946 0 829 2
-4118 0 928 0 944 0 946 0 837 4
-4096 0 166 0 948 0 947 0 165 4
-917 0 928 0 944 0 949 0 77 4
--4086 0 950 0 806 0 350 3
--4089 0 950 0 776 0 352 3
--4090 0 950 0 776 0 353 3
--4102 0 729 0 950 0 413 3
--4127 0 951 0 439 2
--4126 0 950 0 952 0 354 3
-4087 0 162 0 953 0 721 0 161 4
-4091 0 164 0 955 0 954 0 163 4
-4104 0 170 0 956 0 726 0 169 4
--4128 0 959 0 429 2
--4136 0 783 0 959 0 351 3
--4140 0 960 0 507 2
--4139 0 961 0 516 2
-4125 0 962 0 957 0 958 0 172 4
-4135 0 963 0 819 2
--4100 0 967 0 478 2
--1141 0 964 0 965 0 968 0 938 0 935 0 919 6
-1144 0 92 0 916 0 969 0 91 4
--1179 0 970 0 512 2
-1180 0 971 0 96 2
--1131 0 972 0 502 2
-1121 0 972 0 912 0 854 3
--1126 0 644 0 974 0 282 3
--1129 0 645 0 974 0 283 3
-5734 0 916 0 974 0 850 3
-1130 0 90 0 973 0 976 0 89 4
--1166 0 977 0 921 2
--1125 0 655 0 978 0 288 3
-1127 0 88 0 975 0 980 0 87 4
--1168 0 981 0 426 2
-1165 0 982 0 979 0 929 3
--4138 0 966 0 983 0 355 3
-4137 0 964 0 965 0 984 0 174 4
--937 0 985 0 586 2
--938 0 985 0 588 2
-0 926 0 943 0 987 0 986 0 80 4"
+0 625
+206 646 625
+4 630
+1 626
+209 652 626
+5 631
+2 627
+210 655 627
+6 632
+3 628
+211 655 628
+7 633
+553 644
+420 646
+561 647
+571 647
+367 648
+389 649
+396 649
+429 652
+368 653
+558 654
+560 654
+406 655
+413 655
+568 656
+579 656
+559 657
+564 658
+574 658
+592 659
+596 659
+554 659
+556 659
+421 660
+593 661
+597 661
+555 661
+557 661
+594 666
+598 666
+407 668
+414 668
+422 669
+379 671
+415 673
+423 674
+218 674 624
+430 675
+369 676
+380 677
+390 678
+261 679 664
+496 666 687
+462 650 689
+445 664 689
+464 679 689
+514 643 690
+498 654 690
+515 662 690
+447 645 692
+448 664 692
+469 679 692
+500 644 693
+519 667 693
+520 672 693
+452 651 695
+453 680 695
+504 644 696
+505 663 696
+525 672 696
+474 647 698
+455 661 698
+476 665 698
+96 701 702 158
+495 654 703
+511 662 703
+518 643 704
+501 659 704
+512 667 707
+127 712 713 167
+108 715 716 193
+99 717 718 191
+471 650 721
+472 679 721
+100 722 723 159
+131 726 727 201
+435 761
+16 762 710 707
+24 742 763 688
+9 750 764 700
+19 765 721 694
+30 740 766 728
+428 767
+375 768
+13 753 770 704
+41 754 771 738
+378 773
+566 775
+577 775
+569 775
+580 775
+297 775 654
+298 775 657
+635 654 775
+239 776 632
+600 778
+562 778
+572 778
+565 778
+575 778
+208 652 779
+220 681 779
+229 761 779
+230 772 779
+242 671 782
+255 769 782
+221 681 783
+12 741 798 703
+39 743 799 736
+35 752 733 802
+32 751 730 804
+275 806 679
+15 137
+44 789 172
+46 809 146
+47 790 147
+71 179
+76 155
+102 793 803
+106 794 795
+116 796 797
+245 782
+303 808
+322 808
+265 665
+326 805
+360 661
+309 661
+344 643
+444 805
+465 689
+517 731
+502 807
+522 704
+509 705
+31 351 301 808 729 691
+58 833
+53 276 338 778 148
+114 614 57 465 689 411 111 604 609 162 781
+104 290 346 665 160
+374 94 582 586 189 97 634 345 775 800
+14 259 272 805 706 705
+50 839
+98 583 587 774
+436 107 563 573 257 62 319 335 778 105 724 837 426 161
+371 63 537 540 175 67 279 466 728
+129 419 126 293 349 778 166 387 124 709 524 704 199
+475 14 454 651 706 705 650 215 660 26 756 760
+494 845
+241 845 632
+842 846
+618 69 523 693 847 248 64 308 654 278 643 176 782 130 780 395 125 606 610 65 356 644 397 205 433 66 532 152 177 200
+118 292 348 643 119 708 386 122 233 197 376 196
+321 45 507 696 391 173 654 811 819 49 820 322 813 223 779 203 370 43 838 95 699 401 841 190 791 171 808 792
+840 851
+65 307 325 63 247 175 644 397 177
+487 48 318 334 775 850 567 578 17 745 711 499 31 516 667 729 691 666
+54 481 485 149
+417 81 285 470 74 310 328 664 153
+493 442 664 56 305 23 282 79 443 405 78 362 312 680 156 734 461
+29 320 336 665 142 682
+22 739 858 140
+404 859
+461 860
+857 860
+37 352 302 670 144
+85 364 314 644 86 545 399 185 252 530 83 526 73 535 686 72 542 482 180 181 696 434 76 309 661 281 665 155 250 71 863 219 862 244 40 263 806 749 737 629 624 484 74 361 75 154 226 25 748 746 240 58 833 603 816 231 101 602 608 57 353 805 409 207 8 747 744 237 653 625 801 49 820 322 813 431 808 792 212 17 745 299 654 711 627 632 153 417 179 10 755 758 488 852 492 20 759 848 817 256 103 719 588 52 485 381 204 416 53 304 323 664 148 174 192 782 697 184
+89 365 316 654 188
+70 266 288 84 510 253 623 183 249 91 331 805 373 87 289 344 643 186 178
+80 268 286
+81 637 638
+684 72 832 180 73 486 393 181 74 327 661 153 410 76 446 728 155 227 779 444 15 296 137 620 251 82 425 75 857 860 244 40 263 57 353 805 409 207 8 747 744 237 653 17 745 299 654 711 625 806 749 737 629 366 77 283 34 450 37 552 38 830 394 243 92 549 636 400 865 88 866 10 755 758 548 384 528 187 36 506 670 488 852 492 20 759 848 817 256 103 719 588 52 485 381 204 416 53 304 323 664 148 174 192 782 697 757 735 170 144 864 732 731 829 182 154
+684 72 251 782 180 73 486 393 82 425 181 74 327 661 153 75 281 665 154
+74 824 825 76 870 155 227 779 153 410
+63 869 64 522 704 382 68 451 729 642 490 176 371 67 363 269 80 343 57 353 805 409 207 8 747 744 237 653 17 745 299 654 711 625 871 832 270 287 69 357 808 847 392 65 543 483 66 843 813 431 152 433 205 853 10 755 758 488 852 492 177 372 71 863 179 238 20 759 848 817 256 103 719 588 52 485 381 204 416 53 304 323 664 148 174 192 782 697 630 175
+260 654 15 827 137 18 463 775 138
+76 533 538 71 871 179 155 227 779
+620 873 214 627 251 782
+872 219 862 244 40 263 806 749 737 629 75 154 425 624 81 867 228 82 875 874 868 832 270 287 69 357 847 392 65 543 483 66 843 238 630 152 433 205 853 10 755 758 488 177 864 856 240 58 833 603 816 231 101 602 608 57 353 805 409 207 8 747 744 237 653 625 801 49 820 322 813 431 852 492 20 759 848 817 256 103 719 588 192 782 697 808 792 212 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 627 632
+87 289 643 826 88 865 400 187 253 186
+82 311 329 808
+76 446 80 372 728 155 434 83 250
+8 747 744 237 653 17 745 299 654 711 207 57 353 52 485 381 204 416 174 805 263 40 749 244 56 305 861 493 442 629 737 806 409 53 304 323 664 148 625
+78 284 342 679 74 153 685 620 873 621 75 862 244 40 263 806 749 737 629 219 863 624 154 156 405 460 23 880 860 734 27 262 73 358 644 398 83 531 877 10 755 758 488 852 492 20 759 848 817 256 103 719 588 192 782 697 384 528 434 76 533 155 181 663 141 217 80 497 71 638 179 687 343 57 353 805 409 207 8 747 744 237 653 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 625 776
+78 284 342 679 74 153 685 620 873 621 156 405 460 27 262 73 358 644 181 663 141
+89 315 330 87 546 253 186 644 400 531 83 434 398 882 76 533 155 188
+27 273 72 180 662 544 810 620 141
+883 10 755 758 488 852 492 20 759 848 817 256 103 719 588 192 782 697 23 880 860 734 75 862 244 40 263 57 353 805 409 207 8 747 744 237 653 17 745 299 654 711 625 806 749 737 629 219 863 71 637 52 485 381 204 416 53 304 323 664 148 174 81 881 864 383 884 827 179 624 154
+80 296 810 827 620 326 72 383 81 867 57 353 409 207 8 747 744 237 653 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 625 881 864 180 805 217 885 503 704 267 778 776
+884 217 80 296 805 527 373 87 289 643 826 88 865 394 187 186 776 683 71 533 179 74 280 778 825 153 76 155 434 83 531 877 254 782 529 82 425 75 295 810 827 651 154 875 398 621 873 620
+867 217 883 23 880 860 734 776 81 881 280 778 82 425 75 862 244 40 263 57 353 805 409 207 8 747 744 237 653 17 745 299 654 711 625 806 749 737 629 219 863 71 868 179 624 154 875 864 383 887 10 755 758 488 852 492 20 759 848 817 256 103 719 588 52 485 381 204 416 53 304 323 664 148 174 192 782 697 886
+68 617 607 844 639 123 616 377 128 787 788 412 126 293 349 778 166 198 849 490 17 745 299 711 382 64 308 65 356 644 397 205 433 66 532 537 152 177 654 278 643 176
+80 296 810 620 326 72 180 217 884 827 832 383 876 889 805 52 485 381 204 416 53 304 323 664 148 174 776
+434 83 313 72 823 180 76 533 814 513 687 155
+503 82 473 888 695 228 875 884 217 80 296 15 827 137 891 64 831 69 357 847 392 65 543 483 177 382 68 451 729 642 66 843 238 630 152 433 205 853 10 755 758 488 889 805 49 820 322 813 431 852 492 20 759 848 817 256 103 719 588 192 782 697 808 792 490 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 176 890 398 621 873 620 776 704
+87 289 643 826 186
+93 324 340 61 459 216 28 478 665 224 51 479 489 11 477 647 203 370 43 536 791 171
+29 274 337 142 682
+134 271 294 784
+135 896 234 133 585 591 168 779 601 31 449 691 235 136 595 599 33 895 42 264 680 145 222 40 263 806 749 737 143 440 894 456 645 438 619 457 403 622 90 550 551 157 458 812 408 203 370 43 536 791 171 439 21 350 300 661 139 441 60 355 306 76 155 434 83 890 313 398 621 873 55 339 665 150 432 59 508 705 640 213 628 151 491 169 81 867 528 384 417 74 310 328 75 295 651 154 425 82 503 704 529 254 88 547 72 823 180 893 373 527 80 296 15 827 137 620 372 892 187 875 153 388 132 584 590 64 831 69 357 847 392 65 543 483 177 382 68 451 729 642 66 843 238 630 152 433 205 853 10 755 758 488 889 25 748 746 240 58 833 603 816 231 101 602 608 57 353 805 409 207 8 747 744 237 653 625 801 49 820 322 813 431 852 492 20 759 848 817 256 103 719 588 192 782 697 808 792 212 627 632 490 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 176 202
+531 879 343 877 10 755 758 488 384 528 81 867 372 888 890 864 856 240 58 833 603 816 231 101 602 608 57 353 805 409 207 8 747 744 237 653 625 801 49 820 322 813 431 852 492 20 759 848 817 256 103 719 588 192 782 697 808 792 212 17 745 299 52 485 381 204 416 53 304 323 664 148 174 654 711 627 632 383 897
+425 878 875 75 281 341 665 898 154
+73 359 654 874 480 74 327 661 153 410 311 329 808 486 393 878 425 75 281 341 665 154 181
+74 824 825 815 900 227 779 153 410
+899 901
+54 902 149
+59 615 605 117 576 437 113 725 467 728 164 402 110 291 347 775 836 53 354 664 148 225 779 207 8 747 744 236 777 625 195 432 55 265 277 54 902 149 424 665 150 213 17 745 468 656 240 58 833 835 416 204 381 246 52 588 612 103 719 256 817 842 846 192 174 782 632 711 628
+20 759 904 697
+492 905
+238 905 630
+840 851 906
+488 908
+431 908
+10 755 758 909
+47 790 147 910
+820 912
+821 912
+843 912 907
+49 913 914 792
+231 916
+213 854 121 785 786 232 120 714 589 165 779 59 615 605 117 641 112 613 163 432 55 277 665 150 628
+204 416 835 381 52 521 704 174
+844 607 611
+433 205 853 911 849 844 570 581 17 745 711 66 589 120 714 165 232 779 121 785 786 854 915 152
+490 921
+237 653 921
+212 921 627
+213 921 628
+8 747 744 923
+207 926 625
+68 922
+917 101 602 608 57 353 805 409 53 534 539 148 927 801 102 603 834 424 903 541 924 793 803
+919 929
+834 930 924
+424 931
+855 932
+903 932
+52 929 933 174
+354 934 664
+822 934
+277 934 665
+381 935
+55 937 938 150
+204 939
+432 940
+225 940 779
+416 941
+53 936 148 944
+604 945
+609 945
+828 945
+836 945 943 927
+111 946 947 162
+57 948 943 927
+332 805 949
+291 775 949
+347 775 949
+467 949 728
+418 950
+333 951 949
+109 720 952 194
+110 953 954 195
+113 725 955 164
+385 958
+258 958 782
+402 959
+437 960
+115 957 956 961
+818 962
+427 966
+918 934 937 967 964 963
+66 968 915 152
+433 969
+205 970
+397 971
+853 911 971
+278 973 643
+356 973 644
+849 973 915
+65 975 972 177
+920 976
+308 977 654
+64 979 974 176
+382 980
+928 978 981
+317 982 965
+117 983 964 963
+615 984
+605 984
+59 985 986 942 925"
 
 end RACatalog.S0N2.RA79.PairSamples

@@ -117,15 +117,100 @@ set_option maxRecDepth 100000 in
 "
     )
 }
-pub(super) fn close<T: AsRef<str>>(terms: &[T], lines: &str) -> String {
-    format!(
-        "  closeRup [\n    {}] \"\n{lines}\"\n",
-        terms
-            .iter()
-            .map(AsRef::as_ref)
-            .collect::<Vec<&str>>()
-            .join(",\n    ")
-    )
+
+// Group applications of the same lemma. A placeholder like p_ in the
+// template stands for the local p17 when its next index is 17. Restrict
+// substitution to the numbered locals used by the probe generators.
+fn template(term: &str) -> (String, Vec<usize>) {
+    let mut pattern = String::new();
+    let mut indices = Vec::new();
+    for part in term.split_inclusive(|c: char| !c.is_alphanumeric() && c != '_') {
+        let word = part.trim_end_matches(|c: char| !c.is_alphanumeric() && c != '_');
+        if matches!(
+            word.as_bytes().first(),
+            Some(b'p' | b'f' | b'h' | b'a' | b'q' | b'w' | b's' | b'g' | b'c')
+        ) {
+            if let Ok(i) = word[1..].parse::<usize>() {
+                pattern.push_str(&word[..1]);
+                pattern.push('_');
+                pattern.push_str(&part[word.len()..]);
+                indices.push(i);
+                continue;
+            }
+        }
+        pattern.push_str(part);
+    }
+    (pattern, indices)
+}
+
+pub(super) fn close<T: AsRef<str>>(terms: &[T], chains: &[Vec<usize>]) -> String {
+    // Group in first-occurrence order. Only initial clauses change numbers.
+    let mut groups = Vec::new();
+    let mut positions = HashMap::new();
+    for (i, t) in terms.iter().enumerate() {
+        let (pattern, args) = template(t.as_ref());
+        let group = if args.is_empty() {
+            groups.len()
+        } else {
+            *positions.entry(pattern.clone()).or_insert(groups.len())
+        };
+        if group == groups.len() {
+            groups.push((pattern, Vec::new()));
+        }
+        groups[group].1.push((i, args));
+    }
+
+    let mut out = String::from("  closeRup [");
+    let mut index = vec![0; terms.len()];
+    let mut next = 0;
+    for (pattern, group) in groups {
+        if next > 0 {
+            out.push(',');
+        }
+        out.push_str("\n    ");
+        if group.len() < 3 {
+            for (j, (i, _)) in group.into_iter().enumerate() {
+                if j > 0 {
+                    out.push_str(",\n    ");
+                }
+                out.push_str(terms[i].as_ref());
+                index[i] = next;
+                next += 1;
+            }
+        } else {
+            write!(out, "{pattern} withIndices \"").unwrap();
+            let mut len = 0;
+            for (i, args) in group {
+                if len == 0 || len >= 90 {
+                    out.push_str("\n      ");
+                    len = 0;
+                } else {
+                    out.push_str("  ");
+                    len += 2;
+                }
+                let start = out.len();
+                for (j, arg) in args.iter().enumerate() {
+                    if j > 0 {
+                        out.push(' ');
+                    }
+                    write!(out, "{arg}").unwrap();
+                }
+                len += out.len() - start;
+                index[i] = next;
+                next += 1;
+            }
+            out.push('"');
+        }
+    }
+    out.push_str("] \"");
+    for chain in chains {
+        for (j, &id) in chain.iter().enumerate() {
+            out.push(if j == 0 { '\n' } else { ' ' });
+            write!(out, "{}", index.get(id).copied().unwrap_or(id)).unwrap();
+        }
+    }
+    out.push_str("\"\n");
+    out
 }
 
 struct Proof {
@@ -443,5 +528,30 @@ impl Proof {
             self.joint(i, j, s, &format!("c{j}.hl"));
         }
         self.prefix(early);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn indexed_premises_preserve_projections_and_references() {
+        let terms = [
+            "leftRev (bad1 r) (q12 p3).1",
+            "unitEq h9",
+            "leftRev (bad1 r) (q5 p8).1",
+            "leftRev (bad1 r) (q2 p17).1",
+        ];
+        let text = close(&terms, &[vec![1, 2], vec![3, 4, 0]]);
+        assert_eq!(
+            text,
+            "  closeRup [
+    leftRev (bad1 r) (q_ p_).1 withIndices \"
+      12 3  5 8  2 17\",
+    unitEq h9] \"
+3 1
+2 4 0\"\n"
+        );
     }
 }
