@@ -29563,7 +29563,10 @@
         {
           "cycles": ["rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "eight-point-game"
+          }
         },
         {
           "cycles": ["aaa", "rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],

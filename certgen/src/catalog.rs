@@ -915,14 +915,15 @@ impl Algebra {
         self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b45d11ded745041041"
     }
 
-    /// The table used in the network game for 760.
-    pub fn is_ra760(&self) -> bool {
-        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x1afdbd0fe9de459dfe13dee6c5041041"
-    }
-
-    /// The table used in the network game for 771.
-    pub fn is_ra771(&self) -> bool {
-        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x1afdbd0fe9de459ddd13ded745041041"
+    /// Match a stored network game by its exact converse and cycle table.
+    pub fn network_game(&self) -> Option<usize> {
+        if self.conv != [0, 1, 2, 4, 3] {
+            return None;
+        }
+        let mask = mask_literal(self);
+        crate::network::positions::GAMES.iter()
+            .find(|g| format!("0x{:x}", g.mask) == mask)
+            .map(|g| g.number)
     }
 
     /// The table used in the network game for 1048.
@@ -1540,8 +1541,10 @@ end {namespace}.RA{index}
 }
 
 fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
+    let game_module;
     let (module, theorem): (&str, String) = match cert {
         Some(Cert::Obstruction { name: proof }) => {
+            let game_namespace;
             let (module, namespace) = match proof.as_str() {
                 "crossing-graph" => {
                     assert_eq!(own, module_name(0, 2, 79));
@@ -1558,14 +1561,12 @@ fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg
                     assert!(own_alg.is_ra1041());
                     ("Solution.Theory.Blocks.Nonrepresentable", "Blocks.RA1041")
                 }
-                "eight-point-game" if own_alg.is_ra760() => {
-                    assert_eq!(own, module_name(2, 1, 760));
-                    ("Solution.Theory.RA760.Nonrepresentable", "RA760")
-                }
                 "eight-point-game" => {
-                    assert_eq!(own, module_name(2, 1, 771));
-                    assert!(own_alg.is_ra771());
-                    ("Solution.Theory.RA771.Nonrepresentable", "RA771")
+                    assert_eq!(own_alg.network_game(), Some(index));
+                    assert_eq!(own, module_name(2, 1, index));
+                    game_module = format!("Solution.Theory.RA{index}.Nonrepresentable");
+                    game_namespace = format!("RA{index}");
+                    (game_module.as_str(), game_namespace.as_str())
                 }
                 "profile-game" => {
                     assert_eq!(own, module_name(2, 1, 1048));

@@ -215,19 +215,50 @@ fn generate(table: &Table, positions: &str, mut output: impl FnMut(&str)) {
     assert_eq!(last, "1");
 }
 
-pub(crate) fn run(
-    args: &[String],
-    number: usize,
-    table: Table,
-    positions: &str,
-) -> anyhow::Result<()> {
-    let stage = super::Stage {
-        name: "Edge",
-        import: "Game",
-        prior: None,
-        conclusion: "M.Excluded",
-    };
-    super::run(args, number, table, &[stage], |_, emit| {
-        generate(&table, positions, emit)
-    })
+// The masks encode the cycles (h,b,a) at bit 25h + 5b + a, as in the
+// catalogue. Only the type with converse [0,1,2,4,3] is supported here.
+pub(crate) struct Game {
+    pub number: usize,
+    pub mask: u128,
+    positions: &'static str,
+}
+
+pub(crate) const GAMES: &[Game] = &[
+    Game {
+        number: 760,
+        mask: 0x1afdbd0fe9de459dfe13dee6c5041041,
+        positions: include_str!("../ra760/positions.txt"),
+    },
+    Game {
+        number: 771,
+        mask: 0x1afdbd0fe9de459ddd13ded745041041,
+        positions: include_str!("../ra771/positions.txt"),
+    },
+    Game {
+        number: 783,
+        mask: 0x1afdbd0fe9de459dbf13def745041041,
+        positions: include_str!("../ra783/positions.txt"),
+    },
+];
+
+impl Game {
+    pub fn run(&self, args: &[String]) -> anyhow::Result<()> {
+        // For xy = h and xz = a, bit b of table[h][a] permits yz = b.
+        let table: Table = std::array::from_fn(|h| {
+            std::array::from_fn(|a| {
+                (0..5).fold(0, |row, b| {
+                    row | (((self.mask >> (25 * h + 5 * b + a)) & 1) as u8) << b
+                })
+            })
+        });
+        let stage = super::Stage {
+            name: "Edge",
+            import: "Game",
+            prior: None,
+            conclusion: "M.Excluded",
+        };
+        super::run(args, self.number, table, &[stage], |_, emit| {
+            generate(&table, self.positions, emit)
+        })
+    }
 }
