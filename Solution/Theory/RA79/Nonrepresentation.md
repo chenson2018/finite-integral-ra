@@ -66,45 +66,43 @@ lake build Solution.Catalog.Atoms5.S0N2.RA0079
 The generated files use [`closeRup`](ClauseProof.lean) to reconstruct
 deductions by reverse unit propagation. Starting with Lean proofs of
 the initial clauses, the tactic uses hints to build proof terms.
-Lean's kernel checks those terms. The build requires neither Python
-nor an external solver.
+Lean's kernel checks those terms. The build uses only the checked-in
+Lean sources and the project's Lean dependencies.
 
-## Reproducing the SAT inputs
+## Regenerating the proofs
 
-From the repository root, run the following command to repeat the searches
-and check all 113 generated Lean modules. It uses Cargo and the project's
-Lean toolchain. [`uv`](https://docs.astral.sh/uv/) supplies a temporary Python
-environment with the version of Python-SAT used in the original searches.
+From the repository root, repeat the searches and compare all 113
+generated modules with the checked-in files.
 
 ```sh
-uv run --no-project --python 3.12 --with python-sat==1.9.dev27 \
-  lake env cargo run --release --locked --manifest-path certgen/Cargo.toml -- ra79 .
+cargo run --release --locked --manifest-path certgen/Cargo.toml -- ra79 .
 ```
 
-If `python3` already has that package, run just the `lake env` command.
-The [Rust generator](../../../certgen/src/ra79/mod.rs) runs the searches,
-selects the clauses needed for each contradiction, and writes 39 compressed
-JSON files to a temporary directory. It uses CaDiCaL 3.0.1 from `lake env`
-and Glucose through Python-SAT. A [Python adapter](../../../certgen/src/ra79/adapter.py)
-shares the clause enumerators with the Lean generators, so the numbering
-of premises agrees on both sides.
+The [Rust generator](../../../certgen/src/ra79/mod.rs) uses Varisat,
+the SAT solver already linked into `certgen`. The [probe constraints](../../../certgen/src/ra79/constraints/mod.rs)
+and [cell tests](../../../certgen/src/ra79/cells/mod.rs) encode possible
+labels as Boolean variables. A clause lists alternatives, at least one
+of which must hold. For example, a forbidden triangle gives the clause
+that at least one of its three labels is absent.
 
-The [reproduction check](high_triangles/lean/check_generated.py) copies the
-generators and the remaining plain JSON inputs to a fresh directory, adds
-the regenerated archives, and compares the generated files byte for byte
-with the dependencies of `Nonrepresentable.lean`. The check fails on missing,
-extra, or changed files. It leaves the working tree untouched.
+For each contradiction, the [solver interface](../../../certgen/src/ra79/solver.rs)
+follows the proof dependencies back to the original clauses. Solving again
+with just these clauses often gives a smaller proof. The [Lean generator](../../../certgen/src/ra79/lean/mod.rs)
+provides a proof of each premise and [reconstructs the deductions](../../../certgen/src/ra79/rup.rs)
+in the order needed by `closeRup`. The comparison follows imports from
+[Nonrepresentable.lean](Nonrepresentable.lean) and reports missing, extra,
+or changed modules. It leaves the repository untouched by default.
 
-To keep the archives for inspection, append `--out /tmp/ra79-inputs` to the
-command above. This runs just the input generation stage. Choose an empty
-or new directory. The archive writer preserves the original gzip headers.
-Byte-for-byte archive reproduction was tested with CPython 3.12 and zlib
-1.3. A different compressor can change the gzip bytes without changing the
-proof inputs.
-
-To repeat the Lean source comparison with those inputs, run the following
-command using only the Python standard library.
+To inspect the inputs or change how Lean proofs are printed without
+repeating the SAT searches, save the inputs to a new or empty directory
+and replay them.
 
 ```sh
-python3 -B Solution/Theory/RA79/high_triangles/lean/check_generated.py /tmp/ra79-inputs
+certgen/target/release/certgen ra79 . --out /tmp/ra79-inputs
+certgen/target/release/certgen ra79 . --from /tmp/ra79-inputs
 ```
+
+The directory contains one JSON file per search case. These files are
+temporary and need not be committed. Append `--write` to any of the
+commands above to replace changed generated modules. Then rerun
+`lake build Solution.Catalog.Atoms5.S0N2.RA0079` to check the proof.

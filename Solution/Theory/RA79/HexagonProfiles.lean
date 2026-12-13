@@ -8,7 +8,7 @@ public import Mathlib.Data.Fin.VecNotation
 # Five coordinates of the ordinary six-cycle profiles
 
 Rows are the distinct projections to coordinates 0 through 4 of the first
-table in `high_triangles/rectangle/hexfinish.py`, sorted as Python tuples of
+table in `certgen/src/ra79/constraints/cycles.rs`, sorted lexicographically as
 tuples of signed integers. Bits 0 through 3 encode positive red, negative
 red, forward blue and reverse blue in the chosen orientation.
 -/

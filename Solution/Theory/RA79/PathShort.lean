@@ -9,7 +9,7 @@ public import Solution.Theory.RA79.PathSides
 /-!
 # The ten finite tables for a connected graph with a nontrivial path
 
-These are the instances of `tree` from `high_triangles/parallel/short.py`.
+These are the instances of `Layout.tree` from `certgen/src/ra79/cells/layout.rs`.
 The first internal sign is normalized to label 0. The parameter same
 indicates whether the last two internal signs are also label 0.
 -/

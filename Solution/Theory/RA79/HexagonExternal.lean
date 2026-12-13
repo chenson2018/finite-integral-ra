@@ -12,7 +12,7 @@ public import Solution.Theory.RA79.HexagonExternal3
 # An external probe and a separated partner
 
 A monochromatic edge has endpoints hitting the cycle only on opposite
-sides. The first four tests of `rectangle/hexextra.py` force one of the
+sides. The four `hexextra` tests in `certgen` force one of the
 four signed targets of these endpoints to miss its opposite side.
 Choose such a probe as high and orient a hit to the first high vertex.
 -/
