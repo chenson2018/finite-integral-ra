@@ -35626,7 +35626,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "baa", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "transpose-blocks"
+          }
         },
         {
           "cycles": ["rrr", "abb", "baa", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],

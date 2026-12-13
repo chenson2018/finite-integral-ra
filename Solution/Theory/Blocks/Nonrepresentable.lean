@@ -16,15 +16,18 @@ public import Solution.Theory.Blocks.ThreeSteps
 
 namespace RACatalog.S2N1.Blocks.RA1041
 
-open Cslib.RelationAlgebra IntegralAtom
+open Cslib.RelationAlgebra IntegralAtom Encoding
 
 /-- Any representation would induce a three-block chart. Such a chart
 cannot supply all the required witnesses. -/
 theorem not_representable : ¬ Representable (ComplexAlgebra ra1041) := by
   intro h
   obtain ⟨X, inst, ⟨M⟩⟩ :=
-    (show C.Sound ra1041 from cycleCodeSound _).representable_iff.mp h
-  obtain ⟨R⟩ := (chart M).from_chart
+    sound1041.representable_iff.mp h
+  have no : (chart M).Restriction 0 := by
+    intro x y xy ne i j k ij ik jk
+    exact Many.noCommon ((chart M).frame x y xy ne) ij ik jk
+  obtain ⟨R⟩ := (chart M).from_chart no
   exact Three.impossible R
 
 end RACatalog.S2N1.Blocks.RA1041

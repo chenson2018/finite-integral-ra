@@ -140,6 +140,7 @@
 //!   refutations.
 //! * `obstruction` selects a Lean proof that rules out all representations of one algebra.
 //!   The `crossing-graph` proof for number 79 of 83 is in `Solution/Theory/RA79/Nonrepresentable.lean`.
+//!   The `transpose-blocks` proof for 1020 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable1020.lean`.
 //!   The `exterior-blocks` proof for 1041 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable.lean`.
 //!   The finder matches both the converse and the full cycle table.
 //! * `refutation`: a proof that there is no representation. Starting from a single point, each
@@ -2563,8 +2564,9 @@ pub fn run(path: &Path, redo: bool, all: bool) {
         ("patches", |alg, known, _| find_patches(alg, known)),
         ("quads", |alg, _, _| crate::quads::search(alg, crate::slow::QUADS_ROUNDS)),
     ];
-    let negative: [(&str, Finder); 5] = [
+    let negative: [(&str, Finder); 6] = [
         ("obstruction", |alg, _, _| alg.is_ra79().then(|| Cert::Obstruction { name: "crossing-graph".into() })),
+        ("obstruction", |alg, _, _| alg.is_ra1020().then(|| Cert::Obstruction { name: "transpose-blocks".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1041().then(|| Cert::Obstruction { name: "exterior-blocks".into() })),
         ("subalgebra", |alg, known, _| find_subalgebra(alg, known)),
         ("refutation", |alg, _, _| find_refutation(alg)),

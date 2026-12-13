@@ -5,13 +5,15 @@ use super::close;
 use anyhow::Result;
 use std::fmt::Write;
 use Request::*;
+pub(super) mod transpose;
 
 type I = i32;
 const P: std::ops::Range<I> = 0..9;
 const H: std::ops::Range<I> = 0..3;
 
-fn ok(a: I, b: I, c: I) -> bool {
-    (0x5dfbafe >> (9 * a + 3 * b + c)) & 1 != 0
+const SHIFTED: I = 0x5dfbafe;
+fn ok(table: I, a: I, b: I, c: I) -> bool {
+    (table >> (9 * a + 3 * b + c)) & 1 != 0
 }
 fn coord(p: I, d: I) -> I {
     if d == 0 {
@@ -20,8 +22,8 @@ fn coord(p: I, d: I) -> I {
         p % 3
     }
 }
-fn link(p: I, q: I, h: I) -> bool {
-    ok(p / 3, h, q / 3) && ok(p % 3, h, q % 3)
+fn link(table: I, p: I, q: I, h: I) -> bool {
+    ok(table, p / 3, h, q / 3) && ok(table, p % 3, h, q % 3)
 }
 fn v(i: I, p: I) -> I {
     1 + 9 * i + p
@@ -58,12 +60,12 @@ fn ne(i: I, j: I) -> String {
     }
 }
 fn choices(i: I, j: I, p: I, d: I, h: I, a: I) -> Vec<I> {
-    P.filter(|&q| link(p, q, h) && coord(q, d) == a)
+    P.filter(|&q| link(SHIFTED, p, q, h) && coord(q, d) == a)
         .map(|q| e(i, j, p, q, h))
         .collect()
 }
 type Rows = Vec<(Vec<I>, String)>;
-fn frame(n: I) -> Rows {
+fn frame(n: I, table: I) -> Rows {
     let mut rows = vec![];
     let mut add = |xs, t| rows.push((xs, t));
     for i in 0..n {
@@ -83,16 +85,22 @@ fn frame(n: I) -> Rows {
             for p in P {
                 for h in H {
                     let mut row = vec![-v(i, p)];
-                    row.extend(P.filter(|&q| link(p, q, h)).map(|q| e(i, j, p, q, h)));
+                    row.extend(
+                        P.filter(|&q| link(table, p, q, h))
+                            .map(|q| e(i, j, p, q, h)),
+                    );
                     add(row, format!("see M {ij} {p} {h}"));
                 }
                 for q in P {
                     let mut row = vec![-v(i, p), -v(j, q)];
-                    row.extend(H.filter(|&h| link(p, q, h)).map(|h| e(i, j, p, q, h)));
+                    row.extend(
+                        H.filter(|&h| link(table, p, q, h))
+                            .map(|h| e(i, j, p, q, h)),
+                    );
                     if i < j {
                         add(row, format!("join M {ij} {p} {q}"));
                     }
-                    for h in H.filter(|&h| link(p, q, h)) {
+                    for h in H.filter(|&h| link(table, p, q, h)) {
                         let edge = e(i, j, p, q, h);
                         add(
                             vec![-edge, v(i, p)],
@@ -113,8 +121,12 @@ fn frame(n: I) -> Rows {
                                 // A third point with profile w forces a compatible
                                 // pair of edges. Each vertex cover gives one clause.
                                 let targets = |a| {
-                                    H.filter(|&b| link(p, w, a) && link(q, w, b) && ok(h, b, a))
-                                        .fold(0, |m, b| m | (1 << b))
+                                    H.filter(|&b| {
+                                        link(table, p, w, a)
+                                            && link(table, q, w, b)
+                                            && ok(table, h, b, a)
+                                    })
+                                    .fold(0, |m, b| m | (1 << b))
                                 };
                                 for aa in 0..8 {
                                     let bb = H
@@ -295,8 +307,8 @@ fn prove(out: &mut String, base: &Rows, id: usize) -> Result<()> {
     Ok(())
 }
 pub(super) fn generate() -> Result<String> {
-    let four = frame(4);
-    let three = frame(3);
+    let four = frame(4, SHIFTED);
+    let three = frame(3, SHIFTED);
     let mut out = String::from(
         r#"/-
 Copyright (c) 2026 Chris Henson. All rights reserved.

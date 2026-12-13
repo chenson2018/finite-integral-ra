@@ -907,6 +907,10 @@ impl Algebra {
     }
 
     /// The cycle and converse tables used by the proofs of the block obstructions.
+    pub fn is_ra1020(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x1eee9d0efb5646b45d11d6d7c5041041"
+    }
+
     pub fn is_ra1041(&self) -> bool {
         self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b45d11ded745041041"
     }
@@ -1523,6 +1527,11 @@ fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg
                     assert_eq!(own, module_name(0, 2, 79));
                     assert!(own_alg.is_ra79());
                     ("Solution.Theory.RA79.Nonrepresentable", "RA79")
+                }
+                "transpose-blocks" => {
+                    assert_eq!(own, module_name(2, 1, 1020));
+                    assert!(own_alg.is_ra1020());
+                    ("Solution.Theory.Blocks.Nonrepresentable1020", "Blocks.RA1020")
                 }
                 "exterior-blocks" => {
                     assert_eq!(own, module_name(2, 1, 1041));

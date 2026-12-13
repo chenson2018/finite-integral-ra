@@ -18,6 +18,7 @@ pub fn run(args: &[String]) -> Result<()> {
     };
     for (name, source) in [
         ("Many", many::generate()?),
+        ("TransposeSteps", many::transpose::generate()?),
         ("ThreeSteps", three::generate()?),
     ] {
         let path = dir.join(format!("{name}.lean"));

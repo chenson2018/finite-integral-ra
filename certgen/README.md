@@ -271,8 +271,8 @@ cycles, the two agree.
   certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
   For non-representability it first checks for a named proof (`obstruction`). The proofs for
-  $79_{83}$ and $1041_{1316}$ are selected by their converse and cycle tables. The other methods
-  are a subalgebra with fewer atoms that has a certificate of
+  $79_{83}$, $1020_{1316}$ and $1041_{1316}$ are selected by their converse and cycle tables.
+  The other methods are a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
@@ -506,14 +506,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1291 | 25 |
+| ⟨1, 2, 1⟩ | 1316 | 1292 | 24 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4477** | **50** |
+| **All** | **4527** | **4478** | **49** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 25 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1042, 1048, 1060, 1183, 1189,
-  1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
+* ⟨1, 2, 1⟩, 24 of 1316: 362, 365, 740, 760, 771, 783, 785, 1042, 1048, 1060, 1183, 1189, 1191,
+  1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -545,11 +545,16 @@ the proof inputs.
 Both `scripts/check-regen.sh` and `scripts/check-regen.sh --catalog` run the comparison
 from scratch without updating the proof files.
 
-For $1041_{1316}$, the identity together with the atom `b` gives an equivalence relation.
+For $1020_{1316}$ and $1041_{1316}$, the identity together with the atom `b` gives an equivalence relation.
 Fix two distinct points of one equivalence class, called a block. Each point outside that
 block has a profile given by the colours on the two edges from the fixed points.
-The [Lean proof](../Solution/Theory/Blocks/Nonrepresentable.lean) shows that at most two
-other blocks are possible. With exactly three blocks we can rename the colours so that a
+In [1041](../Solution/Theory/Blocks/Nonrepresentable.lean), the possible profiles and
+edges between them rule out three or more exterior blocks. In
+[1020](../Solution/Theory/Blocks/Nonrepresentable1020.lean), we also choose a pair in
+a second block. A point in a third block has a profile relative to each pair, and all
+four edges must fit both descriptions. This gives the same bound on the number of blocks.
+
+In both cases, with exactly three blocks we can rename the colours so that a
 triangle meeting all three blocks is legal precisely when at least two colours agree.
 The witness requirements force each of the other blocks to realize all nine profiles,
 which leads to a contradiction upon adjoining a third point of the first block.
