@@ -45970,7 +45970,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr~", "abb", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "line-geometry"
+          }
         },
         {
           "cycles": ["rrr", "rrr~", "abb", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "rrb", "abr", "bar"],

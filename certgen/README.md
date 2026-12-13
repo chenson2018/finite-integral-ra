@@ -11,6 +11,7 @@ target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
 target/release/certgen blocks <repo-root> [--write] # reproduce the exterior-block proofs
 target/release/certgen ra1048 <repo-root> [--write] # reproduce the network proof for 1048₁₃₁₆
+target/release/certgen ra1300 <repo-root> [--write] # reproduce the network proofs for 1300₁₃₁₆
 target/release/certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write] # reproduce the Lean proofs for 79₈₃
 target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
@@ -272,8 +273,8 @@ cycles, the two agree.
   certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
   For non-representability it first checks for a named proof (`obstruction`). The proofs for
-  $79_{83}$, $1020_{1316}$, $1041_{1316}$ and $1048_{1316}$ are selected by their converse and
-  cycle tables.
+  $79_{83}$, $1020_{1316}$, $1041_{1316}$, $1048_{1316}$ and $1300_{1316}$ are selected by their
+  converse and cycle tables.
   The other methods are a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
@@ -508,14 +509,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1293 | 23 |
+| ⟨1, 2, 1⟩ | 1316 | 1294 | 22 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4479** | **48** |
+| **All** | **4527** | **4480** | **47** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 23 of 1316: 362, 365, 740, 760, 771, 783, 785, 1042, 1060, 1183, 1189, 1191, 1231,
-  1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
+* ⟨1, 2, 1⟩, 22 of 1316: 362, 365, 740, 760, 771, 783, 785, 1042, 1060, 1183, 1189, 1191, 1231,
+  1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -583,6 +584,21 @@ witness for an edge and lists earlier exclusions covering the possible replies.
 The [Lean elaborator](../Solution/Theory/Network/Game.lean) constructs a proof
 using the triangle table and these earlier lemmas. Identity labels allow the
 witness to coincide with an existing point.
+
+For $1300_{1316}$, write `x → y` for an edge of colour `r`. Each arrow has a common
+`a`-neighbour of its endpoints. If it has two distinct such neighbours, their
+connecting edge must be an arrow or an `a`-edge. These alternatives give the
+square and diamond, respectively. Two finite network games exclude the square
+first and then the diamond. With uniqueness established, the
+[geometric argument](../Solution/Theory/RA1300/Geometry.lean) studies maximal
+cliques of `a`-edges through a point. The required witnesses force incompatible
+orientations of pentagons. The [final proof](../Solution/Theory/RA1300/Nonrepresentable.lean)
+applies these arguments to representations on arbitrary sets.
+
+Run `certgen ra1300 .` from the repository root to search again and compare both
+games with the committed Lean files. Add `--write` to replace them. This check
+also runs in `scripts/check-regen.sh --catalog`. The same Lean checker applies, with an extra lemma
+justifying reversal of every arrow in a network for this particular algebra.
 
 ### Possibly new results
 

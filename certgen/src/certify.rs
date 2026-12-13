@@ -143,6 +143,7 @@
 //!   The `transpose-blocks` proof for 1020 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable1020.lean`.
 //!   The `exterior-blocks` proof for 1041 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable.lean`.
 //!   The `profile-game` proof for 1048 of 1316 is in `Solution/Theory/RA1048/Nonrepresentable.lean`.
+//!   The `line-geometry` proof for 1300 of 1316 is in `Solution/Theory/RA1300/Nonrepresentable.lean`.
 //!   The finder matches both the converse and the full cycle table.
 //! * `refutation`: a proof that there is no representation. Starting from a single point, each
 //!   step `[i, j, a, b]` names a cycle `(a, b, c)` on the edge `i -> j` of the current network,
@@ -2565,11 +2566,12 @@ pub fn run(path: &Path, redo: bool, all: bool) {
         ("patches", |alg, known, _| find_patches(alg, known)),
         ("quads", |alg, _, _| crate::quads::search(alg, crate::slow::QUADS_ROUNDS)),
     ];
-    let negative: [(&str, Finder); 7] = [
+    let negative: [(&str, Finder); 8] = [
         ("obstruction", |alg, _, _| alg.is_ra79().then(|| Cert::Obstruction { name: "crossing-graph".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1020().then(|| Cert::Obstruction { name: "transpose-blocks".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1041().then(|| Cert::Obstruction { name: "exterior-blocks".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1048().then(|| Cert::Obstruction { name: "profile-game".into() })),
+        ("obstruction", |alg, _, _| alg.is_ra1300().then(|| Cert::Obstruction { name: "line-geometry".into() })),
         ("subalgebra", |alg, known, _| find_subalgebra(alg, known)),
         ("refutation", |alg, _, _| find_refutation(alg)),
         ("lemmas", |alg, _, pebbles| find_lemmas(alg, pebbles)),
