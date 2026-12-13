@@ -3,6 +3,7 @@ use anyhow::{ensure, Result};
 use std::{fs, path::Path};
 
 mod output;
+pub(crate) mod positions;
 mod reduce;
 
 pub(crate) struct Stage<'a> {

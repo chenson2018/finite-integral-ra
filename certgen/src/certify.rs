@@ -142,7 +142,7 @@
 //!   The `crossing-graph` proof for number 79 of 83 is in `Solution/Theory/RA79/Nonrepresentable.lean`.
 //!   The `transpose-blocks` proof for 1020 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable1020.lean`.
 //!   The `exterior-blocks` proof for 1041 of 1316 is in `Solution/Theory/Blocks/Nonrepresentable.lean`.
-//!   The `eight-point-game` proof for 771 of 1316 is in `Solution/Theory/RA771/Nonrepresentable.lean`.
+//!   The `eight-point-game` proofs for 760 and 771 of 1316 use `network::positions`.
 //!   The `profile-game` proof for 1048 of 1316 is in `Solution/Theory/RA1048/Nonrepresentable.lean`.
 //!   The `line-geometry` proof for 1300 of 1316 is in `Solution/Theory/RA1300/Nonrepresentable.lean`.
 //!   The finder matches both the converse and the full cycle table.
@@ -2571,7 +2571,7 @@ pub fn run(path: &Path, redo: bool, all: bool) {
         ("obstruction", |alg, _, _| alg.is_ra79().then(|| Cert::Obstruction { name: "crossing-graph".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1020().then(|| Cert::Obstruction { name: "transpose-blocks".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1041().then(|| Cert::Obstruction { name: "exterior-blocks".into() })),
-        ("obstruction", |alg, _, _| alg.is_ra771().then(|| Cert::Obstruction { name: "eight-point-game".into() })),
+        ("obstruction", |alg, _, _| (alg.is_ra760() || alg.is_ra771()).then(|| Cert::Obstruction { name: "eight-point-game".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1048().then(|| Cert::Obstruction { name: "profile-game".into() })),
         ("obstruction", |alg, _, _| alg.is_ra1300().then(|| Cert::Obstruction { name: "line-geometry".into() })),
         ("subalgebra", |alg, known, _| find_subalgebra(alg, known)),

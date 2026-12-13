@@ -6,7 +6,7 @@
 #   * the catalog: compute again the types of `certgen/catalog.json` that are enumerated, search
 #     again for the certificates of representability, apply `certgen/literature.json` again,
 #     compare the table of progress of `certgen/README.md`, and regenerate the catalog under
-#     `Catalog/`, its proofs in `Solution/Catalog/` and `Solution/Theory/{RA79,Blocks,RA771,RA1048,RA1300}/`, and its
+#     `Catalog/`, its proofs in `Solution/Catalog/` and `Solution/Theory/{RA79,Blocks,RA760,RA771,RA1048,RA1300}/`, and its
 #     challenges and Comparator configs.
 #
 #   usage: scripts/check-regen.sh [--counts | --catalog] [types...]
@@ -99,6 +99,11 @@ if [ $catalog -eq 1 ]; then
   fi
   if certgen/target/release/certgen blocks .; then
     echo "catalog proofs: identical to the generated files in Solution/Theory/Blocks"
+  else
+    status=1
+  fi
+  if certgen/target/release/certgen ra760 .; then
+    echo "catalog proofs: identical to the generated files in Solution/Theory/RA760"
   else
     status=1
   fi

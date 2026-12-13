@@ -3,7 +3,7 @@
 Each line of `positions.txt` gives a complete board in upper-triangular
 column order 01, 02, 12, 03, 13, 23, and so on. The labels are 1 for
 a, 2 for b, 3 for the directed atom and 4 for its converse. The list
-contains 19,075 boards. The generator in `mod.rs` finds a winning
+contains 19,075 boards. The generator in [`positions.rs`](../network/positions.rs) finds a winning
 demand at each board, using only earlier boards to rule out replies.
 The last board is one a-edge.
 
@@ -62,7 +62,7 @@ and previously visited positions. In the discovery run this gave
 66,040 boards in dependency order. The order of independent boards
 can vary with parallel scheduling.
 
-Run the demand selection in `mod.rs` on this shorter list. Each
+Run the demand selection in [`positions.rs`](../network/positions.rs) on this shorter list. Each
 earlier board is indexed in all ways of setting aside one vertex as
 the new witness. Match the remaining vertices against subsets of the
 current board. Each match forbids a family of rows, determined by the
