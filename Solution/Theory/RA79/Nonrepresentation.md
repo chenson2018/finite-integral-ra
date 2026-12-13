@@ -69,14 +69,42 @@ the initial clauses, the tactic uses hints to build proof terms.
 Lean's kernel checks those terms. The build requires neither Python
 nor an external solver.
 
-To reproduce the generated Lean files from the saved inputs, run the
-[reproduction check](high_triangles/lean/check_generated.py) with Python 3.
+## Reproducing the SAT inputs
+
+From the repository root, run the following command to repeat the searches
+and check all 113 generated Lean modules. It uses Cargo and the project's
+Lean toolchain. [`uv`](https://docs.astral.sh/uv/) supplies a temporary Python
+environment with the version of Python-SAT used in the original searches.
 
 ```sh
-python3 -B Solution/Theory/RA79/high_triangles/lean/check_generated.py
+uv run --no-project --python 3.12 --with python-sat==1.9.dev27 \
+  lake env cargo run --release --locked --manifest-path certgen/Cargo.toml -- ra79 .
 ```
 
-The script copies the generators and their inputs to a temporary directory,
-runs the generators using the Python standard library, and compares the
-output with the generated dependencies of `Nonrepresentable.lean`. It fails
-if a file is missing, extra, or differs by even one byte.
+If `python3` already has that package, run just the `lake env` command.
+The [Rust generator](../../../certgen/src/ra79/mod.rs) runs the searches,
+selects the clauses needed for each contradiction, and writes 39 compressed
+JSON files to a temporary directory. It uses CaDiCaL 3.0.1 from `lake env`
+and Glucose through Python-SAT. A [Python adapter](../../../certgen/src/ra79/adapter.py)
+shares the clause enumerators with the Lean generators, so the numbering
+of premises agrees on both sides.
+
+The [reproduction check](high_triangles/lean/check_generated.py) copies the
+generators and the remaining plain JSON inputs to a fresh directory, adds
+the regenerated archives, and compares the generated files byte for byte
+with the dependencies of `Nonrepresentable.lean`. The check fails on missing,
+extra, or changed files. It leaves the working tree untouched.
+
+To keep the archives for inspection, append `--out /tmp/ra79-inputs` to the
+command above. This runs just the input generation stage. Choose an empty
+or new directory. The archive writer preserves the original gzip headers.
+Byte-for-byte archive reproduction was tested with CPython 3.12 and zlib
+1.3. A different compressor can change the gzip bytes without changing the
+proof inputs.
+
+To repeat the Lean source comparison with those inputs, run the following
+command using only the Python standard library.
+
+```sh
+python3 -B Solution/Theory/RA79/high_triangles/lean/check_generated.py /tmp/ra79-inputs
+```

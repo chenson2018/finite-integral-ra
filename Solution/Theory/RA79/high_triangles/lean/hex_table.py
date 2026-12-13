@@ -1,13 +1,9 @@
 """Classify the rows of all end probes against one fixed six-cycle.
-
-Run with --search under lake env to replace untrusted CaDiCaL hints.
-The default mode generates ordinary Lean proofs using those hints.
 """
 import gzip
 from itertools import product
 import json
 from pathlib import Path
-import sys
 from path_proofs import Graph
 from late import LABEL
 from sampling import blue, red, emit, header, turns
@@ -119,20 +115,6 @@ def formula(stage):
 
 def index(v,i):
     return 10000 + (v-15)*8 + i
-
-
-def search():
-    from directed_search import core
-    data = {}
-    for stage in STAGES:
-        f = formula(stage)
-        ix = list(range(len(f)))
-        for _ in range(3):
-            used,hints = core([f[i] for i in ix])
-            ix = [ix[i] for i in used]
-        data[stage] = ix,hints
-        print(stage,len(f),len(ix),len(hints),flush=True)
-    HINTS.write_bytes(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))
 
 
 def build(stage,cert):
@@ -274,8 +256,6 @@ def build(stage,cert):
 
 
 if __name__ == '__main__':
-    if '--search' in sys.argv:
-        search()
     data = json.loads(gzip.decompress(HINTS.read_bytes()))
     for stage in STAGES:
         build(stage,data[stage])

@@ -32,12 +32,7 @@ def path11_formula():
     return data, formula
 
 
-def capture(kind):
-    if kind == 'path11':
-        data, formula = path11_formula()
-        with gzip.open(DIR / 'lean/directed_path11.json.gz') as f:
-            indices,hints = json.load(f)
-        return data, [formula[i] for i in indices], hints
+def cycle8_formula():
     side = [2, -2] * 4
     returns, witnesses, facts = [], [], []
     for i in range(8):
@@ -55,7 +50,17 @@ def capture(kind):
     data = dict(side=side, returns=returns, children=[], witnesses=witnesses, overlap=False, extra=0)
     formula, e = turns.sampling(**data)
     formula.extend([e(i, j, d)] for i, j, d in facts)
-    with gzip.open(DIR / 'parallel/cycles' / f'cert{kind}.json.gz') as f:
+    return data, formula
+
+
+def capture(kind):
+    if kind == 'path11':
+        data, formula = path11_formula()
+        path = DIR / 'lean/directed_path11.json.gz'
+    else:
+        data, formula = cycle8_formula()
+        path = DIR / 'parallel/cycles/certcycle8.json.gz'
+    with gzip.open(path) as f:
         indices, hints = json.load(f)
     return data, [formula[i] for i in indices], hints
 

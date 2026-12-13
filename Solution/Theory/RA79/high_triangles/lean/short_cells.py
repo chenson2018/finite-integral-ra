@@ -1,8 +1,7 @@
 """Certify the short paths with additional isolated edges.
 
 Use only a few witnesses of ordered comparisons and retain the generic
-profiles of their joint samples. Run with --search to refresh the hints
-using python-sat. Ordinary regeneration needs only the standard library.
+profiles of their joint samples.
 
 In each two-digit case, the digits count path vertices and isolated
 edges, respectively. Cases 5 and 6 each have a single isolated edge.
@@ -39,7 +38,7 @@ WITNESSES = {
 }
 
 
-def generate(case, search):
+def generate(case, roots_only=False):
     n, extra = (case, 1) if case < 10 else divmod(case, 10)
     signs, edges, fixed, adj, comp = tree(n, False, 1)
     signs += (2, -2) * extra
@@ -64,10 +63,12 @@ def generate(case, search):
     pins = [] if case == 5 else [(0, 1, 2, 3), (n - 1, n - 2, n - 3, n - 4)]
     data = signs, edges, fixed, adj, comp
     hints_file = HERE / f'short_cell{case}.json.gz'
-    text = generate_profile(text, data, tips, pins, WITNESSES[case], hints_file, search)
+    text = generate_profile(text, data, tips, pins, WITNESSES[case], hints_file, roots_only)
+    if roots_only:
+        return text
     (DIR.parent / f'ShortCell{case}.lean').write_text(text)
 
 
 if __name__ == '__main__':
     for n in [int(x) for x in sys.argv[1:] if x.isdigit()] or WITNESSES:
-        generate(n, '--search' in sys.argv)
+        generate(n)

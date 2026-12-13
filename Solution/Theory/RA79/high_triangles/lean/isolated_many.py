@@ -10,8 +10,6 @@ order of all remaining cells.
 """
 from itertools import product, combinations
 from pathlib import Path
-import gzip
-import json
 import sys
 from types import SimpleNamespace
 
@@ -49,21 +47,7 @@ def extra(n, e, o, say, add):
             add(f'(fun {inputs} ↦ wrongOrder ord{i}{j} {s} {t} (by decide))', *u, *v)
 
 
-def find(roots, out):
-    from directed_search import core
-    ids=list(range(len(roots)))
-    best=None
-    for i in range(8):
-        used,hints=core([roots[j] for j in ids])
-        ids=[ids[j] for j in used]
-        print(out.stem,i,len(ids),len(hints),flush=True)
-        if best is None or len(ids)+len(hints)<best[0]:
-            best=(len(ids)+len(hints),ids,hints)
-            data=json.dumps(best[1:],separators=(',',':')).encode()
-            out.write_bytes(gzip.compress(data,mtime=0))
-
-
-def generate(n, search):
+def generate(n, roots_only=False):
     m=2*n
     sides=(2,-2)*n
     edges=[(i,i+1) for i in range(0,m,2)]
@@ -96,10 +80,12 @@ def generate(n, search):
   obtain ⟨V,E,a,all,h,l,apart,sorted,oh,ol⟩ := Cell.order (n := {n-1}) t s T
 """
     out=Path(__file__).with_name(f'isolated_{n}.json.gz')
-    result=generate_profile(text,data,edges,[],wit,out,search,isolated=sys.modules[__name__])
+    result=generate_profile(text,data,edges,[],wit,out,roots_only,isolated=sys.modules[__name__])
+    if roots_only:
+        return result
     (DIR.parent/f'Isolated{n}.lean').write_text(result)
 
 
 if __name__=='__main__':
     for n in [int(i) for i in sys.argv[1:] if i.isdigit()] or (4,5,6):
-        generate(n,'--search' in sys.argv)
+        generate(n)

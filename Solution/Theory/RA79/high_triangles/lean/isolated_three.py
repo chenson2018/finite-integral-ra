@@ -1,6 +1,5 @@
 """Prove that three isolated cells cannot supply all four targets.
 
-Only the search for deduction hints (--search under lake env) needs CaDiCaL.
 The four targets of an ordinary point give the first four joint comparisons.
 Each additional request names the edge and the signs on its two new legs.
 """
@@ -8,7 +7,6 @@ import gzip
 from itertools import product
 import json
 from pathlib import Path
-import sys
 
 from sampling import A, DIR, R, Sampling, bad, blue, emit, forbidden, header, red
 
@@ -148,14 +146,6 @@ def setup():
 def generate():
     s = setup()
     clauses = list(s.proofs)
-    if '--search' in sys.argv:
-        from directed_search import core
-        indices = list(range(len(clauses)))
-        for _ in range(5):
-            used,hints = core([clauses[i] for i in indices])
-            indices = [indices[i] for i in used]
-        data = json.dumps([indices,hints],separators=(',',':')).encode()
-        HINTS.write_bytes(gzip.compress(data,mtime=0))
     with gzip.open(HINTS) as f:
         indices,hints = json.load(f)
     text = header.replace('Two successive one-way crossings','Three isolated cells are impossible')

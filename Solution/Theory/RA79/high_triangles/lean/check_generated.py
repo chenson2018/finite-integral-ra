@@ -33,10 +33,14 @@ def dependencies():
                                   source, re.MULTILINE))
 
 
-def check(tmp):
+def check(tmp, inputs):
     here = tmp / 'high_triangles' / 'lean'
     shutil.copytree(ROOT / 'high_triangles', here.parent,
-                    ignore=shutil.ignore_patterns('__pycache__'))
+                    ignore=shutil.ignore_patterns('__pycache__', '*.json.gz'))
+    for path in inputs.rglob('*.json.gz'):
+        target = here.parent / path.relative_to(inputs)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
 
     def run(script):
         subprocess.run([sys.executable, '-B', script + '.py'], cwd=here, check=True)
@@ -54,5 +58,7 @@ def check(tmp):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) != 2 or not Path(sys.argv[1]).is_dir():
+        raise SystemExit('Expected the input directory produced by certgen ra79 --out')
     with tempfile.TemporaryDirectory() as temp:
-        check(Path(temp))
+        check(Path(temp), Path(sys.argv[1]))

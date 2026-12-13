@@ -9,7 +9,7 @@ from itertools import combinations, product
 import gzip
 import json
 from sampling import A, R, bad, blue, red, forbidden
-from compile_rup import trim, emit
+from compile_rup import emit
 
 
 LABEL = {1: 'd', -1: '(3 - d)', 2: 'b', -2: '(7 - b)'}
@@ -19,7 +19,7 @@ def diff(d):
     return '(neqR r)' if d == 1 else '(neqR r).symm'
 
 
-def generate_profile(text, data, tips, pins, demands, hints_file, search=False, *,
+def generate_profile(text, data, tips, pins, demands, hints_file, roots_only=False, *,
                      tip_rule='tip a', sub_rule='Islands.sub a', full='all', isolated=None):
     signs, edges, fixed, adj, comp = data
     m = len(signs)
@@ -231,25 +231,8 @@ def generate_profile(text, data, tips, pins, demands, hints_file, search=False, 
     if isolated:
         isolated.extra(m // 2, e, o, say, add)
     roots = list(proofs)
-    if isolated and search:
-        isolated.find(roots, hints_file)
-        search = False
-    if search:
-        from pysat.solvers import Solver
-        ids = list(range(len(roots)))
-        best = None
-        for _ in range(8):
-            f = [roots[i] for i in ids]
-            with Solver(name='g4', bootstrap_with=f, with_proof=True) as solver:
-                if solver.solve():
-                    raise ValueError('surviving assignment')
-                hints = [list(map(int,s.split()[:-1])) for s in solver.get_proof()
-                         if not s.startswith('d') and s != '0']
-            used, lines = trim(f,hints)
-            if best is None or (len(lines),len(ids)) < best[0]:
-                best = (len(lines),len(ids)), ids, hints
-            ids = [ids[i] for i in used]
-        hints_file.write_bytes(gzip.compress(json.dumps(best[1:]).encode(), mtime=0))
+    if roots_only:
+        return roots
     ids, hints = json.loads(gzip.decompress(hints_file.read_bytes()))
     print(hints_file.name,len(roots),len(ids),len(hints),flush=True)
     text += ''.join('  ' + line + '\n' for line in steps)

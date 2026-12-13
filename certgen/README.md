@@ -9,6 +9,7 @@ target/release/certgen gen <s> <n> <repo-root> [bmax]     # write Solution/Count
 target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of certificate size and check time
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
+target/release/certgen ra79 <repo-root> [--out <directory>] # reproduce SAT inputs for 79₈₃ (see the proof guide)
 target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
 target/release/certgen literature [catalog.json] [literature.json]  # record what the literature says
@@ -536,7 +537,9 @@ with networks of at most seven points did not settle it. The
 [Lean proof](../Solution/Theory/RA79/Nonrepresentable.lean) constructs a finite graph from
 any proposed representation and shows that none of its possible shapes can satisfy the
 witness requirements. The [proof guide](../Solution/Theory/RA79/Nonrepresentation.md)
-explains the reduction and how to reproduce the generated Lean proofs.
+explains the reduction and gives the command for `certgen ra79`. This command regenerates
+the compressed SAT inputs and checks the generated Lean files byte for byte. Use `--out`
+to save just the inputs in a separate directory.
 
 ### Possibly new results
 

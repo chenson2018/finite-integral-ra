@@ -139,3 +139,4 @@ def problem(add, use=None):
     for i, j, k in product(rows, cols, cols):
         for a, b, c in bad:
             add(-e(i, j, a), -e(j, k, b), -e(i, k, c))
+    return n, len(tests)

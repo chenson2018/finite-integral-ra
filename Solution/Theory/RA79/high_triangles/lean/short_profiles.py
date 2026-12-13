@@ -5,9 +5,6 @@ profile p. A prescribed label at a coordinate implies a comparison with
 a generic profile q of that class. For each legal pair of red witness
 labels choose one more profile. All profiles, including the witnesses,
 obey earlier clauses. No comparisons between witnesses are needed.
-
-Ordinary regeneration uses only the standard library. Run with --search
-and python-sat to refresh the proof hints.
 """
 from itertools import product
 from pathlib import Path
@@ -113,15 +110,6 @@ def learn(key):
         with_witness = True
 
 
-def search(roots):
-    from pysat.solvers import Solver
-    with Solver(name='glucose4', bootstrap_with=roots, with_proof=True) as s:
-        if s.solve():
-            raise ValueError("Unexpected model")
-        return [[int(x) for x in line.split()[:-1]] for line in s.get_proof()
-                if not line.startswith('d') and len(line.split()) > 1]
-
-
 def code(d):
     return (1, -1, 2, -2).index(d)
 
@@ -221,10 +209,10 @@ class Test:
             clause = [(-1 if v else 1) * self.lit(p,j,d) for (j,d),v in cube]
             self.add(f'deny{i} h {p} l{p}', *clause)
 
-    def close(self, key, cache, refresh):
+    def close(self, key, cache, solve):
         roots = list(self.proofs)
-        if refresh:
-            cache[key] = search(roots)
+        if solve:
+            cache[key] = solve(roots)
         used, lines = trim(roots, cache[key])
         terms = [self.proofs[roots[i]] for i in used]
         deps = {int(t.split()[0][4:]) for t in terms if t.startswith('deny')}
@@ -233,7 +221,7 @@ class Test:
         return text, deps
 
 
-def proof(key, index, rules, cache, refresh):
+def proof(key, index, rules, cache, solve):
     cube, extra = rules[index]
     (j,d),_ = cube[0]
     args = ''.join(f'{code(c)} {"∈" if v else "∉"} p {i} → ' for (i,c),v in cube)
@@ -263,7 +251,7 @@ def proof(key, index, rules, cache, refresh):
             t.local(w)
             t.prior(w,rules[:index])
             out += t.edge('p',w,a) + t.edge('q',w,b)
-    text, deps = t.close(str(index), cache, refresh)
+    text, deps = t.close(str(index), cache, solve)
     # Keep only the witness branches used in the refutation.
     import re
     lines = out.splitlines()
@@ -281,7 +269,7 @@ def proof(key, index, rules, cache, refresh):
     return '\n'.join(lines) + '\n' + text, deps
 
 
-def generate(key, cache, refresh):
+def generate(key, cache, solve):
     i,rules = learn(key)
     tag = name(key)
     header = f"""/-
@@ -309,7 +297,7 @@ set_option linter.style.longLine false
     root.local('p')
     root.generic('p',i)
     root.prior('p',rules)
-    text, pending = root.close("final", cache, refresh)
+    text, pending = root.close("final", cache, solve)
     end = f"""theorem fail{tag} : ¬ {table(key)}.possible := by
   rintro ⟨live,link,h⟩
   obtain ⟨p,lp,gp⟩ := h.generic {i}
@@ -321,7 +309,7 @@ end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable
     while pending:
         j = max(pending)
         pending.remove(j)
-        term, deps = proof(key,j,rules,cache,refresh)
+        term, deps = proof(key,j,rules,cache,solve)
         terms[j] = term
         pending.update(deps)
     print(tag, len(terms), len(rules), sum(map(len,terms.values())), flush=True)
@@ -331,15 +319,16 @@ end RACatalog.S0N2.RA79.PairSamples.CrossingGraph.ProfileTable
     return header + helpers + body
 
 
+def cases():
+    for n in range(5, 9):
+        for leaf in range(2 if n > 6 else 1):
+            for sign in ((1, -1) if n > 6 else (1,)):
+                yield n, leaf, sign
+
+
 if __name__ == '__main__':
     store = HERE / 'lean' / 'short_profiles.json.gz'
-    refresh = '--search' in sys.argv
-    cache = {} if refresh else json.loads(gzip.decompress(store.read_bytes()))
-    for n in range(5,9):
-        for leaf in range(2 if n > 6 else 1):
-            for s in ((1,-1) if n > 6 else (1,)):
-                key = (n,leaf,s)
-                (HERE.parent / f'PathShort{name(key)}.lean').write_text(
-                    generate(key, cache.setdefault(name(key), {}), refresh))
-    if refresh:
-        store.write_bytes(gzip.compress(json.dumps(cache).encode(), mtime=0))
+    cache = json.loads(gzip.decompress(store.read_bytes()))
+    for key in cases():
+        (HERE.parent / f'PathShort{name(key)}.lean').write_text(
+            generate(key, cache[name(key)], None))

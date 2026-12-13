@@ -2,8 +2,7 @@
 
 Adapted from short_cells.py. Each test requires only witnesses on missing
 crossings between class representatives. Each such witness retains its
-own generic profile in both joint comparisons. Use --search with python-sat
-to refresh the propagation hints. Normal generation uses the standard library.
+own generic profile in both joint comparisons.
 """
 from pathlib import Path
 import sys
@@ -22,7 +21,7 @@ WITNESSES = {
 }
 
 
-def generate(case, search):
+def generate(case, roots_only=False):
     n = int(case[0])
     extra = int(case == '551')
     s = -1 if case == '66R' else 1
@@ -52,11 +51,13 @@ def generate(case, search):
     text += ' : False := by\n'
     data = signs, edges, fixed, adj, comp
     hints_file = HERE / f'paired_cell{case}.json.gz'
-    text = generate_profile(text, data, tips, pins, WITNESSES[case], hints_file, search,
+    text = generate_profile(text, data, tips, pins, WITNESSES[case], hints_file, roots_only,
                             tip_rule='a.tip', sub_rule='a.sub', full='a.full')
+    if roots_only:
+        return text
     (DIR.parent / f'PathPair{case}.lean').write_text(text)
 
 
 if __name__ == '__main__':
     for n in [x for x in sys.argv[1:] if x in WITNESSES] or WITNESSES:
-        generate(n, '--search' in sys.argv)
+        generate(n)

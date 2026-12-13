@@ -3,12 +3,10 @@
 Choose low G as a negative target of W when H,J is not forward blue.
 Otherwise take a cyclic red path on the ordered blue pair H,J and
 take G as a negative target of that path's middle. No projection is
-needed in either branch. Regeneration uses standard Python. Optional
---search replaces the untrusted hints using python-sat.
+needed in either branch.
 """
 import gzip
 import json
-import sys
 from itertools import product
 from late import Late
 from sampling import DIR, header, info, emit, A, R, bad
@@ -58,15 +56,6 @@ def extra(data, blue_case):
             if a == d:
                 for k in range(7):
                     yield [-e(i,k,c),-e(63,k,b)]
-
-
-def search(formula):
-    from pysat.solvers import Solver
-    with Solver(name='glucose4', bootstrap_with=formula, with_proof=True) as s:
-        if s.solve():
-            raise ValueError("unexpected model")
-        return [[int(x) for x in line.split()[:-1]] for line in s.get_proof()
-                if not line.startswith('d') and len(line.split()) > 1]
 
 
 def proof(blue_case, data, formula, hints):
@@ -169,10 +158,6 @@ def proof(blue_case, data, formula, hints):
 if __name__ == '__main__':
     (rows,_),data = info(test,-2)
     formulas = [rows+list(extra(data,c)) for c in (False,True)]
-    if '--search' in sys.argv:
-        proofs = [search(formula) for formula in formulas]
-        HINTS.write_bytes(gzip.compress(json.dumps(proofs).encode(),mtime=0))
-    else:
-        proofs = json.loads(gzip.decompress(HINTS.read_bytes()))
+    proofs = json.loads(gzip.decompress(HINTS.read_bytes()))
     for case in (0,1):
         proof(case,data,formulas[case],proofs[case])

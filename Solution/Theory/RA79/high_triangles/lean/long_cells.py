@@ -2,7 +2,6 @@
 
 Number the path first. Normalize the internal steps near the first leaf
 to positive. The R suffix indicates negative steps near the other leaf.
-Use --search with python-sat to regenerate the propagation hints.
 """
 from pathlib import Path
 import sys
@@ -20,7 +19,7 @@ WITNESSES = {
 }
 
 
-def generate(case, search):
+def generate(case, roots_only=False):
     n = int(case[0])
     last = -1 if case.endswith('R') else 1
     signs, edges, fixed, adj, comp = tree(n, False, last)
@@ -43,10 +42,12 @@ def generate(case, search):
             text += f'\n    (fix{i}{j} : Fixed (V {i}) (V {j}) {LABEL[fixed[i,j]]})'
     text += ' : False := by\n'
     hints = HERE / f'long_cell{case}.json.gz'
-    text = generate_profile(text,data,tips,pins,WITNESSES[case],hints,search)
+    text = generate_profile(text,data,tips,pins,WITNESSES[case],hints,roots_only)
+    if roots_only:
+        return text
     (DIR.parent / f'LongCell{case}.lean').write_text(text)
 
 
 if __name__ == '__main__':
-    for case in [c for c in sys.argv[1:] if c!='--search'] or WITNESSES:
-        generate(case,'--search' in sys.argv)
+    for case in sys.argv[1:] or WITNESSES:
+        generate(case)

@@ -3,7 +3,7 @@ import gzip
 import json
 from itertools import combinations
 
-from sampling import A, DIR, emit, header, info, red, blue
+from sampling import DIR, emit, header, info, red, blue
 from late import Late
 import local, paths
 from traces import Selection
@@ -119,9 +119,6 @@ def pattern(case, test):
     use,ix,hints = test
     selected = paths.problem(case,Selection(ix),use)
     side,returns,children,witnesses,facts = paths.setup(case)
-    if case == 'leaf':
-        for i,j in [(0,3),(3,0)]:
-            selected.append([1 + 4 * (i * len(side) + j) + A.index(2)])
     roots = [selected.kept[i] for i in ix]
     a = Graph(side,returns,children,[],False,len(use))
     a.wanted = set(map(tuple, roots))
@@ -196,8 +193,6 @@ if __name__ == '__main__':
     import sys
     with gzip.open(DIR/'parallel/paths.json.gz') as f:
         tests = json.load(f)
-    paths.MATRICES.update(leaf=("1110","1100","1001","0010"),
-                          extension=("11100","11000","10010","00101"))
     with gzip.open(DIR/'parallel/nosquare.json.gz') as f:
         tests['leaf'],tests['extension'] = json.load(f)
     cases = sys.argv[1:] or ['local',*tests]

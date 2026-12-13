@@ -5,6 +5,8 @@ from turns import R, sampling
 
 
 MATRICES = {
+    "leaf": ("1110", "1100", "1001", "0010"),
+    "extension": ("11100", "11000", "10010", "00101"),
     "spider": ("111", "100", "010", "001"),
     "pair": ("1100?", "101?0", "1101?", "101?1"),
     "fork": ("1100", "1010", "1101", "1110"),
@@ -91,4 +93,7 @@ def problem(case, selected, use=None):
         if case == "spider":
             for a, b in combinations((1, 2, 3), 2):
                 f.append([-e(j, 0, 2), e(j, a, 2), e(j, b, 2)])
+    if case == "leaf":
+        for i, j in ((0, 3), (3, 0)):
+            f.append([e(i, j, 2)])
     return f

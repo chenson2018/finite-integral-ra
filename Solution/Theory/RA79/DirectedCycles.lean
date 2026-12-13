@@ -15,8 +15,8 @@ targets. The five permitted rows give `PentagonLabels`. Every longer
 cycle has an induced directed path on eleven vertices, ruled out by
 overlap and red witnesses.
 
-Run `directed.py` and `directed_ten.py` in `high_triangles/lean` to
-regenerate the three certificates from the stored hints.
+The `certgen ra79` command regenerates the search inputs for these
+three certificates and checks the generated proofs against the sources.
 -/
 
 @[expose] public section
