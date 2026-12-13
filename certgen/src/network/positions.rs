@@ -239,6 +239,11 @@ pub(crate) const GAMES: &[Game] = &[
         mask: 0x1afdbd0fe9de459dbf13def745041041,
         positions: include_str!("../ra783/positions.txt"),
     },
+    Game {
+        number: 1248,
+        mask: 0x16dfbd0fbade43bdbe13dee6c5041041,
+        positions: include_str!("../ra1248/positions.txt"),
+    },
 ];
 
 impl Game {
