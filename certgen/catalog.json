@@ -5516,7 +5516,10 @@
           "cycles": ["sss", "rrr~", "rrs", "rrs~", "ssr", "ssr~", "srr", "rsr", "rss", "srs"],
           "literature": "open",
           "reference": "jipsen-2025",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "crossing-graph"
+          }
         },
         {
           "cycles": ["rrr", "sss", "rrr~", "rrs", "rrs~", "ssr", "ssr~", "srr", "rsr", "rss", "srs"],

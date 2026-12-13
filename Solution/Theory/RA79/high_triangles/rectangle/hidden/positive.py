@@ -1,0 +1,94 @@
+"""A one-way positive hit cannot coexist with an opposite reciprocal pair."""
+from itertools import product
+import gzip
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent.parent / "parallel"))
+from turns import A, R, bad, replay, sampling
+
+
+def problem():
+    # H L W N V B T S Z
+    ends = [2, -2, 0, -2, 0, 2, 0, 0, 0]
+    returns = [(0, 1, 2, 1), (0, 3, 4, -1)]
+    children = [(0, 1, 1), (0, 3, -1)]
+    pairs = [(5, 6, 2), (6, 1, 2), (0, 7, 2), (7, 3, 2),
+             (0, 8, 1), (8, 1, 1)]
+    for b, d in product((2, -2), R):
+        j = len(ends)
+        ends.extend([b, 0])
+        children.append((8, j, d))
+        pairs.extend([(8, j, d), (8, j + 1, -b), (j + 1, j, -b)])
+    for i, d in product((1, 3, 5, 9, 11, 13, 15), R):
+        j = len(ends)
+        ends.extend([-ends[i], 0])
+        children.append((i, j, d))
+        returns.append((i, j, j + 1, d) if ends[i] == 2 else (j, i, j + 1, -d))
+
+    early = len(ends)
+    copies = []
+    bounded = [6, 7]
+    for p in (0, 1, 8):
+        for i, j, d in children:
+            if p != i:
+                continue
+            k = j
+            if p != 0:
+                k = len(ends)
+                ends.append(ends[j])
+            w = len(ends)
+            ends.append(0)
+            copies.append((p, j, d, k, w))
+            pairs.append((w, k, -ends[k]))
+            bounded.append(w)
+    n = len(ends)
+    x, y, z = n + 7, n + 8, n + 9
+    rows = range(z + 1)
+    witnesses = [(x, y, 1, 1), (x, z, -1, -2), (1, 2, 1, 1), (0, 4, -1, 1),
+                 (29, 30, 1, 1), (x, 45, 1, -1), (z, 58, 1, -1)]
+    f, e = sampling(ends, returns, children, witnesses, extra=3)
+
+    for i, j, d in [(0, 1, 1), (1, 0, 2), (0, 3, -1), (3, 0, 1),
+                    (0, 7, 2), (3, 7, -2), (5, 6, 2), (1, 6, -2)]:
+        f.append([e(i, j, d)])
+
+    def inherit(i, p):
+        for k, d in product(range(early), A):
+            f.append([-e(p, k, d), e(i, k, d)])
+
+    sample = {0: x, 1: y, 8: z}
+    for p, i in sample.items():
+        inherit(i, p)
+    for p, j, d, k, w in copies:
+        if k != j:
+            inherit(k, j)
+        inherit(w, j + 1)
+        f.append([e(sample[p], k, d)])
+        f.append([e(sample[p], w, -ends[k])])
+    for i, j, d in pairs + [(x, y, -2), (x, z, 1), (z, y, 1)]:
+        for a, b, c in bad:
+            if a == d:
+                for k in range(n):
+                    f.append([-e(j, k, b), -e(i, k, c)])
+            if b == d and i < n:
+                for k in rows:
+                    f.append([-e(k, i, a), -e(k, j, c)])
+    for w in bounded:
+        for i, j, d in product(rows, range(n), R):
+            if ends[j]:
+                f.append([-e(i, w, d), -e(i, j, d), e(j, w, -ends[j])])
+        for i, j, d in children:
+            f.append([-e(i, w, d), e(j, w, -ends[j])])
+    return f
+
+
+if __name__ == "__main__":
+    with gzip.open(HERE / "positive.json.gz", "rt") as file:
+        indices, proof = json.load(file)
+    clauses = problem()
+    if not replay([clauses[i] for i in indices], proof):
+        raise ValueError("Invalid certificate")
+    print(len(clauses), len(indices), len(proof))
