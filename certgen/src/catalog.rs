@@ -906,6 +906,11 @@ impl Algebra {
         self.conv == [0, 2, 1, 4, 3] && mask_literal(self) == "0x16ffbd0fbbde47bdac93decf05041041"
     }
 
+    /// The cycle and converse tables used by the proofs of the block obstructions.
+    pub fn is_ra1041(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b45d11ded745041041"
+    }
+
     pub fn new(symm: &[String], nsymm: &[String], cycles: &[String]) -> Algebra {
         let mut names = vec!["1'".to_string()];
         names.extend(symm.iter().cloned());
@@ -1513,16 +1518,26 @@ end {namespace}.RA{index}
 fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
     let (module, theorem): (&str, String) = match cert {
         Some(Cert::Obstruction { name: proof }) => {
-            assert_eq!(proof, "crossing-graph");
-            assert_eq!(own, module_name(0, 2, 79));
-            assert!(own_alg.is_ra79());
+            let (module, namespace) = match proof.as_str() {
+                "crossing-graph" => {
+                    assert_eq!(own, module_name(0, 2, 79));
+                    assert!(own_alg.is_ra79());
+                    ("Solution.Theory.RA79.Nonrepresentable", "RA79")
+                }
+                "exterior-blocks" => {
+                    assert_eq!(own, module_name(2, 1, 1041));
+                    assert!(own_alg.is_ra1041());
+                    ("Solution.Theory.Blocks.Nonrepresentable", "Blocks.RA1041")
+                }
+                _ => panic!("unknown obstruction {proof}"),
+            };
             (
-                "Solution.Theory.RA79.Nonrepresentable",
+                module,
                 format!(
                     "
 /-- The algebra {name} has no representation on any base. -/
 theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index}) :=
-  RA79.not_representable
+  {namespace}.not_representable
 "
                 ),
             )

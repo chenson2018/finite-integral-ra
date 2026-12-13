@@ -35999,7 +35999,10 @@
         {
           "cycles": ["bbb", "rrr", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "exterior-blocks"
+          }
         },
         {
           "cycles": ["aaa", "bbb", "rrr", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],

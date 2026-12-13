@@ -71,7 +71,7 @@ private structure Atoms where
 
 private def internArg (a : Atoms) (e : Expr) : MetaM (Atoms × Expr) := do
   if let some v := a.args[e]? then return (a, v)
-  let ty := (← inferType e).getAppFn.constName?.getD Name.anonymous
+  let ty := (← withReducible <| whnf (← inferType e)).getAppFn.constName?.getD Name.anonymous
   let group := a.groups.getD ty []
   for v in group do
     if ← withTransparency .default (isDefEq e v) then
@@ -88,6 +88,7 @@ private def internApp (a : Atoms) (p : Expr) : MetaM (Atoms × Expr) := do
   return (a, key)
 
 private def intern (a : Atoms) (p : Expr) : MetaM (Atoms × Nat) := do
+  let p := p.headBeta
   if let some i := a.ids[p]? then return (a, i)
   -- Comparisons have the form first M P Q = d. For the projected
   -- profiles a table entry can unfold to a whole existential, so compare
@@ -114,6 +115,7 @@ private def premise (atoms : Atoms) (stx : Syntax) : TacticM (Atoms × Clause) :
   let mut lits := #[]
   while !ty.isFalse do
     unless ty.isForall do ty ← whnf ty
+    if ty.isFalse then break
     unless ty.isForall do throwError "expected a clause argument in {ty}"
     let arg := ty.bindingDomain!
     let neg ← matchNot? arg
