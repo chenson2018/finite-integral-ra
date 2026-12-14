@@ -270,7 +270,8 @@ cycles, the two agree.
   divided into at most 5 dense classes, and
   a model that a Lean file gives for the one
   algebra (`Solution/Theory/WeightedTree.lean` for $32_{83}$, `ProductDepthTree.lean` for
-  $231_{1316}$ and `TriangleFreeSplit.lean` for $443_{1316}$), a marked ultrametric space for
+  $231_{1316}$, `RA365.lean` for $365_{1316}$ and `TriangleFreeSplit.lean` for $443_{1316}$),
+  a marked ultrametric space for
   an algebra with four symmetric diversity atoms, and last Comer's construction
   with more cosets, on the integers modulo a prime below 200 with at most 24 cosets, in the cases
   that the earlier search of tables leaves out (more than 12 cosets or a prime above 100), found
@@ -419,12 +420,17 @@ cycles, the two agree.
   with the set of pairs with a cycle on it, both as numbers. More classes of either kind are
   tried only for the algebras with a field `search` (`classes <n>`, or `orders <n>` with an
   optional group such as `14` or `3x6`, for exactly `n` classes).
-  Three models are proved in Lean for one algebra each, and `certgen` only recognizes the
+  Four models are proved in Lean for one algebra each, and `certgen` only recognizes the
   algebra by its cycles. The weighted tree of $32_{83}$ is described below. The tree with
   products of depths of $231_{1316}$ has the points of the same tree, the order of the tree as
   the atom `r`, and `a` or `b` for two unrelated nodes according as the product of their depths
   below the place where they part is larger or smaller than a cut, a positive real number that is
-  no such product. The triangle-free split of $443_{1316}$ starts from the valuation
+  no such product. The [binary tree for $365_{1316}$](../Solution/Theory/RA365.lean) grows
+  one leaf at a time. At a split, each leaf sends one bit to all leaves on the opposite side.
+  Two set bits give `a`, two unset bits give `b`, and a single set bit gives an arrow from
+  its sender. The leaves sending a set bit on each side get a common color in their subtree,
+  forcing arrows between them. A new witness can join either subtree or sit above the root.
+  The triangle-free split of $443_{1316}$ starts from the valuation
   representation of $17_{37}$, the algebra with `a` and `b` merged, and builds a representation
   on the natural numbers one point at a time: each new point is a witness of a cycle on two
   earlier points that differs from all earlier points at a digit far beyond their first
@@ -515,14 +521,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1299 | 17 |
+| ⟨1, 2, 1⟩ | 1316 | 1300 | 16 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4485** | **42** |
+| **All** | **4527** | **4486** | **41** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 17 of 1316: 365, 740, 785, 1042, 1060, 1183, 1189, 1191, 1231, 1237, 1250, 1252, 1273,
-  1275, 1281, 1287, 1293.
+* ⟨1, 2, 1⟩, 16 of 1316: 740, 785, 1042, 1060, 1183, 1189, 1191, 1231, 1237, 1250, 1252, 1273, 1275,
+  1281, 1287, 1293.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -693,8 +699,8 @@ literature was not exhaustive, so each of them may be known.
   two nodes part are weighted by powers of two, with infinitely many children of every node
   (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
   the search finds no table with finitely many digits.
-* The algebras of the columns *not-found, proved* of the table, of which 319 are representable
-  and 248 are not. No statement about them was found. Most have a local strategy (219) or a
+* The algebras of the columns *not-found, proved* of the table, of which 320 are representable
+  and 257 are not. No statement about them was found. Most have a local strategy (219) or a
   refutation by lemmas with networks of at most five points (124), as a tree of steps (17), or in
   chunks with networks of six or seven points (101), and a few have a valuation colouring, a
   finite table or a refinement of the fixed family that `certify` tries. The following were left
@@ -714,8 +720,8 @@ literature was not exhaustive, so each of them may be known.
     $304_{3013}$ (`RACatalog.S4N0.representable_ra275` and so on), and two independent dense
     orders for $1181_{1316}$, $1236_{1316}$, $2908_{3013}$, $2992_{3013}$ and $2993_{3013}$, with
     9, 4, 5, 14 and 10 classes (`RACatalog.S2N1.representable_ra1181` and so on);
-  * the models of $231_{1316}$ and $443_{1316}$ (`RACatalog.S2N1.representable_ra231` and
-    `representable_ra443`);
+  * the models of $231_{1316}$, $365_{1316}$ and $443_{1316}$
+    (`RACatalog.S2N1.representable_ra231`, `representable_ra365` and `representable_ra443`);
   * patches for $764_{1316}$, $772_{1316}$, $1166_{1316}$, $1176_{1316}$, the witness bundles
     of $1120_{3013}$, $1124_{3013}$, $1216_{3013}$, $1694_{3013}$, $1696_{3013}$, $1698_{3013}$
     and $1886_{3013}$, and $1690_{3013}$, $1692_{3013}$, $1872_{3013}$, $2702_{3013}$,

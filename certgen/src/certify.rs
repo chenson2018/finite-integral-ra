@@ -83,7 +83,7 @@
 //!   classes are tried, then those with at most 10 that are invariant under the cyclic group of
 //!   the classes, with a SAT solver; others by the search `orders <n> [<group>]` of the field
 //!   `search`, which tries exactly `n` classes.
-//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. There are three:
+//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. There are four:
 //!   * `weighted-tree`, the model of `Solution/Theory/WeightedTree.lean` for the algebra number 32
 //!     of type ⟨1, 0, 2⟩, which has no table of the three kinds above: the nodes have infinitely
 //!     many children, and the depth below a child is weighted by a power of two.
@@ -91,6 +91,9 @@
 //!     number 231 of type ⟨1, 2, 1⟩: the nodes of the same tree, with `r` for the tree order, and
 //!     `a` or `b` for two unrelated nodes according as the product of their depths below the
 //!     place where they part is larger or smaller than a fixed cut.
+//!   * `colored-binary-tree`, the model of `Solution/Theory/RA365.lean` for number 365 of
+//!     type ⟨1, 2, 1⟩. A coloring at each split determines the bits sent across the split.
+//!     Inserting new leaves provides all witnesses while preserving the old bits.
 //!   * `triangle-free-split`, the construction of `Solution/Theory/TriangleFreeSplit.lean` for the
 //!     algebra number 443 of type ⟨1, 2, 1⟩, which is the algebra number 17 of type ⟨1, 1, 1⟩
 //!     with its symmetric atom split into `a` and `b`, where every triple with `b` in place of `a`
@@ -181,7 +184,7 @@
 //! `Solution/Theory/LevelTable.lean`, `Solution/Theory/CircleTable.lean`,
 //! `Solution/Theory/ClassOrder.lean`, `Solution/Theory/TwoOrders.lean`,
 //! `Solution/Theory/WeightedTree.lean`, `Solution/Theory/ProductDepthTree.lean`,
-//! `Solution/Theory/TriangleFreeSplit.lean`, `Solution/Theory/MarkedUltrametric.lean`,
+//! `Solution/Theory/RA365.lean`, `Solution/Theory/TriangleFreeSplit.lean`, `Solution/Theory/MarkedUltrametric.lean`,
 //! `Solution/Theory/Patches.lean`, `Solution/Theory/Quads.lean`,
 //! `Solution/Theory/Extension.lean`, `Solution/Theory/Refutation.lean`,
 //! `Solution/Theory/Chunks.lean` and `Solution/Theory/Chunks9.lean`.
@@ -1900,9 +1903,10 @@ pub fn find_orders_exactly(alg: &Algebra, m: usize, group: Option<&[usize]>) -> 
 
 /// The models that a Lean file gives for one algebra each: the name of the model, the converses
 /// of the atoms of the algebra and its cycles, as the bits `(a * k + b) * k + c` of a number.
-const MODELS: [(&str, &[usize], u128); 3] = [
+const MODELS: [(&str, &[usize], u128); 4] = [
     ("weighted-tree", &[0, 2, 1, 4, 3], 22332982735165336346680368478290186305),
     ("product-depth-tree", &[0, 1, 2, 4, 3], 22332982735165338644128531081261748289),
+    ("colored-binary-tree", &[0, 1, 2, 4, 3], 0x16fb3d0dbbda47a9fa135e6645041041),
     ("triangle-free-split", &[0, 1, 2, 4, 3], 33218633119214656474495678021019897921),
 ];
 

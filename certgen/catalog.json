@@ -17055,7 +17055,10 @@
         {
           "cycles": ["bbb", "rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "representable",
+          "model": {
+            "name": "colored-binary-tree"
+          }
         },
         {
           "cycles": ["aaa", "bbb", "rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],

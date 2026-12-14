@@ -1876,6 +1876,18 @@ theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
 "
                 ),
             ),
+            "colored-binary-tree" => (
+                "Solution.Theory.RA365",
+                format!(
+                    "
+/-- The algebra {name} is representable. The binary trees of `Solution.Theory.RA365`
+grow by one leaf for each new witness. At each split the colors of the leaves determine
+the two bits that label each pair across the split. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_tree365 (by decide +kernel)
+"
+                ),
+            ),
             "triangle-free-split" => (
                 "Solution.Theory.TriangleFreeSplit",
                 format!(
