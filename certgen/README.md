@@ -9,6 +9,14 @@ target/release/certgen gen <s> <n> <repo-root> [bmax]     # write Solution/Count
 target/release/certgen plan <s> <n> <bmin> <bmax>         # sampled estimate of certificate size and check time
 target/release/certgen ops <s> <n> <bmax> [leaves]        # simulated sharing of big-number operations
 target/release/certgen catalog <repo-root> [catalog.json] # write Catalog/ and Solution/Catalog/
+target/release/certgen blocks <repo-root> [--write] # reproduce the exterior-block proofs
+target/release/certgen ra362 <repo-root> [--write] # reproduce the network proof for 362₁₃₁₆
+target/release/certgen ra760 <repo-root> [--write] # reproduce the network proof for 760₁₃₁₆
+target/release/certgen ra771 <repo-root> [--write] # reproduce the network proof for 771₁₃₁₆
+target/release/certgen ra783 <repo-root> [--write] # reproduce the network proof for 783₁₃₁₆
+target/release/certgen ra1248 <repo-root> [--write] # reproduce the network proof for 1248₁₃₁₆
+target/release/certgen ra1048 <repo-root> [--write] # reproduce the network proof for 1048₁₃₁₆
+target/release/certgen ra1300 <repo-root> [--write] # reproduce the network proofs for 1300₁₃₁₆
 target/release/certgen ra79 <repo-root> [--out <directory> | --from <directory>] [--write] # reproduce the Lean proofs for 79₈₃
 target/release/certgen certify [--redo | --redo-all] [catalog.json]  # search for the certificates in catalog.json
 target/release/certgen enumerate [catalog.json]           # compute the types listed as in Maddux's tables
@@ -262,16 +270,19 @@ cycles, the two agree.
   divided into at most 5 dense classes, and
   a model that a Lean file gives for the one
   algebra (`Solution/Theory/WeightedTree.lean` for $32_{83}$, `ProductDepthTree.lean` for
-  $231_{1316}$ and `TriangleFreeSplit.lean` for $443_{1316}$), a marked ultrametric space for
+  $231_{1316}$, `RA365.lean` for $365_{1316}$ and `TriangleFreeSplit.lean` for $443_{1316}$),
+  a marked ultrametric space for
   an algebra with four symmetric diversity atoms, and last Comer's construction
   with more cosets, on the integers modulo a prime below 200 with at most 24 cosets, in the cases
   that the earlier search of tables leaves out (more than 12 cosets or a prime above 100), found
   with a SAT solver on the cosets (`src/cayley.rs`), then patches (`src/patches.rs`): a
   certificate of `patches.json`, or patches found with a SAT solver, and last of all rules that
   keep a class of four-point networks (`src/quads.rs`), also found with a SAT solver.
-  For non-representability it first checks for a named proof (`obstruction`). The proof for
-  $79_{83}$ is selected by its converse and cycle tables. The other methods are a subalgebra
-  with fewer atoms that has a certificate of
+  For non-representability it first checks for a named proof (`obstruction`). The proofs for
+  $79_{83}$, $1020_{1316}$, $1041_{1316}$, $1048_{1316}$,
+  $1300_{1316}$ and the [games with eight or nine points](src/network/positions.rs) are
+  selected by their converse and cycle tables.
+  The other methods are a subalgebra with fewer atoms that has a certificate of
   non-representability, a refutation as a tree of steps, and a refutation as a list of lemmas,
   with networks of at most five points. In the Lean files a lemma has the number of points of its
   network, the labels of the network as the digits of a number in base 8, and each earlier lemma
@@ -409,12 +420,17 @@ cycles, the two agree.
   with the set of pairs with a cycle on it, both as numbers. More classes of either kind are
   tried only for the algebras with a field `search` (`classes <n>`, or `orders <n>` with an
   optional group such as `14` or `3x6`, for exactly `n` classes).
-  Three models are proved in Lean for one algebra each, and `certgen` only recognizes the
+  Four models are proved in Lean for one algebra each, and `certgen` only recognizes the
   algebra by its cycles. The weighted tree of $32_{83}$ is described below. The tree with
   products of depths of $231_{1316}$ has the points of the same tree, the order of the tree as
   the atom `r`, and `a` or `b` for two unrelated nodes according as the product of their depths
   below the place where they part is larger or smaller than a cut, a positive real number that is
-  no such product. The triangle-free split of $443_{1316}$ starts from the valuation
+  no such product. The [binary tree for $365_{1316}$](../Solution/Theory/RA365.lean) grows
+  one leaf at a time. At a split, each leaf sends one bit to all leaves on the opposite side.
+  Two set bits give `a`, two unset bits give `b`, and a single set bit gives an arrow from
+  its sender. The leaves sending a set bit on each side get a common color in their subtree,
+  forcing arrows between them. A new witness can join either subtree or sit above the root.
+  The triangle-free split of $443_{1316}$ starts from the valuation
   representation of $17_{37}$, the algebra with `a` and `b` merged, and builds a representation
   on the natural numbers one point at a time: each new point is a witness of a cycle on two
   earlier points that differs from all earlier points at a digit far beyond their first
@@ -505,14 +521,14 @@ settled: $1891_{3013}$, $2963_{3013}$ and $2997_{3013}$.
 | ⟨1, 1, 1⟩ | 37 | 37 | 0 |
 | ⟨1, 3, 0⟩ | 65 | 65 | 0 |
 | ⟨1, 0, 2⟩ | 83 | 83 | 0 |
-| ⟨1, 2, 1⟩ | 1316 | 1290 | 26 |
+| ⟨1, 2, 1⟩ | 1316 | 1300 | 16 |
 | ⟨1, 4, 0⟩ | 3013 | 2988 | 25 |
-| **All** | **4527** | **4476** | **51** |
+| **All** | **4527** | **4486** | **41** |
 
 The algebras without a proof, by their numbers in their types:
 
-* ⟨1, 2, 1⟩, 26 of 1316: 362, 365, 740, 760, 771, 783, 785, 1020, 1041, 1042, 1048, 1060, 1183,
-  1189, 1191, 1231, 1237, 1248, 1250, 1252, 1273, 1275, 1281, 1287, 1293, 1300.
+* ⟨1, 2, 1⟩, 16 of 1316: 740, 785, 1042, 1060, 1183, 1189, 1191, 1231, 1237, 1250, 1252, 1273, 1275,
+  1281, 1287, 1293.
 * ⟨1, 4, 0⟩, 25 of 3013: 1518, 1804, 1856, 1878, 1884, 1887, 1893, 1895, 2747, 2752, 2777, 2781,
   2857, 2873, 2879, 2930, 2934, 2938, 2953, 2957, 2959, 2965, 2967, 2990, 3003.
 <!-- status:end -->
@@ -543,6 +559,81 @@ Use `--write` to update them. The optional `--out` and `--from` flags save and r
 the proof inputs.
 Both `scripts/check-regen.sh` and `scripts/check-regen.sh --catalog` run the comparison
 from scratch without updating the proof files.
+
+For $1020_{1316}$ and $1041_{1316}$, the identity together with the atom `b` gives an equivalence relation.
+Fix two distinct points of one equivalence class, called a block. Each point outside that
+block has a profile given by the colours on the two edges from the fixed points.
+In [1041](../Solution/Theory/Blocks/Nonrepresentable.lean), the possible profiles and
+edges between them rule out three or more exterior blocks. In
+[1020](../Solution/Theory/Blocks/Nonrepresentable1020.lean), we also choose a pair in
+a second block. A point in a third block has a profile relative to each pair, and all
+four edges must fit both descriptions. This gives the same bound on the number of blocks.
+
+In both cases, with exactly three blocks we can rename the colours so that a
+triangle meeting all three blocks is legal precisely when at least two colours agree.
+The witness requirements force each of the other blocks to realize all nine profiles,
+which leads to a contradiction upon adjoining a third point of the first block.
+
+Run `certgen blocks .` from the repository root to regenerate and compare the SAT proofs
+for the blocks. Add `--write` to replace the generated files. The catalogue regeneration
+check also runs this comparison. Varisat supplies resolution hints and Lean checks the
+resulting proof terms. Neither the number of points nor the number of blocks is assumed
+finite.
+
+The search for $362_{1316}$ uses up to nine points in a move. The other
+searches in this table use at most eight.
+
+| Algebra | Search | Input | Lean proof | Reproduction command |
+|---|---|---|---|---|
+| $362_{1316}$ | [Search](src/ra362/SEARCH.md) | [Positions](src/ra362/positions.txt) | [Proof](../Solution/Theory/RA362/Nonrepresentable.lean) | `certgen ra362 .` |
+| $760_{1316}$ | [Search](src/ra760/SEARCH.md) | [Positions](src/ra760/positions.txt) | [Proof](../Solution/Theory/RA760/Nonrepresentable.lean) | `certgen ra760 .` |
+| $771_{1316}$ | [Search](src/ra771/SEARCH.md) | [Positions](src/ra771/positions.txt) | [Proof](../Solution/Theory/RA771/Nonrepresentable.lean) | `certgen ra771 .` |
+| $783_{1316}$ | [Search](src/ra783/SEARCH.md) | [Positions](src/ra783/positions.txt) | [Proof](../Solution/Theory/RA783/Nonrepresentable.lean) | `certgen ra783 .` |
+| $1248_{1316}$ | [Search](src/ra1248/SEARCH.md) | [Positions](src/ra1248/positions.txt) | [Proof](../Solution/Theory/RA1248/Nonrepresentable.lean) | `certgen ra1248 .` |
+
+Each input lists finite labelled networks in the order in which they
+can be ruled out. For each one, the [Rust generator](src/network/positions.rs)
+finds an edge and a required witness. It checks that no point already
+present is a witness and that every legal way to add a witness contains
+a network ruled out earlier. The last network consists of a single
+`a`-edge, which every representation must contain. Lean verifies the
+exclusions using the same checker as the next two proofs.
+
+Run each command from the repository root to compare the generated files
+or add `--write` to replace them. These checks also run in
+`scripts/check-regen.sh --catalog`.
+
+For $1048_{1316}$, a [network game](src/ra1048/SEARCH.md) rules out even a
+single edge of colour `a`. First, small networks supply exclusions that hold
+in any representation. Next, fix a directed four-cycle with diagonals of colour `b`
+and extend it to eight points in several ways. Tracking pairs of profiles and
+changing which eight points are fixed gives new exclusions on six and seven
+points. These suffice for the small-network game to reach the contradiction.
+The [Lean proof](../Solution/Theory/RA1048/Nonrepresentable.lean) applies the
+exclusion to an edge required to exist in every representation.
+
+Run `certgen ra1048 .` to compare the generated files or add `--write` to replace
+them. The catalogue regeneration check includes this comparison. The generator
+removes unused edge restrictions and steps. Each remaining step requests a
+witness for an edge and lists earlier exclusions covering the possible replies.
+The [Lean elaborator](../Solution/Theory/Network/Game.lean) constructs a proof
+using the triangle table and these earlier lemmas. Identity labels allow the
+witness to coincide with an existing point.
+
+For $1300_{1316}$, write `x → y` for an edge of colour `r`. Each arrow has a common
+`a`-neighbour of its endpoints. If it has two distinct such neighbours, their
+connecting edge must be an arrow or an `a`-edge. These alternatives give the
+square and diamond, respectively. Two finite network games exclude the square
+first and then the diamond. With uniqueness established, the
+[geometric argument](../Solution/Theory/RA1300/Geometry.lean) studies maximal
+cliques of `a`-edges through a point. The required witnesses force incompatible
+orientations of pentagons. The [final proof](../Solution/Theory/RA1300/Nonrepresentable.lean)
+applies these arguments to representations on arbitrary sets.
+
+Run `certgen ra1300 .` from the repository root to search again and compare both
+games with the committed Lean files. Add `--write` to replace them. This check
+also runs in `scripts/check-regen.sh --catalog`. The same Lean checker applies, with an extra lemma
+justifying reversal of every arrow in a network for this particular algebra.
 
 ### Possibly new results
 
@@ -608,8 +699,8 @@ literature was not exhaustive, so each of them may be known.
   two nodes part are weighted by powers of two, with infinitely many children of every node
   (`Solution/Theory/NodeTable.lean`, `LevelTable.lean` and `WeightedTree.lean`). For $32_{83}$
   the search finds no table with finitely many digits.
-* The algebras of the columns *not-found, proved* of the table, of which 319 are representable
-  and 248 are not. No statement about them was found. Most have a local strategy (219) or a
+* The algebras of the columns *not-found, proved* of the table, of which 320 are representable
+  and 257 are not. No statement about them was found. Most have a local strategy (219) or a
   refutation by lemmas with networks of at most five points (124), as a tree of steps (17), or in
   chunks with networks of six or seven points (101), and a few have a valuation colouring, a
   finite table or a refinement of the fixed family that `certify` tries. The following were left
@@ -629,8 +720,8 @@ literature was not exhaustive, so each of them may be known.
     $304_{3013}$ (`RACatalog.S4N0.representable_ra275` and so on), and two independent dense
     orders for $1181_{1316}$, $1236_{1316}$, $2908_{3013}$, $2992_{3013}$ and $2993_{3013}$, with
     9, 4, 5, 14 and 10 classes (`RACatalog.S2N1.representable_ra1181` and so on);
-  * the models of $231_{1316}$ and $443_{1316}$ (`RACatalog.S2N1.representable_ra231` and
-    `representable_ra443`);
+  * the models of $231_{1316}$, $365_{1316}$ and $443_{1316}$
+    (`RACatalog.S2N1.representable_ra231`, `representable_ra365` and `representable_ra443`);
   * patches for $764_{1316}$, $772_{1316}$, $1166_{1316}$, $1176_{1316}$, the witness bundles
     of $1120_{3013}$, $1124_{3013}$, $1216_{3013}$, $1694_{3013}$, $1696_{3013}$, $1698_{3013}$
     and $1886_{3013}$, and $1690_{3013}$, $1692_{3013}$, $1872_{3013}$, $2702_{3013}$,

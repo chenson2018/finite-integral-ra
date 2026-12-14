@@ -17025,7 +17025,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "raa", "rbb", "rra", "rrb", "abr"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "nine-point-game"
+          }
         },
         {
           "cycles": ["rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],
@@ -17052,7 +17055,10 @@
         {
           "cycles": ["bbb", "rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "representable",
+          "model": {
+            "name": "colored-binary-tree"
+          }
         },
         {
           "cycles": ["aaa", "bbb", "rrr", "abb", "arr", "rar", "rbr", "raa", "rbb", "rra", "rrb", "abr"],
@@ -28673,7 +28679,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "abb", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "eight-point-game"
+          }
         },
         {
           "cycles": ["rrr", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
@@ -28928,7 +28937,10 @@
         {
           "cycles": ["bbb", "rrr", "rrr~", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "eight-point-game"
+          }
         },
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
@@ -29557,7 +29569,10 @@
         {
           "cycles": ["rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "eight-point-game"
+          }
         },
         {
           "cycles": ["aaa", "rrr", "rrr~", "abb", "baa", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "abr", "bar"],
@@ -35626,7 +35641,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "rrr~", "baa", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "transpose-blocks"
+          }
         },
         {
           "cycles": ["rrr", "abb", "baa", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
@@ -35999,7 +36017,10 @@
         {
           "cycles": ["bbb", "rrr", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "exterior-blocks"
+          }
         },
         {
           "cycles": ["aaa", "bbb", "rrr", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
@@ -36643,7 +36664,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "abb", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "profile-game"
+          }
         },
         {
           "cycles": ["rrr", "rrr~", "abb", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
@@ -43329,7 +43353,10 @@
         {
           "cycles": ["aaa", "rrr", "abb", "arr", "rar", "brr", "raa", "rbb", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "eight-point-game"
+          }
         },
         {
           "cycles": ["bbb", "rrr", "abb", "arr", "rar", "brr", "raa", "rbb", "rra", "rrb", "abr", "bar"],
@@ -45961,7 +45988,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr~", "abb", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "non-representable",
+          "obstruction": {
+            "name": "line-geometry"
+          }
         },
         {
           "cycles": ["rrr", "rrr~", "abb", "arr", "rar", "brr", "rbr", "raa", "rbb", "rra", "rrb", "abr", "bar"],

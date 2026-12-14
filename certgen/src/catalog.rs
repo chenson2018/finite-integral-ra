@@ -906,6 +906,36 @@ impl Algebra {
         self.conv == [0, 2, 1, 4, 3] && mask_literal(self) == "0x16ffbd0fbbde47bdac93decf05041041"
     }
 
+    /// The cycle and converse tables used by the proofs of the block obstructions.
+    pub fn is_ra1020(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x1eee9d0efb5646b45d11d6d7c5041041"
+    }
+
+    pub fn is_ra1041(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b45d11ded745041041"
+    }
+
+    /// Match a stored network game by its exact converse and cycle table.
+    pub fn network_game(&self) -> Option<(usize, &'static str)> {
+        if self.conv != [0, 1, 2, 4, 3] {
+            return None;
+        }
+        let mask = mask_literal(self);
+        crate::network::positions::GAMES.iter()
+            .find(|g| format!("0x{:x}", g.mask) == mask)
+            .map(|g| (g.number, g.proof_name()))
+    }
+
+    /// The table used in the network game for 1048.
+    pub fn is_ra1048(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0x16eebd0fbb5646b47f11def7c5041041"
+    }
+
+    /// The table used in the network game and line geometry for 1300.
+    pub fn is_ra1300(&self) -> bool {
+        self.conv == [0, 1, 2, 4, 3] && mask_literal(self) == "0xe3fbd03dbde47bdfe13dee6c5041041"
+    }
+
     pub fn new(symm: &[String], nsymm: &[String], cycles: &[String]) -> Algebra {
         let mut names = vec!["1'".to_string()];
         names.extend(symm.iter().cloned());
@@ -1511,18 +1541,52 @@ end {namespace}.RA{index}
 }
 
 fn certificate(cert: &Option<Cert>, name: &str, index: usize, own: &str, own_alg: &Algebra) -> (String, String) {
+    let game_module;
     let (module, theorem): (&str, String) = match cert {
         Some(Cert::Obstruction { name: proof }) => {
-            assert_eq!(proof, "crossing-graph");
-            assert_eq!(own, module_name(0, 2, 79));
-            assert!(own_alg.is_ra79());
+            let game_namespace;
+            let (module, namespace) = match proof.as_str() {
+                "crossing-graph" => {
+                    assert_eq!(own, module_name(0, 2, 79));
+                    assert!(own_alg.is_ra79());
+                    ("Solution.Theory.RA79.Nonrepresentable", "RA79")
+                }
+                "transpose-blocks" => {
+                    assert_eq!(own, module_name(2, 1, 1020));
+                    assert!(own_alg.is_ra1020());
+                    ("Solution.Theory.Blocks.Nonrepresentable1020", "Blocks.RA1020")
+                }
+                "exterior-blocks" => {
+                    assert_eq!(own, module_name(2, 1, 1041));
+                    assert!(own_alg.is_ra1041());
+                    ("Solution.Theory.Blocks.Nonrepresentable", "Blocks.RA1041")
+                }
+                "eight-point-game" | "nine-point-game" => {
+                    assert_eq!(own_alg.network_game(), Some((index, proof.as_str())));
+                    assert_eq!(own, module_name(2, 1, index));
+                    game_module = format!("Solution.Theory.RA{index}.Nonrepresentable");
+                    game_namespace = format!("RA{index}");
+                    (game_module.as_str(), game_namespace.as_str())
+                }
+                "profile-game" => {
+                    assert_eq!(own, module_name(2, 1, 1048));
+                    assert!(own_alg.is_ra1048());
+                    ("Solution.Theory.RA1048.Nonrepresentable", "RA1048")
+                }
+                "line-geometry" => {
+                    assert_eq!(own, module_name(2, 1, 1300));
+                    assert!(own_alg.is_ra1300());
+                    ("Solution.Theory.RA1300.Nonrepresentable", "RA1300")
+                }
+                _ => panic!("unknown obstruction {proof}"),
+            };
             (
-                "Solution.Theory.RA79.Nonrepresentable",
+                module,
                 format!(
                     "
 /-- The algebra {name} has no representation on any base. -/
 theorem not_representable_ra{index} : ¬Representable (ComplexAlgebra ra{index}) :=
-  RA79.not_representable
+  {namespace}.not_representable
 "
                 ),
             )
@@ -1809,6 +1873,18 @@ nodes are labelled by the first or the second symmetric atom according as the pr
 depths below the place where they part is larger or smaller than a fixed cut. -/
 theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
   IntegralAtom.representable_of_productDepthTree (by decide +kernel)
+"
+                ),
+            ),
+            "colored-binary-tree" => (
+                "Solution.Theory.RA365",
+                format!(
+                    "
+/-- The algebra {name} is representable. The binary trees of `Solution.Theory.RA365`
+grow by one leaf for each new witness. At each split the colors of the leaves determine
+the two bits that label each pair across the split. -/
+theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
+  IntegralAtom.representable_of_tree365 (by decide +kernel)
 "
                 ),
             ),

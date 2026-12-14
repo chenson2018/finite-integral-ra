@@ -357,3 +357,20 @@ mod tests {
         assert_eq!(clauses, [vec![16, -17, 25, -33]]);
     }
 }
+
+/// Reuse the resolution proof emitter for other catalogue entries.
+pub(crate) fn close(roots: Vec<(Vec<i32>, String)>) -> Result<String> {
+    let (mut clauses, mut terms): (Clauses, Vec<_>) = roots.into_iter().unzip();
+    for iteration in 0..5 {
+        let (sel, hints) = solver::solve(&clauses)?;
+        let small: Clauses = sel.iter().map(|&i| clauses[i].clone()).collect();
+        let (indices, chains) = rup::trim(&small, &hints)?;
+        let used: Vec<_> = indices.into_iter().map(|i| sel[i]).collect();
+        terms = used.iter().map(|&i| terms[i].clone()).collect();
+        if iteration == 4 || used.len() == clauses.len() || chains.len() <= 1 {
+            return Ok(lean::close(&terms, &chains));
+        }
+        clauses = used.iter().map(|&i| clauses[i].clone()).collect();
+    }
+    unreachable!()
+}

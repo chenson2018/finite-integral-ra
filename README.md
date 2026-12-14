@@ -3,7 +3,7 @@
 This repository formalizes the number of finite integral relation algebras up to isomorphism through
 7 atoms, a total of 344,814,057,187 relation algebras. It also provides a catalog (see
 [`Catalog`](Catalog/)) of relation algebras through five atoms, for which we prove representability
-or non-representability for all but 51 of 4,527 algebras. This catalog is proven to uniquely
+or non-representability for all but 41 of 4,527 algebras. This catalog is proven to uniquely
 enumerate the isomorphism classes of relation algebras through five atoms.
 
 The fundamental definitions and statements about isomorphism classes were previously reviewed in
@@ -20,7 +20,7 @@ these solutions in a temporary directory and confirm identical output. Please no
 
 The generated certificates are committed to this repo so you can build the project as a normal Lean
 library. On a 6-core / 12-thread AMD Ryzen AI 5 PRO 340 with 86 GiB of RAM, `lake build Solution`
-takes approximately 45 minutes.
+took approximately 45 minutes before the addition of the network proofs for type ⟨1, 2, 1⟩.
 
 Each count, catalog uniqueness, or representability result has a JSON config under
 [`comparator_configs`](comparator_configs/). The corresponding challenge files appear in the same

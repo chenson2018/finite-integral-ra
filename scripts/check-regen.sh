@@ -6,7 +6,7 @@
 #   * the catalog: compute again the types of `certgen/catalog.json` that are enumerated, search
 #     again for the certificates of representability, apply `certgen/literature.json` again,
 #     compare the table of progress of `certgen/README.md`, and regenerate the catalog under
-#     `Catalog/`, its proofs under `Solution/Catalog/` and `Solution/Theory/RA79/`, and its
+#     `Catalog/`, its proofs in `Solution/Catalog/` and `Solution/Theory/{RA79,Blocks,RA362,RA760,RA771,RA783,RA1248,RA1048,RA1300}/`, and its
 #     challenges and Comparator configs.
 #
 #   usage: scripts/check-regen.sh [--counts | --catalog] [types...]
@@ -97,6 +97,18 @@ if [ $catalog -eq 1 ]; then
     echo "catalog proofs: DIFFER from Solution/Catalog"
     status=1
   fi
+  if certgen/target/release/certgen blocks .; then
+    echo "catalog proofs: identical to the generated files in Solution/Theory/Blocks"
+  else
+    status=1
+  fi
+  for number in 362 760 771 783 1248 1048 1300; do
+    if certgen/target/release/certgen "ra$number" .; then
+      echo "catalog proofs: identical to the generated files in Solution/Theory/RA$number"
+    else
+      status=1
+    fi
+  done
   # The catalog wrapper imports the RA79 proofs, which have their own generator.
   echo "catalog proofs: checking Solution/Theory/RA79"
   if ! certgen/target/release/certgen ra79 . 2> "$tmp/ra79.log"; then
