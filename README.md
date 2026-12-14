@@ -8,9 +8,9 @@ enumerate the isomorphism classes of relation algebras through five atoms.
 
 The fundamental definitions and statements about isomorphism classes were previously reviewed in
 [CSLib](https://github.com/leanprover/cslib/), along with the term elaborator used for constructing
-the catalog. Across four main sessions totaling about 114 hours, Claude Fable 5.2, Claude Opus 5.5,
-Astra 6.2, Astra 6.3, and other subagents used about 9.56 billion input tokens and 36.7 million
-output tokens to provide proofs. About 57% of those tokens went to 79₈₃ alone.
+the catalog. Across four main sessions totaling about 135 hours, Claude Fable 5.2, Claude Opus 5.5,
+Astra 6.2, Astra 6.3, and other subagents used about 12.42 billion input tokens and 44.6 million
+output tokens to provide proofs. About 45% of those tokens went to 79₈₃ alone.
 
 For efficiency reasons, these proofs use a certificate system, with the Lean files being generated
 by the [`certgen`](certgen/) Rust development. The script
