@@ -44,6 +44,7 @@ mod refine;
 mod ra79;
 mod blocks;
 mod network;
+mod ra1042;
 mod ra1048;
 mod ra1300;
 mod slow;

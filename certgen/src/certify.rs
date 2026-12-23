@@ -83,7 +83,7 @@
 //!   classes are tried, then those with at most 10 that are invariant under the cyclic group of
 //!   the classes, with a SAT solver; others by the search `orders <n> [<group>]` of the field
 //!   `search`, which tries exactly `n` classes.
-//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. There are four:
+//! * `model`: a model that a Lean file gives for this one algebra, by its `name`. There are five.
 //!   * `weighted-tree`, the model of `Solution/Theory/WeightedTree.lean` for the algebra number 32
 //!     of type ⟨1, 0, 2⟩, which has no table of the three kinds above: the nodes have infinitely
 //!     many children, and the depth below a child is weighted by a power of two.
@@ -100,6 +100,8 @@
 //!     is a cycle except `bbb`. A representation is built one point at a time from the valuation
 //!     representation of the smaller algebra with the period 2 and the base 3, by fresh witnesses
 //!     whose edges are labelled `b` only towards the two points of the cycle they witness.
+//!   * `three-block-extension` for 1042 of type ⟨1, 2, 1⟩ grows a graph on three blocks.
+//!     `ra1042.rs` generates the extension table for the proof in `Solution/Theory/RA1042`.
 //! * `ultrametric`: a marked ultrametric space, for an algebra with four symmetric diversity
 //!   atoms. Each atom has a *role* in `roles`: `1` and `2` are the unmarked and the marked half of
 //!   one hue, and `3` and `4` are two other hues. A triangle is a cycle when its hues are not all
@@ -1903,11 +1905,12 @@ pub fn find_orders_exactly(alg: &Algebra, m: usize, group: Option<&[usize]>) -> 
 
 /// The models that a Lean file gives for one algebra each: the name of the model, the converses
 /// of the atoms of the algebra and its cycles, as the bits `(a * k + b) * k + c` of a number.
-const MODELS: [(&str, &[usize], u128); 4] = [
+const MODELS: [(&str, &[usize], u128); 5] = [
     ("weighted-tree", &[0, 2, 1, 4, 3], 22332982735165336346680368478290186305),
     ("product-depth-tree", &[0, 1, 2, 4, 3], 22332982735165338644128531081261748289),
     ("colored-binary-tree", &[0, 1, 2, 4, 3], 0x16fb3d0dbbda47a9fa135e6645041041),
     ("triangle-free-split", &[0, 1, 2, 4, 3], 33218633119214656474495678021019897921),
+    ("three-block-extension", &[0, 1, 2, 4, 3], 0x16eebd0fbb5646b45d11ded7c5041041),
 ];
 
 /// Whether a triangle of roles `(a, b, c)` is allowed in a marked ultrametric space: the role

@@ -36025,7 +36025,10 @@
         {
           "cycles": ["aaa", "bbb", "rrr", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
           "literature": "not-found",
-          "lean": "unproved"
+          "lean": "representable",
+          "model": {
+            "name": "three-block-extension"
+          }
         },
         {
           "cycles": ["bbb", "rrr", "rrr~", "baa", "arr", "brr", "rbr", "raa", "rra", "rrb", "abr", "bar"],
