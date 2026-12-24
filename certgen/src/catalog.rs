@@ -1876,6 +1876,7 @@ theorem representable_ra{index} : Representable (ComplexAlgebra ra{index}) :=
 "
                 ),
             ),
+            "three-block-extension" => ("Solution.Theory.RA1042.Representation", crate::ra1042::proof()),
             "colored-binary-tree" => (
                 "Solution.Theory.RA365",
                 format!(
